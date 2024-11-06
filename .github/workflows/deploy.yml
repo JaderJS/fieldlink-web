@@ -1,0 +1,43 @@
+name: Deploy Fieldlink web
+
+on:
+  push:
+    branches: 
+      - main
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v2
+
+      - name: Set up Nodejs
+        uses: action/setup-node@v2
+        with:
+          node-version: '20'
+
+          
+      - name: Install dependencies
+        run: npm install
+  
+      - name: Build Next.js
+        run: npm run build
+
+      # tskey-auth-kdckVkeC6b11CNTRL-EMmvVeTfTR31mVNXiDHTR3D2JfxerBxx
+
+      - name: Install Tailscale
+        run: |
+          curl -fsSL https://tailscale.com/install.sh | sh
+          sudo tailscale up --authkey=tskey-auth-kdckVkeC6b11CNTRL-EMmvVeTfTR31mVNXiDHTR3D2JfxerBxx --hostname=github-actions
+
+      - name: Deploy to VPS
+        uses: appleboy/scp-action@v0.0.1
+        with:
+          host: 100.103.114.48
+          username: root
+          key: admin
+          source: ".next"  # Diretório gerado pelo build do Next.js
+          target: "~/my-next-app"
+          script: |
+            pm2 restart my-next-app || pm2 start ~/my-next-app/.next/server.js --name my-next-app
