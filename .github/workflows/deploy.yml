@@ -30,7 +30,7 @@ jobs:
       - name: Install Tailscale
         run: |
           curl -fsSL https://tailscale.com/install.sh | sh
-          sudo tailscale up --authkey=tskey-auth-k1QMvuSm9p11CNTRL-b2dw5qEEvYdn9AjYw1QvYdkyxmZ1hQgCV --hostname=github-actions
+          sudo tailscale up --authkey=tskey-api-k1F87YaKzW11CNTRL-Vw4YzUcA4bjkN6ytTEv3bjmwsELQN5pJ --hostname=github-actions
 
       - name: Deploy to VPS
         uses: appleboy/scp-action@v0.1.7
