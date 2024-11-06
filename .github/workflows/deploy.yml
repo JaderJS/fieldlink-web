@@ -37,7 +37,7 @@ jobs:
           host: 100.103.114.48
           username: root
           key: admin
-          source: ".next"  # Diretório gerado pelo build do Next.js
-          target: "~/my-next-app"
+          source: "./*"  # Diretório gerado pelo build do Next.js
+          target: "./build"
           script: |
             pm2 restart my-next-app || pm2 start ~/my-next-app/.next/server.js --name my-next-app
