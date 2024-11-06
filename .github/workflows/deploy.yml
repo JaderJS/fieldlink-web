@@ -32,12 +32,12 @@ jobs:
           sudo tailscale up --authkey=tskey-auth-k1QMvuSm9p11CNTRL-b2dw5qEEvYdn9AjYw1QvYdkyxmZ1hQgCV --hostname=github-actions
 
       - name: Deploy to VPS
-        uses: appleboy/scp-action@v0.0.1
+        uses: appleboy/scp-action@v0.1.7
         with:
           host: 100.103.114.48
           username: root
-          key: admin
-          source: "./*"  # Diretório gerado pelo build do Next.js
-          target: "./build"
+          password: admin
+          source: "./build"  # Diretório gerado pelo build do Next.js
+          target: "./"
           script: |
             pm2 restart my-next-app || pm2 start ~/my-next-app/.next/server.js --name my-next-app
