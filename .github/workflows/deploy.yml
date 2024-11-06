@@ -38,7 +38,7 @@ jobs:
           host: 100.103.114.48
           username: root
           password: admin
-          source: ".next"  # Diretório gerado pelo build do Next.js
+          source: "./*"
           target: "./fieldlinkweb"
           script: |
             pm2 restart my-next-app || pm2 start ~/fieldlinkweb/.next/server.js --name field-link-web
