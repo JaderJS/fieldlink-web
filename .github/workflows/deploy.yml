@@ -24,7 +24,8 @@ jobs:
       - name: Build Next.js
         run: npm run build
 
-      # tskey-auth-kdckVkeC6b11CNTRL-EMmvVeTfTR31mVNXiDHTR3D2JfxerBxx
+      - name: List build files
+        run: ls -R .next
 
       - name: Install Tailscale
         run: |
@@ -37,7 +38,7 @@ jobs:
           host: 100.103.114.48
           username: root
           password: admin
-          source: "./build"  # Diretório gerado pelo build do Next.js
-          target: "./"
+          source: "./next"  # Diretório gerado pelo build do Next.js
+          target: "./fieldlinkweb"
           script: |
-            pm2 restart my-next-app || pm2 start ~/my-next-app/.next/server.js --name my-next-app
+            pm2 restart my-next-app || pm2 start ~/fieldlinkweb/.next/server.js --name field-link-web
