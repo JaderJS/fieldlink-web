@@ -46,12 +46,12 @@
 
   .dark {
 
-     /* #009300 */
-     --primary-linkptt: 120, 100%, 29%;
-     /* #f58611 */
-     --secondary-linkptt: 31, 92%, 51%;
-     /* #010d24 */
-     --third-linkptt: 219, 95%, 7%;
+    /* #009300 */
+    --primary-linkptt: 120, 100%, 29%;
+    /* #f58611 */
+    --secondary-linkptt: 31, 92%, 51%;
+    /* #010d24 */
+    --third-linkptt: 219, 95%, 7%;
 
     --background: 224 71% 4%;
     --foreground: 213 31% 91%;
@@ -114,3 +114,7 @@
     @apply px-4;
   }
 }
+
+/* .react-flow__handle {
+  display: none;
+} */

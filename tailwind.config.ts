@@ -9,6 +9,12 @@ const config: Config = {
 	],
 	theme: {
 		extend: {
+			backgroundImage: {
+				'dots-pattern': "radial-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px)",
+			},
+			backgroundSize: {
+				'dots-size': '20px 20px', 
+			},
 			colors: {
 				fieldlink: {
 					DEFAULT: 'hsl(var(--primary-linkptt))',

@@ -8,10 +8,10 @@ import { CONTENT } from "@/constants/landpage"
 export const ServiceCards = () => {
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-12 text-muted-foreground w-full">
-            {CONTENT.serviceCards.map(({ id, src, text, description, icon: Icon }, index) => (
-                <Link href={`#`} key={id}>
-                    <Card className="hover:scale-105 transition-all">
+        <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-3 gap-6 p-12 text-muted-foreground w-full">
+            {CONTENT.serviceCards.map(({ id, src, text, description, href, icon: Icon }, index) => (
+                <Link href={href} key={id}>
+                    <Card className="hover:scale-105 duration-300 transition-all">
                         <CardHeader>
                             <CardTitle>{text}</CardTitle>
                             <CardDescription className="text-justify">{description}</CardDescription>

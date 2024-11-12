@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Overview 
 
-## Getting Started
 
-First, run the development server:
+## Alcance
+Determinar o alcance para os sistemas de rádio é sempre um grande depende... Isso pois se tratando de rádio propagação, existem inúmeros fatores que devem ser levados em conta, geografia do local, obstruções, equipamentos e muito mais, isso faz com determinar o alcance do rádio não seja uma receita de bolo e exija que todos os fatores sejam levados em conta.
+Mas nem tudo é tão obscuro quanto parece, com o avanço da tecnologia, pode-se determinar aproximações satisfatórias em ambiente computacional que predizem o alcance do seus sistema de rádio.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Custo
+Quando lidamos com o custo, muito mais do que apenas ter os valores de implantação e manutenção do sistema de rádio, deve-se levar em conta a rentabilidade ou economia na aplicação do sistema de rádio. 
+Existem equipamentos disponíveis no mercado que se iniciam na faixa de R$500,00 até R$8.000,00. Notou como os valores podem ser diferentes? Isso faz com que cada cenário necessite ser analisado para se chegar a um mínimo aceitável.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+# Rádios analógicos
+São os vovôs da rádio comunicação e apesar de serem frequentemente confundido com rádios amadores, estão bem distante de serem. Utilizam tecnologias já consagradas de funcionamento, a tão famosa FM. Apesar de não estarem no top 1 das tecnologias atuais, entregam com louvor o que se propõem fornecendo comunicação robusta e confiável em circunstancias mais adversas.
+Os rádios analógicos, podem ser encontrados tanto nas frequências de VHF e UHF, vale a pena destacar que cada tipo de sistema de rádio deve adotar um tipo de frequência ao qual precisa ser homologada pelo órgão fiscalizador de comunicações ANATEL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Se tratando de comunicação por áudio, essa é a tecnologia que impulsionou a comunicação em tempo real, sendo amplamente empregada em cenários onde a comunicação é imprescindível para a operação de trabalho.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Abaixo estão listadas algumas características do sistema de rádio analógico:
+* Simples e robustos, necessitam pouquíssima ou quase nenhuma instrução para operação;
+* Naturais, por ser modulado em frequência quando com boa relação de audio ruido (SNR) apresentam áudio fiel a voz do operador do rádio;
 
-## Learn More
+Apesar de pouco difundidos no setor comercial, o uso de rádio permite que usuários de todas rede comuniquem-se entre sí, trocando informações, criando conversação instantânea, o que é indispensável em trabalhos sincronizados, onde uma ou mais pessoas precisem se comunicar mesmo que geograficamente distantes. Não só isso mas também em situações de emergência já que permitem que todos do sistema possam ouvir o chamado.
 
-To learn more about Next.js, take a look at the following resources:
+O que não esperar de sistema de rádio analógico:
+* Integrações complexas, por ser uma tecnologia antiga as interfaces dos sistemas de rádio analógico não fornecem integrações com mensageira moderna.
+* Grupos, o sistema não consegue separar conversas em andamento por grupos ou nenhum outro tipo sala
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Perguntas frequentes
+### Qual rádio devo comprar?
+Existem inúmeros modelos e valores disponíveis no mercado, sendo alguma das mais famosas Motorola, Hytera, Baofeng, Vertex, Radiodity e entre outras, contando cada uma com uma infinidade de modelos e recursos disponíveis. Se atente em ter certeza na sua compra que seus equipamentos operam na mesma faixa de frequência e com os recursos que deseja utilizar.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Qual a diferença prática entre VHF e UHF?
+Em termos gerais frequências em UHF tem maior poder de refração e são indicadas para ambientes urbanos, já as frequências em VHF operam melhor em ambiente rural.
 
-## Deploy on Vercel
+### Tenho um rádio em UHF posso utiliza-lo em um sistema VHF?
+Não, equipamentos projetados para operar em VHF/UHF não deslocam a faixa de funcionamento, salvo exceções equipamentos dual band, que são projetados para operar nas duas.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Qual o alcance?
+Essa pergunta é sempre um gigantesco depende, isso pois existem inúmeras variáveis a serem levadas em conta para determinar tal pergunta. Em média um rádio móvel (carro) opera por volta de 10Km de rádio e um equipamento portátil apenas 4Km.
+Contudo esses valores são uma média e não determinam o real alcance de um sistema, por isso é sempre recomendado que você possa entrar em contato para melhor esclarecimento.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### O que é uma repetidora?
+Repetidoras são células de rádio receptor e transmissor interligadas entre sí através de uma interface, posicionadas estrategicamente para receberem toda a comunicação e retransmiti-la com maior potência e eventualmente estendendo a cobertura do sistema de rádio.
+
+### GLOSSÁRIO
+* SNR - Relação de sinal ruido

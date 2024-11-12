@@ -21,23 +21,23 @@ export default function Home() {
 
       <ServiceCards />
 
-      <Banner src="/image-06.jpg" text="Lorem ipsum" />
+      {/* <Banner src="/image-06.jpg" text="Lorem ipsum" />
       <Alert className="h-96">
         <Terminal className="h-4 w-4" />
         <AlertTitle>Heads up!</AlertTitle>
         <AlertDescription>
           You can add components to your app using the cli.
         </AlertDescription>
-      </Alert>
+      </Alert> */}
 
-      <Banner src="/image-05.jpg" text="Lorem ipsum" />
+      {/* <Banner src="/image-05.jpg" text="Lorem ipsum" />
       <Alert className="h-96">
         <Terminal className="h-4 w-4" />
         <AlertTitle>Heads up!</AlertTitle>
         <AlertDescription>
           You can add components to your app using the cli.
         </AlertDescription>
-      </Alert>
+      </Alert> */}
 
       <Footer />
     </main>

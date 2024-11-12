@@ -73,4 +73,13 @@ const CardFooter = React.forwardRef<
 ))
 CardFooter.displayName = "CardFooter"
 
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
+const CardEffect = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn(className,'inset-0 group-hover:translate-x-2')}
+  />
+))
+
+CardEffect.displayName = "CardEffect"
+
+export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent, CardEffect }

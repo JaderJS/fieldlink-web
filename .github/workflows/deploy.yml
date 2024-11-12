@@ -41,4 +41,4 @@ jobs:
           source: "./*"
           target: "./fieldlinkweb"
           script: |
-            pm2 restart my-next-app || pm2 start ~/fieldlinkweb/.next/server.js --name field-link-web
+            pm2 restart field-link-web || pm2 start ~/fieldlinkweb/.next/server.js --name field-link-web

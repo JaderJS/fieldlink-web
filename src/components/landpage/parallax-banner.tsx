@@ -1,8 +1,10 @@
 'use client'
 
+import { cn } from '@/lib/utils';
+import { forwardRef, HTMLAttributes, ReactNode } from 'react';
 import { ParallaxBanner } from 'react-scroll-parallax'
 
-export const Banner = ({ src, text }: { src: string, text?: string }) => {
+export const Banner = ({ src, text, children }: { src: string, text?: string, children?: ReactNode }) => {
     return (
         <ParallaxBanner
             layers={[{ image: src, speed: -15 }]}
@@ -14,3 +16,27 @@ export const Banner = ({ src, text }: { src: string, text?: string }) => {
         </ParallaxBanner>
     );
 };
+
+const BannerComponent = ({ src, children }: { src: string, children?: ReactNode }) => {
+    return (
+        <ParallaxBanner
+            layers={[{ image: src, speed: -15 }]}
+            className="aspect-[2/1]"
+        >
+            {children}
+        </ParallaxBanner>
+    )
+}
+
+
+
+const BannerContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, children, ...props }, ref) => (
+    <div ref={ref} className={cn(className,"absolute inset-0 flex items-center justify-center")} {...props}>
+        {children}
+    </div>
+))
+
+BannerContent.displayName= 'BannerContent'
+
+
+export { BannerComponent, BannerContent }
