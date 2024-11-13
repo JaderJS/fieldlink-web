@@ -164,7 +164,7 @@ export const FlowRadioPP = () => {
     }
 
     return (
-        <div className="h-[600px] w-full p-12 px-64 flex justify-center items-center">
+        <div className="h-[600px] w-full lg:p-12 lg:px-64 flex justify-center items-center">
             <ReactFlow
                 fitView
                 nodes={nodes}
