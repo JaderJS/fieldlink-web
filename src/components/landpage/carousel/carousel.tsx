@@ -53,7 +53,7 @@ const CarouselContentComponent = ({ children, src }: { src: StaticImageData, chi
         >
             <CarouselContent className="h-[700px]">
                 {items.map(({ id, src }, index) => (
-                    <CarouselItem className="relative flex flex-col items-center justify-center">
+                    <CarouselItem key={index} className="relative flex flex-col items-center justify-center">
                         {children}
                         {/* <div className=" absolute h-16 z-10 bg-white/90 bottom-2 p-12 border-2 rounded-sm">Alguma</div> */}
                         <Image src={src} alt="" fill className="object-cover" />
