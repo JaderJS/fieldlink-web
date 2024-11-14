@@ -1,6 +1,6 @@
 module.exports = {
     apps: [{
-        name: "next-app",
+        name: "field-link-web",
         script: "node_modules/next/dist/bin/next",
         args: "start",
         instances: "max",
