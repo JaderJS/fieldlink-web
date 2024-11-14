@@ -44,3 +44,13 @@ jobs:
             cd ~/fieldlinkweb
             npm run build
             pm2 restart fieldlink-web || pm2 start npm --name "fieldlink-web" -- start
+
+      - name: Execute remote commands on VPS
+        uses: appleboy/ssh-action@v0.1.7
+        with:
+          host: 100.103.114.48
+          username: root
+          password: admin
+          script: |
+            cd ~/fieldlinkweb
+            pm2 restart fieldlink-web || pm2 start npm --name "fieldlink-web" -- start
