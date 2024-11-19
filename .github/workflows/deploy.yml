@@ -42,7 +42,6 @@ jobs:
           target: "./fieldlinkweb"
           script: |
             cd ~/fieldlinkweb
-            npm run build
             pm2 restart fieldlink-web || pm2 start npm --name "fieldlink-web" -- start
 
       - name: Execute remote commands on VPS

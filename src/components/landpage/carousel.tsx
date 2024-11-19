@@ -29,7 +29,7 @@ export const Carousel = () => {
         >
             <CarouselContent className="h-[700px]">
                 {items.map(({ id, src, text, description,isAction }, index) => (
-                    <CarouselItem className="relative flex flex-col items-center justify-center">
+                    <CarouselItem key={index} className="relative flex flex-col items-center justify-center">
                         {/* <div className=" absolute flex h-16 z-10 bg-white/90 bottom-2 p-2 border-2 rounded-sm">Alguma</div> */}
                         <div className="flex flex-col space-y-1.5 p-12 z-10 bg-primary/35 hover:bg-primary/45 rounded-md group transition-all">
                             <h3 className="text-4xl lg:text-8xl font-semibold leading-none tracking-tight text-muted group-hover:scale-105 transition-all">

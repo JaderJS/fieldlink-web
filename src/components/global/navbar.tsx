@@ -1,4 +1,4 @@
-import { RadioTower, Rocket, Search } from "lucide-react"
+import { PenTool, RadioTower, Rocket, Search } from "lucide-react"
 import { Button } from "../ui/button"
 import { Input } from "../ui/input"
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle } from "../ui/navigation-menu"
@@ -46,6 +46,22 @@ export const NavBar = () => {
                                     <ListItem href="/work/analog" title="Calculadora">
                                         Veja por você mesmo o quanto o sistema de rádio pode gerar de economia
                                     </ListItem>
+                                    <li className="col-span-2">
+                                        <NavigationMenuLink asChild>
+                                            <a
+                                                className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-fieldlink-secondary/50 to-fieldlink-secondary/70 p-6 no-underline outline-none focus:shadow-md"
+                                                href="/draw"
+                                            >
+                                                <PenTool className="h-6 w-6" />
+                                                <div className="mb-2 mt-4 text-lg font-medium">
+                                                    Draw
+                                                </div>
+                                                <p className="text-sm leading-tight text-muted font-semibold">
+                                                    Desenhe você mesmo a topologia do seu sistema de rádio
+                                                </p>
+                                            </a>
+                                        </NavigationMenuLink>
+                                    </li>
                                 </ul>
                             </NavigationMenuContent>
                         </NavigationMenuItem>

@@ -177,6 +177,10 @@ export const FlowRadioPP = () => {
                 fitViewOptions={fitViewOptions}
                 panOnDrag={false}
 
+                zoomOnDoubleClick={false}
+                zoomOnPinch={false}
+                zoomOnScroll={false}
+
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
                 onNodeDrag={onNodeDrag}
@@ -184,7 +188,7 @@ export const FlowRadioPP = () => {
                 <Background />
                 {/* <Controls /> */}
                 <Panel position='top-left'>
-                    <PanelCustomControl onSave={() => { console.log("NODES", nodes); console.log("EDGES", edges) }} />
+                    <PanelCustomControl nodes={nodes} onSave={() => { console.log("NODES", nodes); console.log("EDGES", edges) }} />
                 </Panel>
             </ReactFlow>
         </div>

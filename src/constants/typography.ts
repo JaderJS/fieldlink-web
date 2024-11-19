@@ -53,7 +53,7 @@ export const TYPOGRAPHY = {
         banner01: {
             text: 'Robusto e confiável',
             description: 'Comunicação fácil e simples para atender suas necessidades',
-            src: ''
+            src: 'https://c.pxhere.com/photos/c5/25/field_grass_winding_road_sunset_nature_landscape_countryside_outdoors_grass_field-533868.jpg!d'
         },
         overview: [
             'Considerados os "vovôs" da rádio comunicação, os rádios analógicos ainda têm seu lugar garantido na era da comunicação moderna. Embora muitas vezes confundidos com rádios amadores, eles estão a quilômetros de distância em robustez e aplicação profissional. Equipados com a confiável tecnologia de transmissão em FM, esses rádios continuam a entregar, com consistência, uma comunicação direta, robusta e confiável, mesmo em circunstâncias adversas.',
@@ -62,7 +62,7 @@ export const TYPOGRAPHY = {
             'Embora novas tecnologias estejam em alta, os rádios analógicos continuam a ser a escolha certa para quem busca simplicidade com máxima confiabilidade. Suas funcionalidades de fácil manuseio e manutenção, somadas à construção robusta, fazem desses rádios um parceiro ideal em ambientes onde a comunicação não pode falhar.'
         ],
         banner02: {
-            src: 'https://c.pxhere.com/photos/f5/e5/satellite_iss_international_space_station_space_spaceship_station_science_universe-1059405.jpg!d',
+            src: 'https://c.pxhere.com/photos/db/92/police_cop_police_uniforms_police_uniform_guard_watch_police_officers_handcuffs-957362.jpg!d',
             title: 'Soluções acessíveis e versáteis',
             subtitle: 'Os rádios analógicos oferecem uma solução de comunicação econômica, sendo ideais para casos que precisem de robustez e simplicidade.',
         },
@@ -83,6 +83,11 @@ export const TYPOGRAPHY = {
                 description: 'Construção resistente, adequada para ambientes industriais e externos.',
             }
         ],
+        banner03: {
+            src: 'https://c.pxhere.com/photos/9b/0a/summer_sky_field_clouds_rural_landscape_cornfield_pennsylvania-122700.jpg!d',
+            title: 'Preenche a sua necessidade',
+            subtitle: ''
+        },
         applications: [
             { icon: Factory, title: 'Indústrias', description: 'Ideal para segurança, logística, transporte e construção.' },
             { icon: Trees, title: 'Campo e lavoura', description: 'Conexão contínua entre equipes em diferentes locais, garantindo coordenação eficiente.' },

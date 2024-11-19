@@ -15,7 +15,6 @@ interface PortableNodeProps_ extends NodeProps<Node<PortableNodeProps>> {
     onChange: ({ nodeId, newData }: OnChangePortableProps) => void
 }
 
-
 const PortableNode = ({ id, data, onChange, ...props }: PortableNodeProps_) => {
 
     const startTX = () => {
