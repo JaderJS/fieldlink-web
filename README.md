@@ -1,3 +1,9 @@
+# Features
+
+# Bugs
+[x] Refresh property when create new site
+[] Find town proximity
+
 # Overview 
 
 

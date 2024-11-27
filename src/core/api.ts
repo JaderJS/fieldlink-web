@@ -1,17 +1,19 @@
 import axios, { AxiosError } from "axios"
+import { getCookie } from "cookies-next"
 import { toast } from "sonner"
 
+// export const api = axios.create({ baseURL: `http://100.103.114.48:3333` })
 export const api = axios.create({ baseURL: `http://localhost:3333` })
 
 
 api.interceptors.request.use((config) => {
-    // const token = getCookie('linkptt-web')
+    const token = getCookie('fieldlink-web')
+    
+    if (!token) {
+        return config
+    }
 
-    // if (!token) {
-    //     return config
-    // }
-
-    // config.headers.Authorization = `Bearer ${token}`
+    config.headers.Authorization = `Bearer ${token}`
     return config
 }, error => {
     return Promise.reject(error)
