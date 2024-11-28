@@ -1,6 +1,6 @@
 'use client'
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/providers/auth"
@@ -30,7 +30,8 @@ export default function Register() {
 
             <Card className="p-12 lg:w-1/3">
 
-                <CardTitle className="text-center text-4xl antialiased">Login</CardTitle>
+                <CardTitle className="text-center text-4xl antialiased">Registre-se</CardTitle>
+                <CardDescription>Registre-se agora mesmo, só leva alguns minutinhos</CardDescription>
 
                 <CardContent className="space-y-3">
 

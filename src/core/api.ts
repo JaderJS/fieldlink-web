@@ -2,7 +2,7 @@ import axios, { AxiosError } from "axios"
 import { getCookie } from "cookies-next"
 import { toast } from "sonner"
 
-export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_URL_BACK_END })
+export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_URL_BACK_END ?? 'http://localhost:3333' })
 
 api.interceptors.request.use((config) => {
     const token = getCookie('fieldlink-web')
