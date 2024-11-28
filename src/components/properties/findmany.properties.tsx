@@ -24,7 +24,7 @@ const FindManyProperties = () => {
 
     return (
         <main className="p-3 border rounded-lg h-fit">
-            <InsertOneProperty>
+            <InsertOneProperty onSave={() => propertiesRefresh()}>
                 <Button className="w-full"><Plus /></Button>
             </InsertOneProperty>
             <Table>

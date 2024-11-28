@@ -76,8 +76,6 @@ export default function Register() {
                         />
                         <Button className="w-full" onClick={form.handleSubmit(register)}>Login</Button>
                     </Form>
-                    <Separator />
-                    <p className="text-muted-foreground text-sm">Ainda não tem uma conta? se <Link href="/register" className="underline hover:text-fieldlink-secondary">inscreva</Link></p>
                 </CardContent>
 
             </Card>

@@ -70,8 +70,6 @@ export default function Login() {
                     <Separator />
                     <p className="text-muted-foreground text-sm">Ainda não tem uma conta? se <Link href="/register" className="underline hover:text-fieldlink-secondary">inscreva</Link></p>
                 </CardContent>
-
-                <Button className="w-full" type="button" onClick={() => fetch()}>Home</Button>
             </Card>
 
         </main >

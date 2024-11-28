@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from "react"
 import { Button } from "../ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createOneProperty } from "@/functions/properties"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
@@ -42,15 +42,17 @@ const createOnePropertySchema = z.object({
 
 type CreateOnePropertySchema = z.infer<typeof createOnePropertySchema>
 
-const InsertOneProperty = ({ children }: { children: ReactNode }) => {
+const InsertOneProperty = ({ children, onSave }: { children: ReactNode, onSave?: () => void }) => {
 
     const [show, setShow] = useState(false)
+    const queryClient = useQueryClient()
     const { mutateAsync: createOnePropertyFn } = useMutation({ mutationFn: createOneProperty })
     const form = useForm<CreateOnePropertySchema>({ resolver: zodResolver(createOnePropertySchema), defaultValues: { name: "", manager: "" } })
 
     const submit = async (data: CreateOnePropertySchema) => {
-        console.log(data)
         const process = createOnePropertyFn(data).then(() => {
+            queryClient.invalidateQueries({ queryKey: ['find-many-properties'] })
+            onSave?.()
             setShow(false)
         })
         toast.promise(process, {
