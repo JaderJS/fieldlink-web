@@ -1,21 +1,27 @@
 'use client'
 
-import { MoreHorizontal, Trash } from "lucide-react"
+import { Trash } from "lucide-react"
 import { Button } from "../ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
 import { ReactNode } from "react"
 import { Site } from "@/functions/properties"
 import { Badge } from "../ui/badge"
-import { Separator } from "../ui/separator"
 import { deleteOneSite, getSites, ResponseGetSites } from "@/functions/sites"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
-import MapCaller from "../maps"
 
 const ViewMoreSite = ({ site, property_id, children }: { site: Site, property_id: string, children: ReactNode }) => {
     const PROXIMITY = 25E3
-    const { data } = useQuery({ queryKey: ['get-site', { frequency: site.frequency.rx, proximity: PROXIMITY }], queryFn: getSites })
+    const queryClient = useQueryClient()
+    const { data, refetch } = useQuery({ queryKey: ['get-site', { frequency: site.frequency.rx, proximity: PROXIMITY }], queryFn: getSites })
     const { mutateAsync: deleteOneSiteFn } = useMutation({ mutationFn: deleteOneSite })
+
+    const handleDeleteSite = () => {
+        deleteOneSiteFn({ property_id, site_id: site._id })
+        queryClient.invalidateQueries({ queryKey: ['get-site', { frequency: site.frequency.rx, proximity: PROXIMITY }] })
+        queryClient.invalidateQueries({ queryKey: ['property', property_id] })
+        refetch()
+    }
 
     return (
         <>
@@ -79,7 +85,7 @@ const ViewMoreSite = ({ site, property_id, children }: { site: Site, property_id
                             variant="ghost"
                             size="icon"
                             className="text-muted-foreground"
-                            onClick={() => deleteOneSiteFn({ property_id, site_id: site._id })}
+                            onClick={() => handleDeleteSite()}
                         >
                             <Trash />
                         </Button>

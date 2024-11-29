@@ -1,6 +1,7 @@
 import { api } from "@/core/api"
 import { getCookie } from "cookies-next"
-import { AxiosResponse } from "axios"
+import axios, { AxiosResponse } from "axios"
+import { QueryFunctionContext } from "@tanstack/react-query"
 
 interface UploadImageProps {
     msg: string
@@ -10,7 +11,7 @@ interface UploadImageProps {
     }
 }
 
-export async function uploadImage(formData: FormData): Promise<UploadImageProps> {
+async function uploadImage(formData: FormData): Promise<UploadImageProps> {
     const resp: AxiosResponse<UploadImageProps> = await api.post(`/upload/image`, formData, {
         headers: {
             "Content-Type": "multipart/form-data",
@@ -30,7 +31,7 @@ interface ResponseFindLocationByCity {
     }[]
 }
 
-export const randomLocation = async () => {
+const randomLocation = async () => {
     const resp = await api.get<ResponseFindLocationByCity>('https://randomuser.me/api/')
     const latitude = parseFloat(resp.data.results[0].location.coordinates.latitude)
     const longitude = parseFloat(resp.data.results[0].location.coordinates.longitude)
@@ -38,3 +39,27 @@ export const randomLocation = async () => {
     return coordinates
 }
 
+interface ResponseGetCoordinateByCity {
+    place_id: number
+    name: string
+    lat: string
+    lon: string
+    [key: string]: any
+}
+
+const getCoordinateByCity = async (ctx: QueryFunctionContext<[string, { cityName: string }]>) => {
+    const [_key, { cityName }] = ctx.queryKey
+    const resp = await axios.get<ResponseGetCoordinateByCity[]>('https://nominatim.openstreetmap.org/search', {
+        params: {
+            q: cityName,
+            format: 'json',
+            addressDetails: 1,
+            limit: 5
+        }
+    })
+    const process = resp.data.map((city) => ({ ...city, id: city.place_id, lon: parseFloat(city.lon), lat: parseFloat(city.lat) }))
+
+    return process
+}
+
+export { randomLocation, uploadImage, getCoordinateByCity }

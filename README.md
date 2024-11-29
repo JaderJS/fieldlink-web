@@ -2,6 +2,8 @@
 
 # Bugs
 [x] Refresh property when create new site
+[x] Delete one site and refresh
+[] Update one site
 [] Find town proximity
 
 # Overview 

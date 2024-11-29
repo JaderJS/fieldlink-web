@@ -4,8 +4,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useFieldArray, UseFieldArrayReturn, useForm, UseFormReturn } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Plus, Trash } from "lucide-react"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form"
+import { Check, ChevronsUpDown, Loader, Plus, Trash } from "lucide-react"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../ui/form"
 import { Input } from "../ui/input"
 import { useHookFormMask, withMask } from 'use-mask-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
@@ -13,8 +13,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createOneOrMoreSiteInProperty, deleteOneSite, findOtherSites, getSites } from "@/functions/sites"
 import { Switch } from "../ui/switch"
 import { toast } from "sonner"
-import { randomLocation } from "@/functions/global"
+import { getCoordinateByCity, randomLocation } from "@/functions/global"
 import { getSitesByLocation } from "@/functions/locations"
+import { Label } from "../ui/label"
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
+import { cn } from "@/lib/utils"
 
 const insertOneOrManySitesSchema = z.object({
     sites: z.array(z.object({
@@ -41,8 +45,8 @@ const insertOneOrManySitesSchema = z.object({
                 type: z.enum(['Point']).default('Point'),
                 coordinates: z.array(z.coerce.number()).length(2)
             })
-        }).optional()
-    }))
+        })
+    })).min(1)
 })
 
 type InsertOneOrManySitesSchema = z.infer<typeof insertOneOrManySitesSchema>
@@ -79,7 +83,6 @@ const InsertOneSite = ({ children, property_id, onSave }: InsertOneSiteProps) =>
     }
 
     const { mutateAsync: createOneOrMoreSiteInPropertyFn } = useMutation({ mutationFn: createOneOrMoreSiteInProperty })
-    const { refetch: getSitesInfoFn } = useQuery({ queryKey: ['get-site-info'], queryFn: getSites })
     const form = useForm<InsertOneOrManySitesSchema>({
         resolver: zodResolver(insertOneOrManySitesSchema),
         defaultValues: { sites: DEFAULT.sites },
@@ -88,11 +91,6 @@ const InsertOneSite = ({ children, property_id, onSave }: InsertOneSiteProps) =>
     const [open, setOpen] = useState(false)
 
     const submit = (data: InsertOneOrManySitesSchema) => {
-        if (data.sites.length === 0) {
-            toast.warning(`Insira um ou mais sites, para prosseguir`)
-            return
-        }
-
 
         const { success, data: data_ } = insertOneOrManySitesSchema.transform(({ sites }) => {
             const refineSites = sites.map((site) => {
@@ -147,6 +145,7 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
 
     const { fields, append, remove } = arrayForm
     const [textErrors, setTextErrors] = useState<string | undefined>(undefined)
+    const [showChoiceCity, setShowChoiceCity] = useState(false)
     const { data: randomLocationQuery } = useQuery({ queryKey: ['random-location'], queryFn: randomLocation, initialData: [0, 0] })
 
     const { mutateAsync: getSiteByLocationFn, data: otherSitesLocations } = useMutation({ mutationFn: getSitesByLocation })
@@ -190,7 +189,6 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
         })
     }
 
-
     const handleCoordinates = (event: ChangeEvent<HTMLInputElement>, index: number, field: number[], name: string) => {
         const { success, data: value } = z.coerce.number().safeParse(event.target.value)
 
@@ -224,6 +222,10 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
             setTextErrors(resp.msg)
         })
 
+    }
+
+    const handleChoiceCoordinateByCity = ({ lat, lon }: { lat: number, lon: number }, index: number) => {
+        form.setValue(`sites.${index}.coordinate.location.coordinates`, [lon, lat])
     }
 
     return (
@@ -417,7 +419,7 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
 
                     </div>}
 
-                    <div className="flex gap-x-1" >
+                    {!showChoiceCity && <div className="flex gap-x-1" >
                         <FormField
                             control={form.control}
                             name={`sites.${index}.coordinate.name`}
@@ -472,7 +474,27 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
                             )}
                         />
 
-                    </div >
+                    </div >}
+
+                    <div className="flex gap-x-1" >
+
+                        <div className="flex flex-row items-center justify-between rounded-lg border p-4 w-full">
+                            <div className="space-y-0.5">
+                                <Label className="text-base" htmlFor="choiceCity">Adicionar cidade como local?</Label>
+                                <p className="text-[0.8rem] text-muted-foreground">Se desejar pode adicionar selecionar uma cidade como sendo o local do site</p>
+                            </div>
+                            <Switch
+                                id="choiceCity"
+                                checked={showChoiceCity}
+                                onCheckedChange={() => setShowChoiceCity((prev) => !prev)}
+                            />
+                        </div>
+
+                    </div>
+
+                    <div className="flex gap-x-1" >
+                        <MySelectWithFindComponent onChange={(e) => handleChoiceCoordinateByCity(e, index)} />
+                    </div>
 
                     <Button variant="destructive" onClick={() => remove(index)}><Trash /></Button>
                     <span className="text-destructive text-sm">{textErrors}</span>
@@ -480,6 +502,76 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
             ))}
 
             {fields.length < 2 && <Button onClick={() => append(DEFAULT_APPEND)}><Plus /></Button>}
+        </>
+    )
+}
+
+const MySelectWithFindComponent = ({ onChange }: { onChange?: (data: { lat: number, lon: number }) => void }) => {
+    const [open, setOpen] = useState(false)
+    const [value, setValue] = useState("")
+    const [input, setInput] = useState("")
+
+    const { data: city, isLoading, isFetching } = useQuery({
+        enabled: input?.length > 3,
+        queryKey: ['Find-coordinates-by-city', { cityName: input }],
+        queryFn: getCoordinateByCity,
+        initialData: []
+    })
+
+    return (
+        <>
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={open}
+                        className="w-full justify-between"
+                    >
+                        {value
+                            ? city.find((city) => city.name === value)?.name
+                            : "Selecione uma cidade..."}
+
+                        {isFetching ? <Loader className="animate-spin" /> : <ChevronsUpDown className="opacity-50" />}
+
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-full p-0">
+                    <Command>
+                        <CommandInput
+                            placeholder="Nenhuma cidade encontrada..."
+                            onChangeCapture={(e) => setInput((e.target as HTMLInputElement).value)}
+                        />
+                        <CommandList>
+                            <CommandEmpty>Nenhuma cidade encontrada.</CommandEmpty>
+
+                            <CommandGroup>
+                                {!isFetching && city.map((city) => (
+                                    <CommandItem
+                                        key={city.place_id}
+                                        value={city.name}
+                                        onSelect={(currentValue) => {
+                                            setValue(currentValue === value ? "" : currentValue)
+                                            onChange?.({ lat: city.lat, lon: city.lon })
+                                            setOpen(false)
+                                        }}
+                                    >
+                                        {city.name}
+                                        <Check
+                                            className={cn(
+                                                "ml-auto",
+                                                value === city.name ? "opacity-100" : "opacity-0"
+                                            )}
+                                        />
+                                    </CommandItem>
+                                ))}
+                            </CommandGroup>
+                            <CommandGroup>
+                            </CommandGroup>
+                        </CommandList>
+                    </Command>
+                </PopoverContent>
+            </Popover>
         </>
     )
 }
