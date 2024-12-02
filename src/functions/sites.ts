@@ -43,4 +43,6 @@ const findOtherSites = async (body: { frequency: { rx: number, tx: number } }) =
     return resp.data
 }
 
+
+
 export { getSites, findOtherSites, createOneOrMoreSiteInProperty, deleteOneSite, getSitesByLocation }

@@ -1,0 +1,31 @@
+const colors = [
+    "text-red-500",
+    "text-blue-500",
+    "text-green-500",
+    "text-yellow-500",
+    "text-purple-500",
+    "text-pink-500",
+    "text-orange-500",
+]
+const colorsBg = [
+    "bg-red-500",
+    "bg-blue-500",
+    "bg-green-500",
+    "bg-yellow-500",
+    "bg-purple-500",
+    "bg-pink-500",
+    "bg-orange-500",
+]
+
+function getColorByFirstLetter(name: string) {
+    const firstChar = name.charAt(0).toUpperCase()
+    const charCode = firstChar.charCodeAt(0)
+    return colors[charCode % colors.length]
+}
+function getColorBgByFirstLetter(name: string) {
+    const firstChar = name.charAt(0).toUpperCase()
+    const charCode = firstChar.charCodeAt(0)
+    return colorsBg[charCode % colorsBg.length]
+}
+
+export { getColorByFirstLetter,getColorBgByFirstLetter }

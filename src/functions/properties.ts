@@ -1,13 +1,33 @@
 import { api } from "@/core/api"
 
-interface Property {
+export interface Property {
     _id: string
     name: string
     manager: string
     sites?: Site[]
+    equipments?: Equipments[]
     createdAt: string
     updatedAt: string
     __v: number
+}
+
+export interface Equipments {
+    _id: string
+    id: number
+    sn: string
+    files: any[]
+    groups: any[]
+    model: {
+        _id: string
+        type: 'mobile' | 'portable' | 'repeater'
+        model: string
+        manufacturer: string
+        profileUrl: string
+        createdAt: Date
+        updatedAt: Date
+    }
+    createdAt: Date
+    updatedAt: Date
 }
 
 export interface Site {

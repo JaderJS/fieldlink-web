@@ -4,11 +4,8 @@ import axios, { AxiosResponse } from "axios"
 import { QueryFunctionContext } from "@tanstack/react-query"
 
 interface UploadImageProps {
-    msg: string
-    image: {
-        pathUrl: string
-        path: string
-    }
+    pathUrl: string
+    path: string
 }
 
 async function uploadImage(formData: FormData): Promise<UploadImageProps> {

@@ -1,6 +1,7 @@
 'use client'
 import { Button } from "@/components/ui/button"
 import { uploadImage } from "@/functions/global"
+import { cn } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "@tanstack/react-query"
 import { UploadIcon } from "lucide-react"
@@ -13,11 +14,13 @@ interface ImageUploaderProps {
     onUpdate?: (pathUrl: string) => void
     enable?: boolean
     src?: string
+    width?: number
+    height?: number
 }
 
 const PROFILE_URL = ""
 
-export const ImageUploader = ({ onUpdate, enable, src = PROFILE_URL }: ImageUploaderProps) => {
+export const PreviewAndImageUploader = ({ onUpdate, enable, src = PROFILE_URL, width = 200, height = 200 }: ImageUploaderProps) => {
     const { mutateAsync: uploadImageMutate, data: upload } = useMutation({ mutationFn: (body: any) => uploadImage(body) })
     const [pathUrl, setPathUrl] = useState<string>(src)
     const inputRef = useRef<HTMLInputElement | null>(null)
@@ -29,20 +32,22 @@ export const ImageUploader = ({ onUpdate, enable, src = PROFILE_URL }: ImageUplo
         const formData = new FormData()
         formData.append("image", event.target.files[0])
         uploadImageMutate(formData).then((resp) => {
-            setPathUrl(resp.image.pathUrl)
-            onUpdate?.(resp.image.pathUrl)
+            setPathUrl(resp.pathUrl)
+            onUpdate?.(resp.pathUrl)
         })
     }
-
     return (
         <div className="relative">
-            <Image
+            {pathUrl ? <Image
                 src={pathUrl}
-                alt="Foto de perfil"
-                width={150}
-                height={150}
-                className="rounded-full border-2"
-            />
+                alt="Imagem"
+                width={width}
+                height={height}
+                className="rounded-full border-2 z-10"
+            /> : <div className={cn(`h-[${height}px] w-[${width}px]`, 'border rounded-full flex justify-center items-center')}>
+                <p className="text-muted-foreground">Nenhuma imagem</p>
+            </div>}
+
             {<Button
                 size="icon"
                 variant="outline"

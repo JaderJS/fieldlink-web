@@ -5,6 +5,7 @@
 [x] Delete one site and refresh
 [] Update one site
 [] Find town proximity
+[] When user is root show error in toast
 
 # Overview 
 
