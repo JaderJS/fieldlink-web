@@ -4,6 +4,7 @@ import { ViewEquipmentsInSite } from "@/components/equipments/control/view.equip
 import { ViewGroups } from "@/components/groups/control/view.groups"
 import MapCaller from "@/components/maps"
 import { InsertOneSite } from "@/components/sites/insertone.site"
+import { ViewSites } from "@/components/sites/view.sites"
 import { ViewMoreSite } from "@/components/sites/viewmore.site"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -33,13 +34,8 @@ export default function Property({ params }: { params: { _id: string } }) {
             <div className="flex flex-wrap w-full gap-6">
 
                 <div className="flex-1 p-3 border  rounded-lg">
-                    {!!property?.property && <>
-                        {property.property.sites?.length === 0 && <p className="text-muted-foreground text-center p-3">A propriedade não tem nenhum site cadastrado ainda :(</p>}
-                        <InsertOneSite property_id={property?.property._id} onSave={() => refetchPropertyFn()}>
-                            <Button className="w-full"><Plus /></Button>
-                        </InsertOneSite>
-                    </>}
-                    {property?.property.sites?.length !== 0 && <Table className="h-full">
+                    <ViewSites />
+                    {/* {property?.property.sites?.length !== 0 && <Table className="h-full">
                         <TableCaption>Lista de sites</TableCaption>
                         <TableHeader>
                             <TableRow>
@@ -66,7 +62,7 @@ export default function Property({ params }: { params: { _id: string } }) {
                                 </TableRow>
                             ))}
                         </TableBody>
-                    </Table>}
+                    </Table>} */}
                 </div>
                 {!!sites && <MapCaller sites={sites} />}
                 <Tabs defaultValue="equipments">

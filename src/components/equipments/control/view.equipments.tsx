@@ -40,10 +40,6 @@ export type Payment = {
     status: "pending" | "processing" | "success" | "failed"
 }
 
-
-
-
-
 const ViewEquipmentsInSite = ({ property }: { property: Property }) => {
     const [sorting, setSorting] = useState<SortingState>([])
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])

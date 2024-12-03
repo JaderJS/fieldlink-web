@@ -12,13 +12,13 @@ import { ArrowUpDown, MoreHorizontal, Trash } from "lucide-react"
 import { formatDistanceToNow as now } from 'date-fns'
 import { ptBR } from "date-fns/locale"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { useParams, useSearchParams } from "next/navigation"
+import { useParams } from "next/navigation"
 import { toast } from "sonner"
 
 
 const ViewGroups = ({ property }: { property: Property }) => {
     const { data } = useQuery({ queryKey: ['get-all-groups-in-property', { property_id: property._id }], queryFn: getAllGroups, initialData: { groups: [] } })
-    console.log(data)
+
     const columns: ColumnDef<GroupsProps>[] = [
         {
             accessorKey: 'id'

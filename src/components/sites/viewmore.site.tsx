@@ -3,7 +3,7 @@
 import { Trash } from "lucide-react"
 import { Button } from "../ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
-import { ReactNode } from "react"
+import { ReactNode, useState } from "react"
 import { Site } from "@/functions/properties"
 import { Badge } from "../ui/badge"
 import { deleteOneSite, getSites, ResponseGetSites } from "@/functions/sites"
@@ -15,6 +15,7 @@ const ViewMoreSite = ({ site, property_id, children }: { site: Site, property_id
     const queryClient = useQueryClient()
     const { data, refetch } = useQuery({ queryKey: ['get-site', { frequency: site.frequency.rx, proximity: PROXIMITY }], queryFn: getSites })
     const { mutateAsync: deleteOneSiteFn } = useMutation({ mutationFn: deleteOneSite })
+    const [open, setOpen] = useState(false)
 
     const handleDeleteSite = () => {
         deleteOneSiteFn({ property_id, site_id: site._id })
@@ -25,7 +26,7 @@ const ViewMoreSite = ({ site, property_id, children }: { site: Site, property_id
 
     return (
         <>
-            <Dialog>
+            <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                     {children}
                 </DialogTrigger>

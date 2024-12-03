@@ -10,7 +10,7 @@ import { Input } from "../ui/input"
 import { useHookFormMask, withMask } from 'use-mask-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { createOneOrMoreSiteInProperty, deleteOneSite, findOtherSites, getSites } from "@/functions/sites"
+import { createOneOrMoreSiteInProperty, deleteOneSite, findOtherSites, getOneSite, getSites, upsertOneOrManySiteInProperty } from "@/functions/sites"
 import { Switch } from "../ui/switch"
 import { toast } from "sonner"
 import { getCoordinateByCity, randomLocation } from "@/functions/global"
@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils"
 
 const insertOneOrManySitesSchema = z.object({
     sites: z.array(z.object({
+        _id: z.string().cuid2().optional(),
         type: z.enum(['analog', 'digital']),
         frequency: z.object({
             tx: z.coerce.number().min(0),
@@ -53,11 +54,12 @@ type InsertOneOrManySitesSchema = z.infer<typeof insertOneOrManySitesSchema>
 
 interface InsertOneSiteProps {
     property_id: string
+    site_id?: string
     children: ReactNode
     onSave?: () => void
 }
 
-const InsertOneSite = ({ children, property_id, onSave }: InsertOneSiteProps) => {
+const InsertOneSite = ({ children, property_id, site_id, onSave }: InsertOneSiteProps) => {
 
     const { data: randomLocationQuery } = useQuery({ queryKey: ['random-location'], queryFn: randomLocation, initialData: [0, 0] })
     const queryClient = useQueryClient()
@@ -81,8 +83,11 @@ const InsertOneSite = ({ children, property_id, onSave }: InsertOneSiteProps) =>
             }
         }]
     }
+    const { data: site } = useQuery({ queryKey: ['get-one-site', { property_id, site_id }], queryFn: getOneSite, enabled: !!site_id })
+    console.log(site)
+    const { mutateAsync: upsertOneOrMoreSiteInPropertyFn } = useMutation({ mutationFn: upsertOneOrManySiteInProperty })
 
-    const { mutateAsync: createOneOrMoreSiteInPropertyFn } = useMutation({ mutationFn: createOneOrMoreSiteInProperty })
+    // const { mutateAsync: createOneOrMoreSiteInPropertyFn } = useMutation({ mutationFn: createOneOrMoreSiteInProperty })
     const form = useForm<InsertOneOrManySitesSchema>({
         resolver: zodResolver(insertOneOrManySitesSchema),
         defaultValues: { sites: DEFAULT.sites },
@@ -106,7 +111,7 @@ const InsertOneSite = ({ children, property_id, onSave }: InsertOneSiteProps) =>
             return
         }
 
-        const process = createOneOrMoreSiteInPropertyFn({ _id: property_id, body: { sites: data_ } }).then(() => {
+        const process = upsertOneOrMoreSiteInPropertyFn({ property_id, body: { sites: data_ } }).then(() => {
             queryClient.invalidateQueries({ queryKey: ['property', property_id] })
             onSave?.()
             setOpen(false)
@@ -116,6 +121,23 @@ const InsertOneSite = ({ children, property_id, onSave }: InsertOneSiteProps) =>
             success: 'Salvo com sucesso'
         })
     }
+
+    useEffect(() => {
+        if (!site?.site) {
+            return
+        }
+        const { frequency, system, coordinate, _id } = site.site
+        const type = !!system.analog ? 'analog' : 'digital'
+        form.reset({
+            sites: [{
+                _id: _id,
+                type: type,
+                frequency: { rx: frequency.rx, tx: frequency.tx },
+                system: system,
+                coordinate: { name: coordinate?.name, location: { coordinates: coordinate?.location.coordinates, type: 'Point' } }
+            }]
+        })
+    }, [site])
 
     return (
         <>
@@ -386,7 +408,7 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {Array.from({ length: 2 }).map((_, index) => <SelectItem key={index} value={index.toString()}>{index}</SelectItem>)}
+                                            {Array.from({ length: 2 }).map((_, index) => <SelectItem key={index.toString()} value={index.toString()}>{index}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage className="text-[0.5rem]" />
@@ -409,7 +431,7 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {Array.from({ length: 16 }).map((_, index) => <SelectItem key={index} value={index.toString()}>{index}</SelectItem>)}
+                                            {Array.from({ length: 2 }).map((_, index) => <SelectItem key={index.toString()} value={index.toString()}>{index}</SelectItem>)}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage className="text-[0.5rem]" />
@@ -419,7 +441,7 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
 
                     </div>}
 
-                    {!showChoiceCity && <div className="flex gap-x-1" >
+                    {showChoiceCity && <div className="flex gap-x-1" >
                         <FormField
                             control={form.control}
                             name={`sites.${index}.coordinate.name`}
@@ -492,9 +514,9 @@ const FormInsertOneOrManySites = ({ form, arrayForm }: { form: UseFormReturn<Ins
 
                     </div>
 
-                    <div className="flex gap-x-1" >
+                    {showChoiceCity && <div className="flex gap-x-1" >
                         <MySelectWithFindComponent onChange={(e) => handleChoiceCoordinateByCity(e, index)} />
-                    </div>
+                    </div>}
 
                     <Button variant="destructive" onClick={() => remove(index)}><Trash /></Button>
                     <span className="text-destructive text-sm">{textErrors}</span>
