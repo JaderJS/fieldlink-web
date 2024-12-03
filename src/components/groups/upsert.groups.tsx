@@ -31,7 +31,7 @@ export const UpsertGroups = () => {
 
     const submit = (data: z.infer<typeof createOneGroupSchema>) => {
         console.log(data)
-        createOneGroupFn(data)
+        // createOneGroupFn(data)
     }
 
     return (

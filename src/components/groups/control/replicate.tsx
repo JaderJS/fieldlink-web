@@ -17,9 +17,9 @@ const ViewGroups = ({ property }: { property: Property }) => {
 
     return (
         <>
-            <UpsertOneGroup>
+            {/* <UpsertOneGroup>
                 <Button>NEW</Button>
-            </UpsertOneGroup>
+            </UpsertOneGroup> */}
             <Table>
                 <TableHeader>
                     {table.getHeaderGroups().map((headerGroup) => (
