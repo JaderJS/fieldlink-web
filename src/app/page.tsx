@@ -7,9 +7,9 @@ export default function Home() {
 
   return (
     <main className="flex-1 flex flex-wrap gap-12 p-3">
+      <header className=""></header>
       {/* <FindManyProperties /> */}
-      <FindManyEquipments/>
-      <ViewProperties/>
+      <ViewProperties />
     </main>
   )
 }

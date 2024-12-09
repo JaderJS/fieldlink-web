@@ -14,7 +14,7 @@ export interface GroupsProps {
     updatedAt: Date
 }
 
-const getAllGroups = async (ctx: QueryFunctionContext<[string, { property_id: string }]>) => {
+const getAllGroups = async (ctx: QueryFunctionContext<[string, { property_id?: string }]>) => {
     const resp = await api.get<RespGetAllGroups>(`/group`, {
         params: { property_id: ctx.queryKey[1].property_id }
     })

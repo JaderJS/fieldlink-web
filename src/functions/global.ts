@@ -17,6 +17,22 @@ async function uploadImage(formData: FormData): Promise<UploadImageProps> {
     return resp.data
 }
 
+interface ResponseUploadFile {
+    contentType: string
+    path: string
+    pathUrl: string
+    size: string
+}
+
+const uploadFile = async (formData: FormData) => {
+    const resp = await api.post<ResponseUploadFile>(`/upload/file`, formData, {
+        headers: {
+            "Content-Type": "multipart/form-data",
+        }
+    })
+    return resp.data
+}
+
 interface ResponseFindLocationByCity {
     results: {
         location: {
@@ -59,4 +75,4 @@ const getCoordinateByCity = async (ctx: QueryFunctionContext<[string, { cityName
     return process
 }
 
-export { randomLocation, uploadImage, getCoordinateByCity }
+export { randomLocation, uploadImage, getCoordinateByCity, uploadFile }

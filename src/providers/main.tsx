@@ -8,6 +8,8 @@ import { NavBar } from "@/components/global/navbar"
 import { checkIsPublicRoute } from "@/functions/utils"
 import { usePathname } from "next/navigation"
 import { AuthProvider } from "./auth"
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
+import { SidebarComponent } from "@/components/global/sidebar"
 
 
 export default function Provider({ children }: { children: ReactNode }) {
@@ -26,8 +28,11 @@ export default function Provider({ children }: { children: ReactNode }) {
                 <AuthProvider>
                     <Toaster />
                     <div className="h-screen w-full flex flex-col">
-                        {!isPublic && <NavBar />}
-                        {children}
+                        <SidebarProvider>
+                            {!isPublic && <SidebarComponent />}
+                            <SidebarTrigger />
+                            {children}
+                        </SidebarProvider>
                     </div>
                 </AuthProvider>
             </ThemeProvider>

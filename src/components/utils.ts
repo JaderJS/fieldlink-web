@@ -22,10 +22,10 @@ function getColorByFirstLetter(name: string) {
     const charCode = firstChar.charCodeAt(0)
     return colors[charCode % colors.length]
 }
-function getColorBgByFirstLetter(name: string) {
-    const firstChar = name.charAt(0).toUpperCase()
-    const charCode = firstChar.charCodeAt(0)
+function getColorBgByFirstLetter(name?: string) {
+    const firstChar = name?.charAt(0).toUpperCase()
+    const charCode = firstChar?.charCodeAt(0) ?? 0
     return colorsBg[charCode % colorsBg.length]
 }
 
-export { getColorByFirstLetter,getColorBgByFirstLetter }
+export { getColorByFirstLetter, getColorBgByFirstLetter }
