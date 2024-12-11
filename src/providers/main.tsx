@@ -27,7 +27,7 @@ export default function Provider({ children }: { children: ReactNode }) {
             >
                 <AuthProvider>
                     <Toaster />
-                    <div className="h-screen w-full flex flex-col">
+                    <div className="h-dvh w-full flex flex-col">
                         <SidebarProvider>
                             {!isPublic && <SidebarComponent />}
                             <SidebarTrigger />

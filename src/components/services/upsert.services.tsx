@@ -7,7 +7,7 @@ import { z } from "zod"
 import { Input } from "../ui/input"
 import { Button } from "../ui/button"
 import { useMutation } from "@tanstack/react-query"
-import { ChangeEvent } from "react"
+import { ChangeEvent, useEffect, useState } from "react"
 import { uploadFile } from "@/functions/global"
 import { CalendarIcon, FileIcon, Trash, Trash2 } from "lucide-react"
 import { Card, CardContent, CardFooter, CardHeader } from "../ui/card"
@@ -19,6 +19,12 @@ import { cn } from "@/lib/utils"
 import { format } from "date-fns"
 import { Calendar } from "../ui/calendar"
 import { ptBR } from "date-fns/locale"
+import { ViewProducts } from "../products/view.products"
+import { Switch } from "../ui/switch"
+import { Location } from "../global/locations"
+import { toast } from "sonner"
+import { upsertService } from "@/functions/services"
+import { InputCalendar } from "../global/calendar"
 
 const upsertServiceSchema = z.object({
     name: z.string().min(3),
@@ -26,15 +32,13 @@ const upsertServiceSchema = z.object({
     services: z.array(z.object({
         name: z.string().min(3),
         description: z.string().optional(),
-        materials: z.array(z.union([
-            z.string().cuid2(), z.string()
-        ])).nonempty(),
+        materials: z.array(z.string().cuid2()).optional(),
         files: z.array(z.object({
             pathUrl: z.string().url(),
             size: z.string().min(3),
             contentType: z.string().min(3)
         })).optional(),
-        local: z.array(z.string()),
+        local: z.array(z.coerce.string()).optional(),
         schedule: z.object({
             startDate: z.date(),
             endDate: z.date(),
@@ -48,14 +52,39 @@ const upsertServiceSchema = z.object({
 
 type UpsertServiceSchema = z.infer<typeof upsertServiceSchema>
 
+const DEFAULT: UpsertServiceSchema = {
+    name: 'Debug',
+    description: 'Um pequeno teste para validar',
+    status: 'in-progress',
+    services: [{
+        name: 'Serviço 01',
+        schedule: {
+            endDate: new Date(),
+            startDate: new Date(),
+            reminder: true,
+        },
+    }]
+}
+
 const UpsertService = () => {
 
-    const form = useForm<UpsertServiceSchema>({ resolver: zodResolver(upsertServiceSchema) })
+    const [showLocation, setShowLocation] = useState(false)
+    const form = useForm<UpsertServiceSchema>({ resolver: zodResolver(upsertServiceSchema), defaultValues: DEFAULT })
+    const { mutateAsync: upsertServiceFn } = useMutation({ mutationFn: upsertService })
     const services = useFieldArray({ name: 'services', control: form.control })
 
-    const submit = (data: UpsertServiceSchema) => {
+    const submit = async (data: UpsertServiceSchema) => {
         console.log(data)
+        upsertServiceFn(data)
     }
+
+    useEffect(() => {
+        const errors = form.formState.errors
+        const msg = JSON.stringify(errors)
+
+        toast.error(msg)
+
+    }, [form.formState.errors])
 
     return (
         <main className="flex flex-col gap-6">
@@ -106,50 +135,99 @@ const UpsertService = () => {
                                     </FormItem>
                                 )}
                             />
+
+                            <div className="w-full py-3 flex flex-wrap gap-x-3">
+
+                                <FormField
+                                    name={`services.${index}.schedule.startDate`}
+                                    control={form.control}
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-col pt-3 max-w-sm">
+                                            <FormLabel>Data de inicio</FormLabel>
+                                            <FormControl>
+                                                <InputCalendar onChange={field.onChange} value={field.value} />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    name={`services.${index}.schedule.endDate`}
+                                    control={form.control}
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-col pt-3">
+                                            <FormLabel>Data de fim</FormLabel>
+                                            <FormControl>
+                                                <InputCalendar onChange={field.onChange} value={field.value} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    name={`services.${index}.schedule.reminder`}
+                                    control={form.control}
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-col pt-3">
+                                            <FormLabel>Lembrar data?</FormLabel>
+                                            <FormControl>
+                                                <Switch checked={field.value} onCheckedChange={field.onChange} ref={field.ref} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                            </div>
+
                             <FormField
-                                name={`services.${index}.schedule.startDate`}
                                 control={form.control}
-                                render={({ field }) => (
+                                name={`services.${index}.materials`}
+                                render={() => (
                                     <FormItem>
-                                        <FormLabel>Nome</FormLabel>
-                                        <Popover>
-                                            <PopoverTrigger asChild>
-                                                <FormControl>
-                                                    <Button
-                                                        variant={"outline"}
-                                                        className={cn(
-                                                            "w-[240px] pl-3 text-left font-normal",
-                                                            !field.value && "text-muted-foreground"
-                                                        )}
-                                                    >
-                                                        {field.value ? (
-                                                            format(field.value, "PPP", { locale: ptBR })
-                                                        ) : (
-                                                            <span>Pick a date</span>
-                                                        )}
-                                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                                    </Button>
-                                                </FormControl>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0" align="start">
-                                                <Calendar
-                                                    mode="single"
-                                                    selected={field.value}
-                                                    locale={ptBR}
-                                                    onSelect={field.onChange}
-                                                    disabled={(date) =>
-                                                        date > new Date() || date < new Date("1900-01-01")
-                                                    }
-                                                    initialFocus
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
+                                        <ViewProducts
+                                            variant="all"
+                                            onSelect={(products) => {
+                                                const selected = products.map(({ _id }) => _id)
+                                                form.setValue(`services.${index}.materials`, selected)
+                                            }}
+                                            className="p-10"
+                                        />
                                     </FormItem>
+
                                 )}
                             />
 
                             <FilesFieldArray control={form.control} form={form} index={index} />
-                            <MaterialsFieldArray control={form.control} form={form} index={index} />
+
+                            <div className="flex flex-row items-center justify-between rounded-lg border p-4 space-y-2">
+                                <div className="space-y-0.5">
+                                    <p className="text-base">Localização</p>
+                                    <p className="text-[0.8rem] text-muted-foreground">
+                                        Deseja adicionar a localização?
+                                    </p>
+                                </div>
+                                <Switch
+                                    checked={showLocation}
+                                    onCheckedChange={setShowLocation}
+                                />
+                            </div>
+
+
+                            {showLocation &&
+                                <div className="flex pt-2">
+                                    <FormField
+                                        control={form.control}
+                                        name={`services.${index}.local`}
+                                        render={({ field }) => (
+                                            <FormItem className=" space-x-2 flex w-full items-center">
+                                                <FormControl>
+                                                    <Location onChange={console.log} />
+                                                </FormControl>
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                            }
 
                             <FormField
                                 name={`services.${index}.description`}
@@ -173,7 +251,7 @@ const UpsertService = () => {
 
                 <Button
                     className="w-full"
-                    onClick={() => services.append({ name: '', local: [''], files: [{ size: '', contentType: '', pathUrl: '' }], materials: [''], schedule: { startDate: new Date(), endDate: new Date(), reminder: false } })}
+                    onClick={() => services.append({ name: '', files: [{ size: '', contentType: '', pathUrl: '' }], materials: [''], schedule: { startDate: new Date(), endDate: new Date(), reminder: false } })}
                 >
                     +
                 </Button>
@@ -183,9 +261,21 @@ const UpsertService = () => {
     )
 }
 
-const MaterialsFieldArray = ({ control, form, index }: { control: Control<UpsertServiceSchema>, form: UseFormReturn<UpsertServiceSchema>, index: number }) => {
+const LocationSelect = ({ control, form, index }: { control: Control<UpsertServiceSchema>, form: UseFormReturn<UpsertServiceSchema>, index: number }) => {
+
     return (
-        <></>
+        <>
+
+        </>
+    )
+}
+
+const MaterialsFieldArray = ({ control, form, index }: { control: Control<UpsertServiceSchema>, form: UseFormReturn<UpsertServiceSchema>, index: number }) => {
+
+    return (
+        <>
+
+        </>
     )
 }
 

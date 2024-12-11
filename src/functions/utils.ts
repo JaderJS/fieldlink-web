@@ -11,4 +11,13 @@ const checkIsPrivateRoute = (path: string) => {
     return appPrivateRoutes.some((route) => path.startsWith(route))
 }
 
-export { checkIsPrivateRoute, checkIsPublicRoute }
+function formatToBRL(value?: string | number) {
+    if (typeof value === 'string' || typeof value === 'number') {
+        return Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    return '-'
+}
+
+
+
+export { checkIsPrivateRoute, checkIsPublicRoute, formatToBRL }

@@ -57,7 +57,7 @@ const services = [
 const stock = [
     {
         title: "Estoque",
-        url: "/stock",
+        url: "/products",
         icon: Package,
     },
 ]

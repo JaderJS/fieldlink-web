@@ -54,6 +54,58 @@ const ViewProperties = () => {
                 )
             }
         },
+
+        {
+            id: 'colorCode',
+            header: 'Color code',
+            cell: ({ row }) => {
+                const digital = row.original.sites?.map((site) => ({ colorCode: site.system?.digital?.colorCode, slot: site.system?.digital?.slot }))
+                return (
+                    <span>{digital?.[0]?.colorCode ?? '-'}</span>
+                )
+            },
+        },
+        {
+            id: 'slot',
+            header: 'Slot',
+            cell: ({ row }) => {
+                const digital = row.original.sites?.map((site) => ({ colorCode: site.system?.digital?.colorCode, slot: site.system?.digital?.slot }))
+                return (
+                    <span>{digital?.[0]?.slot ?? '-'}</span>
+                )
+            },
+        },
+        {
+            id: 'type',
+            header: 'Tipo',
+            cell: ({ row }) => {
+                const analog = row.original.sites?.map((site) => ({ type: site.system?.analog?.type, encoder: site.system?.analog?.encoder, decoder: site.system?.analog?.decoder }))
+                return (
+                    <span>{analog?.[0]?.type ?? '-'}</span>
+                )
+            },
+        },
+        {
+            id: 'Encoder',
+            header: 'Tipo',
+            cell: ({ row }) => {
+                const analog = row.original.sites?.map((site) => ({ type: site.system?.analog?.type, encoder: site.system?.analog?.encoder, decoder: site.system?.analog?.decoder }))
+                return (
+                    <span>{analog?.[0]?.encoder ?? 0}Hz</span>
+                )
+            },
+        },
+        {
+            id: 'Decoder',
+            header: 'Tipo',
+            cell: ({ row }) => {
+                const analog = row.original.sites?.map((site) => ({ type: site.system?.analog?.type, encoder: site.system?.analog?.encoder, decoder: site.system?.analog?.decoder }))
+
+                return (
+                    <span>{analog?.[0]?.decoder ?? 0}Hz</span>
+                )
+            },
+        },
         {
             accessorKey: 'sites',
             cell: ({ row }) => {
@@ -105,6 +157,14 @@ const ViewProperties = () => {
             columnFilters,
             globalFilter
         },
+        initialState: {
+            columnVisibility: {
+                _id: false,
+                manager: false,
+                equipments: false,
+                updatedAt: false,
+            }
+        }
     })
 
 
