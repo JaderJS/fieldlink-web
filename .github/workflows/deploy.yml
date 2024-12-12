@@ -52,4 +52,5 @@ jobs:
           password: admin
           script: |
             cd ~/fieldlinkweb
+            npm run build
             pm2 restart fieldlink-web || pm2 start npm --name "fieldlink-web" -- start

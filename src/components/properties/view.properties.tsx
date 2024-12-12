@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
-import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, useReactTable, Table as ITable, getPaginationRowModel } from "@tanstack/react-table"
+import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, useReactTable, Table as ITable, getPaginationRowModel, VisibilityState } from "@tanstack/react-table"
 import { formatDistanceToNow as now } from 'date-fns'
 import { Button } from "../ui/button"
 import { ArrowUpDown, ChevronDown, MoreHorizontal, MoveVertical, Plus, Search, Trash } from "lucide-react"
@@ -18,12 +18,26 @@ import Link from "next/link"
 import { Badge } from "../ui/badge"
 import { cn } from "@/lib/utils"
 import { getColorBgByFirstLetter } from "../utils"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { useSidebar } from "../ui/sidebar"
+import { ScrollArea } from "../ui/scroll-area"
 
-const ViewProperties = () => {
+const ViewProperties = ({ className }: { className?: string }) => {
     const { data, refetch: refreshPropertiesFn } = useQuery({ queryKey: ['get-all-properties'], queryFn: getAllProperties, initialData: { properties: [] } })
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
     const [globalFilter, setGlobalFilter] = useState<string>("")
+    const { isMobile } = useSidebar()
 
+    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+        count: true,
+        _id: false,
+        manager: false,
+        equipments: false,
+        updatedAt: false,
+        sites: !isMobile,
+        encoder: !isMobile,
+        decoder: !isMobile,
+    })
     const columns: ColumnDef<Property>[] = [
         {
             id: 'count',
@@ -47,7 +61,6 @@ const ViewProperties = () => {
             id: 'type',
             accessorKey: 'Tipo',
             cell: ({ row }) => {
-                console.log()
                 const type = row.original.sites?.filter((site) => !!site.system?.analog).length !== 0 ? 'Analógico' : 'Digital'
                 return (
                     <Badge className={cn(getColorBgByFirstLetter(type))}>{type}</Badge>
@@ -61,7 +74,7 @@ const ViewProperties = () => {
             cell: ({ row }) => {
                 const digital = row.original.sites?.map((site) => ({ colorCode: site.system?.digital?.colorCode, slot: site.system?.digital?.slot }))
                 return (
-                    <span>{digital?.[0]?.colorCode ?? '-'}</span>
+                    <span className="text-muted-foreground">{digital?.[0]?.colorCode ?? '-'}</span>
                 )
             },
         },
@@ -71,38 +84,38 @@ const ViewProperties = () => {
             cell: ({ row }) => {
                 const digital = row.original.sites?.map((site) => ({ colorCode: site.system?.digital?.colorCode, slot: site.system?.digital?.slot }))
                 return (
-                    <span>{digital?.[0]?.slot ?? '-'}</span>
+                    <span className="text-muted-foreground">{digital?.[0]?.slot ?? '-'}</span>
                 )
             },
         },
         {
-            id: 'type',
-            header: 'Tipo',
+            id: 'silent',
+            header: 'Silenciador',
             cell: ({ row }) => {
                 const analog = row.original.sites?.map((site) => ({ type: site.system?.analog?.type, encoder: site.system?.analog?.encoder, decoder: site.system?.analog?.decoder }))
                 return (
-                    <span>{analog?.[0]?.type ?? '-'}</span>
+                    <span className="text-muted-foreground">{analog?.[0]?.type ?? '-'}</span>
                 )
             },
         },
         {
-            id: 'Encoder',
-            header: 'Tipo',
+            id: 'encoder',
+            header: 'Encoder',
             cell: ({ row }) => {
                 const analog = row.original.sites?.map((site) => ({ type: site.system?.analog?.type, encoder: site.system?.analog?.encoder, decoder: site.system?.analog?.decoder }))
                 return (
-                    <span>{analog?.[0]?.encoder ?? 0}Hz</span>
+                    <span className="text-muted-foreground">{analog?.[0]?.encoder ?? 0}Hz</span>
                 )
             },
         },
         {
-            id: 'Decoder',
-            header: 'Tipo',
+            id: 'decoder',
+            header: 'Decoder',
             cell: ({ row }) => {
                 const analog = row.original.sites?.map((site) => ({ type: site.system?.analog?.type, encoder: site.system?.analog?.encoder, decoder: site.system?.analog?.decoder }))
 
                 return (
-                    <span>{analog?.[0]?.decoder ?? 0}Hz</span>
+                    <span className="text-muted-foreground">{analog?.[0]?.decoder ?? 0}Hz</span>
                 )
             },
         },
@@ -139,6 +152,7 @@ const ViewProperties = () => {
             cell: ({ row }) => <Actions property={row.original} />
         }
     ]
+
     const table = useReactTable({
         data: data?.properties,
         columns,
@@ -147,6 +161,7 @@ const ViewProperties = () => {
         getPaginationRowModel: getPaginationRowModel(),
         onColumnFiltersChange: setColumnFilters,
         onGlobalFilterChange: setGlobalFilter,
+        onColumnVisibilityChange: setColumnVisibility,
         globalFilterFn: (row, columnId, filterValue) => {
             const searchValue = filterValue.toLowerCase();
             return Object.values(row.original).some((value) =>
@@ -155,71 +170,112 @@ const ViewProperties = () => {
         },
         state: {
             columnFilters,
-            globalFilter
+            globalFilter,
+            columnVisibility
         },
         initialState: {
             columnVisibility: {
-                _id: false,
-                manager: false,
-                equipments: false,
-                updatedAt: false,
-            }
+
+            },
         }
     })
 
-
     return (
-        <>
-            <div className="w-full">
-                <div className="flex items-center py-4">
-                    <InsertOneProperty onSave={() => refreshPropertiesFn()}>
-                        <Button className="px-6"><Plus /></Button>
-                    </InsertOneProperty>
-                    <Input
-                        placeholder="Buscar em todas as colunas"
-                        value={globalFilter ?? ""}
-                        onChange={(e) => setGlobalFilter(e.target.value)}
-                        className="max-w-sm"
-                    />
-                    <SelectHiddenColumns table={table} />
-                </div>
+        <main className={cn('w-full', className)}>
+            <div className="flex items-center py-4 gap-x-4">
+                <InsertOneProperty onSave={() => refreshPropertiesFn()}>
+                    <Button className="px-6" size="icon"><Plus /></Button>
+                </InsertOneProperty>
+                <Input
+                    placeholder="Buscar em todas as colunas"
+                    value={globalFilter ?? ""}
+                    onChange={(e) => setGlobalFilter(e.target.value)}
+                    className="max-w-sm"
+                />
+                <SelectHiddenColumns table={table} />
+            </div>
 
-                <div className="rounded-md border">
-                    <Table>
-                        <TableHeader>
-                            {table.getHeaderGroups().map((headerGroup) => (
-                                <TableRow key={headerGroup.id}>
-                                    {headerGroup.headers.map((header) => (
+            <div className="rounded-md border overflow-x-auto">
+                <Table>
+                    <TableHeader>
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <TableRow key={headerGroup.id}>
+                                {headerGroup.headers.map((header) => {
+                                    return (
                                         <TableHead key={header.id}>
-                                            {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                                            {header.isPlaceholder
+                                                ? null
+                                                : flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext()
+                                                )}
                                         </TableHead>
+                                    )
+                                })}
+                            </TableRow>
+                        ))}
+                    </TableHeader>
+                    <TableBody>
+                        {table.getRowModel().rows?.length ? (
+                            table.getRowModel().rows.map((row) => (
+                                <TableRow
+                                    key={row.id}
+                                    data-state={row.getIsSelected() && "selected"}
+                                >
+                                    {row.getVisibleCells().map((cell) => (
+                                        <TableCell key={cell.id}>
+                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                        </TableCell>
                                     ))}
                                 </TableRow>
-                            ))}
-                        </TableHeader>
-                        <TableBody>
-                            {table.getRowModel().rows.length ?
-                                (table.getRowModel().rows.map((row) => (
-                                    <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-                                        {row.getVisibleCells().map((cell) => (
-                                            <TableCell key={cell.id} id={String(cell.getValue())}>
-                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                            </TableCell>
-                                        ))}
-                                    </TableRow>
-                                ))) :
-                                <TableRow>
-                                    <TableCell colSpan={columns.length} className="h-24 text-center">
-                                        No results.
-                                    </TableCell>
-                                </TableRow>
-                            }
-                        </TableBody>
-                    </Table>
-                </div>
-                <FooterTable table={table} />
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={columns.length} className="h-24 text-center">
+                                    No results.
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
             </div>
-        </>
+
+            {/* <div className="rounded-md border">
+                <Table>
+                    <TableHeader>
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <TableRow key={headerGroup.id}>
+                                {headerGroup.headers.map((header) => (
+                                    <TableHead key={header.id}>
+                                        {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                                    </TableHead>
+                                ))}
+                            </TableRow>
+                        ))}
+                    </TableHeader>
+                    <TableBody>
+                        {table.getRowModel().rows.length ?
+                            (table.getRowModel().rows.map((row) => (
+                                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                                    {row.getVisibleCells().map((cell) => (
+                                        <TableCell key={cell.id} id={String(cell.getValue())}>
+                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))) :
+                            <TableRow>
+                                <TableCell colSpan={columns.length} className="h-24 text-center">
+                                    No results.
+                                </TableCell>
+                            </TableRow>
+                        }
+                    </TableBody>
+                </Table>
+            </div> */}
+            <FooterTable table={table} />
+
+        </main>
     )
 }
 

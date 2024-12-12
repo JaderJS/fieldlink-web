@@ -270,8 +270,8 @@ const SidebarTrigger = React.forwardRef<
       ref={ref}
       data-sidebar="trigger"
       variant="ghost"
-      size="icon"
-      className={cn("h-10 w-10", className)}
+      size="sm"
+      className={cn("", className)}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
@@ -279,7 +279,7 @@ const SidebarTrigger = React.forwardRef<
       {...props}
     >
       {!open ? <PanelRightClose /> : <PanelRightOpen />}
-      {/* {!open ? <span className="text-xs">Abrir</span> : <span className="text-xs">Fechar</span>} */}
+      {!open ? <span className="text-xs">Abrir</span> : <span className="text-xs">Fechar</span>}
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )
