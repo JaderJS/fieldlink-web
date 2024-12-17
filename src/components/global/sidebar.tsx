@@ -90,137 +90,134 @@ const SidebarComponent = () => {
     const { open } = useSidebar()
 
     return (
-        <>
-            <Sidebar collapsible="icon">
-                <SidebarHeader className="flex flex-row bg-muted">
-                    <Image src={logo} alt="Fieldlink solutions" quality={100} className="h-10 w-10 object-contain antialiased" />
-                    {open && <>
-                        <div className="flex flex-col">
-                            <h3 className="text-2xl antialiased font-semibold">Fieldlink</h3>
-                            <p className="text-xs">Soluções em telecomunicação</p>
-                        </div>
-                    </>}
-                </SidebarHeader>
-                <SidebarSeparator />
-                <SidebarContent>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>Financeiro</SidebarGroupLabel>
-                        <SidebarGroupContent>
-                            <SidebarMenu>
-                                {finance.map((item) => (
-                                    <SidebarMenuItem key={item.title}>
-                                        <SidebarMenuButton asChild>
-                                            <a href={item.url}>
-                                                <item.icon />
-                                                <span>{item.title}</span>
-                                            </a>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>Documentações</SidebarGroupLabel>
-                        <SidebarGroupContent>
-                            <SidebarMenu>
-                                {items.map((item) => (
-                                    <SidebarMenuItem key={item.title}>
-                                        <SidebarMenuButton asChild>
-                                            <a href={item.url}>
-                                                <item.icon />
-                                                <span>{item.title}</span>
-                                            </a>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>Serviços</SidebarGroupLabel>
-                        <SidebarGroupContent>
-                            <SidebarMenu>
-                                {services.map((item) => (
-                                    <SidebarMenuItem key={item.title}>
-                                        <SidebarMenuButton asChild>
-                                            <a href={item.url}>
-                                                <item.icon />
-                                                <span>{item.title}</span>
-                                            </a>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>Estoque</SidebarGroupLabel>
-                        <SidebarGroupContent>
-                            <SidebarMenu>
-                                {stock.map((item) => (
-                                    <SidebarMenuItem key={item.title}>
-                                        <SidebarMenuButton asChild>
-                                            <a href={item.url}>
-                                                <item.icon />
-                                                <span>{item.title}</span>
-                                            </a>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                    <SidebarGroup>
-                        <SidebarGroupLabel>Estoque</SidebarGroupLabel>
-                        <SidebarGroupContent>
-                            <SidebarMenu>
-                                {simulations.map((item) => (
-                                    <SidebarMenuItem key={item.title}>
-                                        <SidebarMenuButton asChild>
-                                            <a href={item.url}>
-                                                <item.icon />
-                                                <span>{item.title}</span>
-                                            </a>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
-                                ))}
-                            </SidebarMenu>
-                        </SidebarGroupContent>
-                    </SidebarGroup>
-                </SidebarContent>
-                <SidebarFooter >
-                    {open && <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <div className="flex items-center justify-around hover:bg-muted rounded-sm p-2">
-                                <Avatar className="h-12 w-12">
-                                    <AvatarImage src={user?.avatarUrl} />
-                                    <AvatarFallback>{user?.name.slice(0, 2).toUpperCase()}</AvatarFallback>
-                                </Avatar>
-                                <div className="flex flex-col text-center">
-                                    <p className="text-sm">{user?.name}</p>
-                                    <p className="text-xs text-amber-500">{user?.role}</p>
-                                </div>
-                                <MoreHorizontal className="h-4 w-4" />
+        <Sidebar collapsible="icon" variant="inset">
+            <SidebarHeader className="flex flex-row bg-muted">
+                <Image src={logo} alt="Fieldlink solutions" quality={100} className="h-10 w-10 object-contain antialiased" />
+                {open && <>
+                    <div className="flex flex-col">
+                        <h3 className="text-2xl antialiased font-semibold">Fieldlink</h3>
+                        <p className="text-xs">Soluções em telecomunicação</p>
+                    </div>
+                </>}
+            </SidebarHeader>
+            <SidebarSeparator />
+            <SidebarContent>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Financeiro</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            {finance.map((item) => (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton asChild>
+                                        <a href={item.url}>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </a>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Documentações</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            {items.map((item) => (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton asChild>
+                                        <a href={item.url}>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </a>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Serviços</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            {services.map((item) => (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton asChild>
+                                        <a href={item.url}>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </a>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Estoque</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            {stock.map((item) => (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton asChild>
+                                        <a href={item.url}>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </a>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Estoque</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            {simulations.map((item) => (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton asChild>
+                                        <a href={item.url}>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </a>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+            </SidebarContent>
+            <SidebarFooter >
+                {open && <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <div className="flex items-center justify-around hover:bg-muted rounded-sm p-2">
+                            <Avatar className="h-12 w-12">
+                                <AvatarImage src={user?.avatarUrl} />
+                                <AvatarFallback>{user?.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col text-center">
+                                <p className="text-sm">{user?.name}</p>
+                                <p className="text-xs text-amber-500">{user?.role}</p>
                             </div>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent side="right" align="end">
-                            <DropdownMenuItem onClick={() => logout()}>
-                                <LogOut />
-                                <span>Sair</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                        </div>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent side="right" align="end">
+                        <DropdownMenuItem onClick={() => logout()}>
+                            <LogOut />
+                            <span>Sair</span>
+                        </DropdownMenuItem>
+                        <Link href={`/profile`}>
+                            <DropdownMenuItem>
+                                <User />
+                                <span>Editar perfil</span>
                             </DropdownMenuItem>
-                            <Link href={`/profile`}>
-                                <DropdownMenuItem>
-                                    <User />
-                                    <span>Editar perfil</span>
-                                </DropdownMenuItem>
-                            </Link>
-                        </DropdownMenuContent>
-                    </DropdownMenu>}
-                </SidebarFooter>
-            </Sidebar>
-
-        </>
+                        </Link>
+                    </DropdownMenuContent>
+                </DropdownMenu>}
+            </SidebarFooter>
+        </Sidebar>
 
     )
 }

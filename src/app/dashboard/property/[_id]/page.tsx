@@ -28,41 +28,13 @@ export default function Property({ params }: { params: { _id: string } }) {
     }
 
     return (
-        <main className="h-screen flex flex-col items-center p-12 gap-y-3 overflow-y-auto">
+        <main className="h-screen flex flex-col items-center p-12 gap-y-3">
             <h5 className="text-6xl font-bold antialiased">{property?.property.name}</h5>
             <p className="text-2xl font-semibold antialiased">{property?.property.manager}</p>
             <div className="flex flex-wrap w-full gap-6">
 
-                <div className="flex-1 p-3 border  rounded-lg">
+                <div className="flex-0 p-3 border rounded-lg">
                     <ViewSites />
-                    {/* {property?.property.sites?.length !== 0 && <Table className="h-full">
-                        <TableCaption>Lista de sites</TableCaption>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>#</TableHead>
-                                <TableHead>RX</TableHead>
-                                <TableHead>TX</TableHead>
-                                <TableHead>Tipo</TableHead>
-                                <TableHead>Mais</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {sites?.map((site, index) => (
-                                <TableRow key={site._id}>
-                                    <TableCell>{index + 1}</TableCell>
-                                    <TableCell>{site.frequency.rx / 1E6}MHz</TableCell>
-                                    <TableCell>{site.frequency.tx / 1E6}MHz</TableCell>
-                                    {!!site.system?.analog && <TableCell><Badge className="bg-fieldlink-secondary">Analógica</Badge></TableCell>}
-                                    {!!site.system?.digital && <TableCell><Badge className="bg-fieldlink">Digital</Badge></TableCell>}
-                                    <TableCell>
-                                        <ViewMoreSite site={site} property_id={params._id}>
-                                            <Button variant="ghost" size="icon"><MoreHorizontal /></Button>
-                                        </ViewMoreSite>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>} */}
                 </div>
                 {!!sites && <MapCaller sites={sites} />}
                 <Tabs defaultValue="equipments">

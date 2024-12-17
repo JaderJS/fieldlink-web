@@ -1,9 +1,6 @@
 import { MoreHorizontal, Search, Trash } from "lucide-react"
 import { Button } from "../ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu"
-import Link from "next/link"
-import { CoreRow, Row, RowData } from "@tanstack/react-table"
-
 
 interface ActionProps<T> {
     row: T

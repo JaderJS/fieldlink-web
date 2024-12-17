@@ -1,32 +1,29 @@
 'use client'
+
 import { getAllProperties, Property } from "@/functions/properties"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-
-import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, useReactTable, Table as ITable, getPaginationRowModel, VisibilityState } from "@tanstack/react-table"
+import { ColumnDef, ColumnFiltersState, flexRender, getCoreRowModel, getFilteredRowModel, useReactTable, Table as ITable, getPaginationRowModel, VisibilityState, SortingState } from "@tanstack/react-table"
 import { formatDistanceToNow as now } from 'date-fns'
 import { Button } from "../ui/button"
-import { ArrowUpDown, ChevronDown, MoreHorizontal, MoveVertical, Plus, Search, Trash } from "lucide-react"
+import { ArrowUpDown, ChevronDown, MoreHorizontal, Plus, Search, Trash } from "lucide-react"
 import { ptBR } from "date-fns/locale"
 import { Input } from "../ui/input"
 import { useState } from "react"
-import { useParams } from "next/navigation"
-import { toast } from "sonner"
 import { InsertOneProperty } from "./insertone.property"
 import Link from "next/link"
 import { Badge } from "../ui/badge"
 import { cn } from "@/lib/utils"
 import { getColorBgByFirstLetter } from "../utils"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { useSidebar } from "../ui/sidebar"
-import { ScrollArea } from "../ui/scroll-area"
+import { getSortedRowModel } from "@tanstack/react-table"
+import { QUERY_KEY } from "@/core/keys"
 
 const ViewProperties = ({ className }: { className?: string }) => {
-    const { data, refetch: refreshPropertiesFn } = useQuery({ queryKey: ['get-all-properties'], queryFn: getAllProperties, initialData: { properties: [] } })
+    const { data, refetch: refreshPropertiesFn } = useQuery({ queryKey: [QUERY_KEY.getProperties], queryFn: getAllProperties, initialData: { properties: [] } })
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+    const [sorting, setSorting] = useState<SortingState>([])
     const [globalFilter, setGlobalFilter] = useState<string>("")
-    const { isMobile } = useSidebar()
 
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
         count: true,
@@ -34,12 +31,16 @@ const ViewProperties = ({ className }: { className?: string }) => {
         manager: false,
         equipments: false,
         updatedAt: false,
-        sites: !isMobile,
-        encoder: !isMobile,
-        decoder: !isMobile,
+        sites: false,
+        colorCode: false,
+        slot: false,
+        silent: false,
+        encoder: false,
+        decoder: false,
         tx: false,
         rx: false,
     })
+
     const columns: ColumnDef<Property>[] = [
         {
             id: 'count',
@@ -59,7 +60,38 @@ const ViewProperties = ({ className }: { className?: string }) => {
             accessorKey: 'manager',
             cell: ({ row }) => <span className="text-muted-foreground">{row.getValue('manager')}</span>
         },
-        { accessorFn: (row) => row.sites?.[0]?.frequency?.rx ?? 0, id: 'rx', cell: ({ getValue }) => <span>{Number(getValue()) / 1E6}MHz</span> },
+        {
+            id: 'rx',
+            accessorFn: (row) => row.sites?.[0]?.frequency?.rx ?? 0,
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                    >
+                        RX
+                        <ArrowUpDown />
+                    </Button>
+                )
+            },
+            cell: ({ getValue }) => <span>{Number(getValue()) / 1E6}MHz</span>
+        },
+        {
+            id: 'tx',
+            accessorFn: (row) => row.sites?.[0]?.frequency?.tx ?? 0,
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                    >
+                        TX
+                        <ArrowUpDown />
+                    </Button>
+                )
+            },
+            cell: ({ getValue }) => <span>{Number(getValue()) / 1E6}MHz</span>
+        },
         {
             id: 'type',
             accessorKey: 'Tipo',
@@ -70,7 +102,6 @@ const ViewProperties = ({ className }: { className?: string }) => {
                 )
             }
         },
-
         {
             id: 'colorCode',
             header: 'Color code',
@@ -159,29 +190,37 @@ const ViewProperties = ({ className }: { className?: string }) => {
     const table = useReactTable({
         data: data?.properties,
         columns,
-        getFilteredRowModel: getFilteredRowModel(),
+        onSortingChange: setSorting,
+        onColumnFiltersChange: setColumnFilters,
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
-        onColumnFiltersChange: setColumnFilters,
+        getSortedRowModel: getSortedRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
         onGlobalFilterChange: setGlobalFilter,
         onColumnVisibilityChange: setColumnVisibility,
         globalFilterFn: (row, columnId, filterValue) => {
-            const searchValue = filterValue.toLowerCase();
-            return Object.values(row.original).some((value) =>
-                String(value).toLowerCase().includes(searchValue)
-            )
+            const searchValue = filterValue.toLowerCase()
+            return row.getAllCells().some((cell) => {
+                const value = cell.getValue()
+                return String(value).toLowerCase().includes(searchValue)
+            })
+
+            // return Object.values(row.original).some((value) =>
+            //     String(value).toLowerCase().includes(searchValue)
+            // )
         },
         state: {
+            sorting,
             columnFilters,
             globalFilter,
             columnVisibility
         },
         initialState: {
             columnVisibility: {
-
             },
         }
     })
+
 
     return (
         <main className={cn('w-full', className)}>
@@ -242,40 +281,6 @@ const ViewProperties = ({ className }: { className?: string }) => {
                     </TableBody>
                 </Table>
             </div>
-
-            {/* <div className="rounded-md border">
-                <Table>
-                    <TableHeader>
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id}>
-                                {headerGroup.headers.map((header) => (
-                                    <TableHead key={header.id}>
-                                        {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                                    </TableHead>
-                                ))}
-                            </TableRow>
-                        ))}
-                    </TableHeader>
-                    <TableBody>
-                        {table.getRowModel().rows.length ?
-                            (table.getRowModel().rows.map((row) => (
-                                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-                                    {row.getVisibleCells().map((cell) => (
-                                        <TableCell key={cell.id} id={String(cell.getValue())}>
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))) :
-                            <TableRow>
-                                <TableCell colSpan={columns.length} className="h-24 text-center">
-                                    No results.
-                                </TableCell>
-                            </TableRow>
-                        }
-                    </TableBody>
-                </Table>
-            </div> */}
             <FooterTable table={table} />
 
         </main>
@@ -320,8 +325,7 @@ const FooterTable = <T,>({ table }: TableProps<T>) => {
     return (
         <div className="flex items-center justify-end space-x-2 py-4">
             <div className="flex-1 text-sm text-muted-foreground">
-                {table.getFilteredSelectedRowModel().rows.length} de{" "}
-                {table.getFilteredRowModel().rows.length} linha(s) selecionadas.
+                {table.getFilteredRowModel().rows.length} linha(s)
             </div>
             <div className="space-x-2">
                 <Button
