@@ -37,6 +37,8 @@ const ViewProperties = ({ className }: { className?: string }) => {
         sites: !isMobile,
         encoder: !isMobile,
         decoder: !isMobile,
+        tx: false,
+        rx: false,
     })
     const columns: ColumnDef<Property>[] = [
         {
@@ -57,6 +59,7 @@ const ViewProperties = ({ className }: { className?: string }) => {
             accessorKey: 'manager',
             cell: ({ row }) => <span className="text-muted-foreground">{row.getValue('manager')}</span>
         },
+        { accessorFn: (row) => row.sites?.[0]?.frequency?.rx ?? 0, id: 'rx', cell: ({ getValue }) => <span>{Number(getValue()) / 1E6}MHz</span> },
         {
             id: 'type',
             accessorKey: 'Tipo',

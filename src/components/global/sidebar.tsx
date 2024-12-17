@@ -1,4 +1,4 @@
-import { ArrowUpDown, Calendar, Home, Inbox, LogOut, MoreHorizontal, Package, Search, Settings, TabletSmartphone, User, Users } from "lucide-react"
+import { ArrowUpDown, Calendar, DollarSign, Home, Inbox, LogOut, MoreHorizontal, Package, Search, Settings, TabletSmartphone, User, Users } from "lucide-react"
 
 import {
     Sidebar,
@@ -70,11 +70,20 @@ const stock = [
 
 const simulations = [
     {
+        title: "Financeiro",
+        url: "/adm/finance",
+        icon: DollarSign,
+    },
+]
+
+const finance = [
+    {
         title: "Simulação",
         url: "/simulation",
         icon: Package,
     },
 ]
+
 const SidebarComponent = () => {
 
     const { user, logout } = useAuth()
@@ -94,6 +103,23 @@ const SidebarComponent = () => {
                 </SidebarHeader>
                 <SidebarSeparator />
                 <SidebarContent>
+                    <SidebarGroup>
+                        <SidebarGroupLabel>Financeiro</SidebarGroupLabel>
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                {finance.map((item) => (
+                                    <SidebarMenuItem key={item.title}>
+                                        <SidebarMenuButton asChild>
+                                            <a href={item.url}>
+                                                <item.icon />
+                                                <span>{item.title}</span>
+                                            </a>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
                     <SidebarGroup>
                         <SidebarGroupLabel>Documentações</SidebarGroupLabel>
                         <SidebarGroupContent>
@@ -193,7 +219,7 @@ const SidebarComponent = () => {
                     </DropdownMenu>}
                 </SidebarFooter>
             </Sidebar>
-           
+
         </>
 
     )
