@@ -11,14 +11,7 @@ import { ChangeEvent, useEffect, useState } from "react"
 import { uploadFile } from "@/functions/global"
 import { CalendarIcon, FileIcon, Trash, Trash2 } from "lucide-react"
 import { Card, CardContent, CardFooter, CardHeader } from "../ui/card"
-import { Label } from "../ui/label"
-import { Separator } from "../ui/separator"
 import { Textarea } from "../ui/textarea"
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
-import { cn } from "@/lib/utils"
-import { format } from "date-fns"
-import { Calendar } from "../ui/calendar"
-import { ptBR } from "date-fns/locale"
 import { ViewProducts } from "../products/view.products"
 import { Switch } from "../ui/switch"
 import { Location } from "../global/locations"
@@ -74,15 +67,14 @@ const UpsertService = () => {
     const services = useFieldArray({ name: 'services', control: form.control })
 
     const submit = async (data: UpsertServiceSchema) => {
-        console.log(data)
         upsertServiceFn(data)
     }
 
     useEffect(() => {
-        const errors = form.formState.errors
+        const errors = form.formState.errors 
+        console.log(errors)
         const msg = JSON.stringify(errors)
-
-        toast.error(msg)
+        // toast.error(msg)
 
     }, [form.formState.errors])
 
@@ -262,15 +254,6 @@ const UpsertService = () => {
 }
 
 const LocationSelect = ({ control, form, index }: { control: Control<UpsertServiceSchema>, form: UseFormReturn<UpsertServiceSchema>, index: number }) => {
-
-    return (
-        <>
-
-        </>
-    )
-}
-
-const MaterialsFieldArray = ({ control, form, index }: { control: Control<UpsertServiceSchema>, form: UseFormReturn<UpsertServiceSchema>, index: number }) => {
 
     return (
         <>

@@ -7,6 +7,7 @@ const colors = [
     "text-pink-500",
     "text-orange-500",
 ]
+
 const colorsBg = [
     "bg-red-500",
     "bg-blue-500",
@@ -28,4 +29,10 @@ function getColorBgByFirstLetter(name?: string) {
     return colorsBg[charCode % colorsBg.length]
 }
 
-export { getColorByFirstLetter, getColorBgByFirstLetter }
+const resolvePromiseIn = (ms: number): Promise<void> => {
+    return new Promise((resolve) => {
+        setTimeout(() => resolve(), ms)
+    })
+}
+
+export { getColorByFirstLetter, getColorBgByFirstLetter, resolvePromiseIn }

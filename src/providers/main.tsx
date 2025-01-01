@@ -10,6 +10,7 @@ import { AuthProvider } from "./auth"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { SidebarComponent } from "@/components/global/sidebar"
 import { HeaderSidebar } from "@/components/global/header.sidebar"
+import { FormBuilderProvider } from "./kanban"
 
 
 export default function Provider({ children }: { children: ReactNode }) {
@@ -31,7 +32,9 @@ export default function Provider({ children }: { children: ReactNode }) {
                         {!isPublic && <SidebarComponent />}
                         <SidebarInset className="overflow-hidden">
                             {!isPublic && <HeaderSidebar />}
-                            {children}
+                            <FormBuilderProvider>
+                                {children}
+                            </FormBuilderProvider>
                         </SidebarInset>
                     </SidebarProvider>
                 </AuthProvider>
