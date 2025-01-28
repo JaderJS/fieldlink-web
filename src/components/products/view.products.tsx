@@ -134,6 +134,7 @@ const ViewProducts = ({ variant = 'all', onSelect, className }: ViewProductsProp
         }
     ]
 
+
     const table = useReactTable({
         data: products?.products,
         columns,

@@ -1,4 +1,5 @@
 'use client'
+import { PreviewAndImageUploader } from "@/components/global/preview.uploader.image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
@@ -15,6 +16,7 @@ const registerSchema = z.object({
     email: z.string().email(),
     password: z.string().min(1),
     name: z.string().min(1),
+    nickname: z.string().min(3),
     avatarUrl: z.string().url()
 })
 
@@ -23,18 +25,18 @@ type RegisterSchema = z.infer<typeof registerSchema>
 export default function Register() {
 
     const { register } = useAuth()
-    const form = useForm<RegisterSchema>({ resolver: zodResolver(registerSchema), defaultValues: { email: "", name: "", avatarUrl: "https://avatarUrl.com", password: "" } })
+    const form = useForm<RegisterSchema>({ resolver: zodResolver(registerSchema), defaultValues: { email: "", name: "", nickname: "", avatarUrl: "", password: "" } })
 
     return (
         <main className="flex-1 flex justify-center items-center">
 
-            <Card className="p-12 lg:w-1/3">
+            <Card className="p-6 lg:w-1/3">
 
                 <CardTitle className="text-center text-4xl antialiased">Registre-se</CardTitle>
                 <CardDescription>Registre-se agora mesmo, só leva alguns minutinhos</CardDescription>
 
-                <CardContent className="space-y-3">
-
+                <CardContent className="space-y-2">
+                    <PreviewAndImageUploader onUpdate={(pathUrl) => form.setValue('avatarUrl', pathUrl)} />
                     <Form {...form}>
                         <FormField
                             control={form.control}
@@ -44,6 +46,19 @@ export default function Register() {
                                     <FormLabel>Nome</FormLabel>
                                     <FormControl>
                                         <Input placeholder="fulano de tal" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="nickname"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Apelido</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="Fulano@" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -77,6 +92,7 @@ export default function Register() {
                         />
                         <Button className="w-full" onClick={form.handleSubmit(register)}>Login</Button>
                     </Form>
+
                 </CardContent>
 
             </Card>

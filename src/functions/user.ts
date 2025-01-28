@@ -3,6 +3,7 @@ import { api } from "@/core/api"
 export interface UserProps {
     email: string
     name: string
+    nickname: string
     avatarUrl: string
     role: string
     createdAt: Date
@@ -11,6 +12,7 @@ export interface UserProps {
 export interface BodyRegisterUserProps {
     email: string
     name: string
+    nickname: string
     avatarUrl: string
     password: string
 }

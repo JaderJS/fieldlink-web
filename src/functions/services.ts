@@ -5,4 +5,16 @@ const upsertService = async (body: any) => {
     return resp.data
 }
 
-export { upsertService }
+interface ResponseGetServices {
+    services: {
+        id: number
+        title: string
+    }[]
+}
+
+const getServices = async () => {
+    const resp = await api.get<ResponseGetServices>(`/service/v2`)
+    return resp.data
+}
+
+export { getServices, upsertService }

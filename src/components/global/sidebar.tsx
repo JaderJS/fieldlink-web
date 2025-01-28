@@ -25,6 +25,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Separator } from "../ui/separator"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "../ui/breadcrumb"
+import { ModeToggle } from "./theme.toggle"
 
 
 const items = [
@@ -72,6 +73,11 @@ const simulations = [
     {
         title: "Financeiro",
         url: "/adm/finance",
+        icon: DollarSign,
+    },
+    {
+        title: "Cad RF",
+        url: "/simulation/rf",
         icon: DollarSign,
     },
 ]
@@ -189,15 +195,16 @@ const SidebarComponent = () => {
                 </SidebarGroup>
             </SidebarContent>
             <SidebarFooter >
+                <ModeToggle />
                 {open && <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <div className="flex items-center justify-around hover:bg-muted rounded-sm p-2">
                             <Avatar className="h-12 w-12">
                                 <AvatarImage src={user?.avatarUrl} />
-                                <AvatarFallback>{user?.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                                <AvatarFallback>{user?.nickname.slice(0, 2).toUpperCase()}</AvatarFallback>
                             </Avatar>
                             <div className="flex flex-col text-center">
-                                <p className="text-sm">{user?.name}</p>
+                                <p className="text-sm">{user?.nickname}</p>
                                 <p className="text-xs text-amber-500">{user?.role}</p>
                             </div>
                             <MoreHorizontal className="h-4 w-4" />

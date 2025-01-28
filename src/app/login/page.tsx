@@ -8,7 +8,6 @@ import { useAuth } from "@/providers/auth"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Separator } from "@radix-ui/react-select"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -20,13 +19,8 @@ const loginSchema = z.object({
 type LoginSchema = z.infer<typeof loginSchema>
 
 export default function Login() {
-    const { push, refresh } = useRouter()
     const { login } = useAuth()
     const form = useForm<LoginSchema>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } })
-
-    const fetch = () => {
-        push('/')
-    }
 
     return (
         <main className="flex-1 flex justify-center items-center">

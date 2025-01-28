@@ -1,5 +1,4 @@
 'use client'
-import { KanbanBoard } from "@/components/kanban/board";
 import { Column } from "@/components/kanban/types";
 import { UpsertService } from "@/components/services/upsert.services";
 import { UniqueIdentifier } from "@dnd-kit/core";

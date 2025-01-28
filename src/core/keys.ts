@@ -5,8 +5,10 @@ const QUERY_KEY = {
     getDatabases: 'get-databases',
     getDatabase: 'get-database',
     adm: {
-        getTransactions: 'get-transactions'
-    }
+        getTransactions: 'get-transactions',
+    },
+    getPeriod: 'get-all-periods',
+    getBanks: 'get-banks'
 }
 
 export { QUERY_KEY }

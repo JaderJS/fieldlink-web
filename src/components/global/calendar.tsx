@@ -32,7 +32,7 @@ const InputCalendar = forwardRef<HTMLDivElement, InputCalendarProps>(({ classNam
                     <Button
                         variant={"outline"}
                         className={cn(
-                            "w-[240px] pl-3 text-left font-normal",
+                            "w-full pl-3 text-left font-normal",
                             !value && "text-muted-foreground"
                         )}
                     >
@@ -44,7 +44,7 @@ const InputCalendar = forwardRef<HTMLDivElement, InputCalendarProps>(({ classNam
                         <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto p-0" align="center">
                     <Calendar
                         mode='single'
                         selected={value}
