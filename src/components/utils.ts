@@ -29,10 +29,14 @@ function getColorBgByFirstLetter(name?: string) {
     return colorsBg[charCode % colorsBg.length]
 }
 
+const formatToBRL = (value: string | number) => {
+    return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
 const resolvePromiseIn = (ms: number): Promise<void> => {
     return new Promise((resolve) => {
         setTimeout(() => resolve(), ms)
     })
 }
 
-export { getColorByFirstLetter, getColorBgByFirstLetter, resolvePromiseIn }
+export { getColorByFirstLetter, getColorBgByFirstLetter, resolvePromiseIn, formatToBRL }

@@ -12,9 +12,10 @@ import { SidebarComponent } from "@/components/global/sidebar"
 import { HeaderSidebar } from "@/components/global/header.sidebar"
 import { FormBuilderProvider } from "./kanban"
 
+const queryClient = new QueryClient()
 
 export default function Provider({ children }: { children: ReactNode }) {
-    const [queryClient] = useState(() => new QueryClient())
+    // const [queryClient] = useState(() => new QueryClient())
     const pathname = usePathname()
     const isPublic = checkIsPublicRoute(pathname)
 

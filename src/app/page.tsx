@@ -1,5 +1,4 @@
 import { ViewProperties } from "@/components/properties/view.properties"
-import { Card } from "@/components/ui/card"
 
 export default function Home() {
 

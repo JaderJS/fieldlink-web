@@ -6,9 +6,17 @@ const QUERY_KEY = {
     getDatabase: 'get-database',
     adm: {
         getTransactions: 'get-transactions',
+        getProducts: 'get-products',
+        getSuppliers: 'get-suppliers',
+        getBanks: 'get-banks',
+        getServices: 'get-services',
+        getOrders: 'get-orders',
+        getClients: 'get-clients'
     },
+    getArchives: 'get-archives',
     getPeriod: 'get-all-periods',
-    getBanks: 'get-banks'
+    getBanks: 'get-banks',
+    getProductCategories:'get-product-categories'
 }
 
 export { QUERY_KEY }

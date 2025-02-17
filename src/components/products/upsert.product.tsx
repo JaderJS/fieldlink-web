@@ -1,91 +1,52 @@
 'use client'
-import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Button } from "../ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
-import { useForm, UseFormReturn } from "react-hook-form"
+
+import { Category, createCategory, getCategories, Products, ResponseGetProducts, upsertProduct } from "@/functions/productsv2"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useForm, UseFormReturn } from "react-hook-form"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../ui/form"
-import { ReactNode, useState } from "react"
 import { Input } from "../ui/input"
 import { Textarea } from "../ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
-import { MultiSelect } from "../ui/multi-select"
-import { getProducts, Product, upsertProduct } from "@/functions/products"
+import { Button } from "../ui/button"
+import { DEFAULT, upsertProductSchema, UpsertProductSchema } from "./functions"
 import { PreviewAndImageUploader } from "../global/preview.uploader.image"
-import { Switch } from "../ui/switch"
-import { toast } from "sonner"
 import { QUERY_KEY } from "@/core/keys"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
+import { toast } from "sonner"
+import { Loader2 } from "lucide-react"
+import { SelectCreatable } from "../global/select.create"
 
-const upsertProductSchema = z.object({
-    _id: z.string().optional(),
-    __v: z.coerce.number().optional(),
-    name: z.string(),
-    description: z.string(),
-    quantity: z.coerce.number(),
-    price: z.coerce.number(),
-    tags: z.array(z.string()),
-    thumbUrl: z.string().url(),
-    unit: z.enum(['cm', 'm', 'kg', 'g', 'l', 'ml', 'unit']),
-    minStock: z.coerce.number().default(0),
-    additionalImages: z.array(z.string()).optional(),
+const UpsertProduct = ({ product, onSubmit }: { product?: Products, onSubmit?: () => void }) => {
 
-})
+    const queryClient = useQueryClient()
 
-type UpsertProductSchema = z.infer<typeof upsertProductSchema>
-
-
-const UpsertProduct = ({ children, product }: { children: ReactNode, product?: Product }) => {
-    const [open, setOpen] = useState(false)
-    const { mutateAsync: upsertProductFn } = useMutation({ mutationFn: upsertProduct })
-    const form = useForm<UpsertProductSchema>({
-        resolver: zodResolver(upsertProductSchema),
-        defaultValues: {
-            _id: product?._id,
-            name: product?.name,
-            description: product?.description,
-            price: product?.price,
-            quantity: product?.quantity,
-            unit: product?.unit as any,
-            tags: product?.tags,
-            thumbUrl: product?.thumbUrl,
-            minStock: product?.minStock,
+    const { mutateAsync: upsertProductFn } = useMutation({
+        mutationFn: upsertProduct,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getProducts] })
         }
     })
 
+    const form = useForm<UpsertProductSchema>({
+        resolver: zodResolver(upsertProductSchema),
+        defaultValues: !!product ? { ...product, categoryId: product.category.id } : DEFAULT
+    })
+
     const submit = (data: UpsertProductSchema) => {
-
-        const subscribe = upsertProductFn(data).then((resp) => {
-            setOpen(false)
-        })
-
-        toast.promise(subscribe, {
-            loading: 'Carregando...',
-            success: 'Alterações salvas com sucesso!'
-        })
+        const promise = upsertProductFn(data)
+        toast.promise(promise, { loading: 'Configurando produto...' })
+        onSubmit?.()
     }
-
 
     return (
         <>
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogTrigger asChild>
-                    {children}
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle></DialogTitle>
-                        <DialogDescription></DialogDescription>
-                    </DialogHeader>
-                    <Form {...form}>
-                        <FormUpsertProduct form={form} />
-                    </Form>
-                    <DialogFooter>
-                        <Button className="bg-fieldlink-secondary hover:bg-fieldlink-secondary/80" onClick={() => setOpen(false)}>Cancelar</Button>
-                        <Button className="bg-fieldlink hover:bg-fieldlink/80" onClick={form.handleSubmit(submit)}>Salvar</Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            <Form {...form}>
+                <FormUpsertProduct form={form} />
+                <Button  onClick={form.handleSubmit(submit)}>
+                    {!form.formState.isSubmitting && <span>Salvar</span>}
+                    {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
+                </Button>
+            </Form>
         </>
     )
 }
@@ -93,77 +54,116 @@ const UpsertProduct = ({ children, product }: { children: ReactNode, product?: P
 const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> }) => {
 
     const queryClient = useQueryClient()
-    const data = queryClient.getQueryData<any>([QUERY_KEY.getProducts])
+
+    const { data: categories } = useQuery({
+        queryKey: [QUERY_KEY.getProductCategories],
+        queryFn: getCategories,
+        initialData: { categories: [] }
+    })
+    const { mutateAsync: createCategoryFn } = useMutation({
+        mutationFn: createCategory,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.getProductCategories] })
+        }
+    })
+
+    const options = categories?.categories.map(({ id, name }) => ({ value: `${id}`, label: name }))
 
     return (
-        <>
-            <FormField
-                name='thumbUrl'
-                control={form.control}
-                render={({ field }) => (
-                    <FormItem>
-                        <PreviewAndImageUploader src={field.value} onUpdate={(pathUrl) => form.setValue(`thumbUrl`, pathUrl)} />
-                        <FormMessage />
-                    </FormItem>
-                )}
+        <div className="flex flex-col gap-y-3">
+            <PreviewAndImageUploader
+                src={form.watch('pictureUrl')}
+                onUpdate={(pathUrl) => { form.setValue('pictureUrl', pathUrl) }}
             />
             <FormField
                 name="name"
                 control={form.control}
                 render={({ field }) => (
-                    <FormItem>
-                        <FormDescription>Qual o nome do produto?</FormDescription>
+                    <FormItem className="space-y-0">
+                        <FormLabel>Nome para o produto</FormLabel>
+                        <FormDescription>Adicione aqui um nome, que seja a melhor descrição para o produto</FormDescription>
                         <FormControl>
-                            <Input {...field} placeholder="Nome" />
+                            <Input {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
                 )}
             />
-
             <FormField
-                name="price"
+                name="description"
                 control={form.control}
                 render={({ field }) => (
-                    <FormItem>
-                        <FormDescription>Qual o valor do item?</FormDescription>
+                    <FormItem className="space-y-0">
+                        <FormLabel>Descrição</FormLabel>
+                        <FormDescription>Caso deseja informe uma breve descrição sobre o produto</FormDescription>
                         <FormControl>
-                            <Input {...field} placeholder="Valor R$" />
+                            <Textarea rows={2} {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
                 )}
             />
-            <div className="flex gap-x-2">
+            <div className="flex flex-wrap gap-x-3">
                 <FormField
-                    name="quantity"
                     control={form.control}
+                    name="price"
                     render={({ field }) => (
-                        <FormItem className="w-full">
-                            <FormDescription>Qual a quantidade disponível desse item?</FormDescription>
+                        <FormItem className="flex-1 min-w-[200px] w-full space-y-0">
+                            <FormLabel>Valor</FormLabel>
+                            <FormDescription>Informe o valor de custo do produto</FormDescription>
                             <FormControl>
-                                <Input {...field} placeholder="Quantidade" />
+                                <Input type="number" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
                     )}
                 />
                 <FormField
-                    name="unit"
+                    control={form.control}
+                    name="priceFn"
+                    render={({ field }) => (
+                        <FormItem className="flex-1 min-w-[250px] w-full space-y-0">
+                            <FormLabel>Função do preço</FormLabel>
+                            <FormDescription>Informe a equação para calcular a venda</FormDescription>
+                            <FormControl>
+                                <Input {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="sale"
+                    render={({ field }) => (
+                        <FormItem className="flex-1 min-w-[200px] w-full space-y-0">
+                            <FormLabel>Valor de venda</FormLabel>
+                            <FormDescription>Informe o valor de venda do produto</FormDescription>
+                            <FormControl>
+                                <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    name="unity"
                     control={form.control}
                     render={({ field }) => (
-                        <FormItem className="w-full text-muted-foreground">
-                            <FormDescription>Qual a unidade que melhor descreve esse item?</FormDescription>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormItem className="flex-1 min-w-[180px] w-full space-y-0">
+                            <FormLabel>Valor de venda</FormLabel>
+                            <FormDescription>Informe o valor de venda do produto</FormDescription>
+                            <Select defaultValue={field.value} onValueChange={field.onChange}>
                                 <FormControl>
                                     <SelectTrigger>
-                                        <SelectValue placeholder="kg, l, unit..." />
+                                        <SelectValue placeholder="Selecione a unidade" />
                                     </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    {upsertProductSchema.shape.unit._def.values.map((item) => (
-                                        <SelectItem className="text-muted-foreground" key={item} value={item}>{item}</SelectItem>
-                                    ))}
+                                    <SelectItem value="UND">Unidade</SelectItem>
+                                    <SelectItem value="L">litro</SelectItem>
+                                    <SelectItem value="g">grama</SelectItem>
+                                    <SelectItem value="m">metro</SelectItem>
                                 </SelectContent>
                             </Select>
                             <FormMessage />
@@ -173,55 +173,24 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
             </div>
 
             <FormField
-                name="tags"
                 control={form.control}
+                name="categoryId"
                 render={({ field }) => (
                     <FormItem>
-                        <FormDescription>Qual a quantidade disponível desse item?</FormDescription>
                         <FormControl>
-                            <MultiSelect
-                                options={data.tags.map((item: any, index: number) => ({ label: item, value: item }))}
-                                defaultValue={field.value}
-                                onValueChange={(value) => form.setValue(`tags`, value)}
+                            <SelectCreatable
+                                defaultValue={field.value === 0 ? undefined : [String(field.value)]}
+                                options={options}
+                                onValueChange={field.onChange}
+                                onCreatable={(value) => createCategoryFn({ name: value })}
                             />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
                 )}
             />
-            {/* <Switch checked={field.value} onCheckedChange={field.onChange} /> */}
-
-            <FormField
-                name="minStock"
-                control={form.control}
-                render={({ field }) => (
-                    <FormItem>
-                        <FormDescription>Qual a quantidade disponível desse item?</FormDescription>
-                        <FormControl>
-                            <Input {...field} placeholder="Quantidade" />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-
-            <FormField
-                name="description"
-                control={form.control}
-                render={({ field }) => (
-                    <FormItem>
-                        <FormDescription>Insira uma descrição do produto</FormDescription>
-                        <FormControl>
-                            <Textarea {...field} placeholder="Descrição" />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-
-        </>
+        </div>
     )
 }
-
 
 export { UpsertProduct }

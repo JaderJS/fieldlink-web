@@ -19,7 +19,7 @@ interface ImageUploaderProps {
     height?: number
 }
 
-const PROFILE_URL = ""
+const PROFILE_URL = "https://static.vecteezy.com/system/resources/previews/004/141/669/non_2x/no-photo-or-blank-image-icon-loading-images-or-missing-image-mark-image-not-available-or-image-coming-soon-sign-simple-nature-silhouette-in-frame-isolated-illustration-vector.jpg"
 
 export const PreviewAndImageUploader = ({ onUpdate, enable, src = PROFILE_URL, width = 200, height = 200 }: ImageUploaderProps) => {
     const { mutateAsync: uploadImageMutate, data: upload } = useMutation({ mutationFn: (body: any) => uploadImage(body) })

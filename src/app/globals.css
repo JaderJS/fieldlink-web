@@ -6,10 +6,12 @@ h1 {
   font-size: 2rem;
   font-weight: bold;
 }
+
 h2 {
   font-size: 1.5rem;
   font-weight: bold;
 }
+
 h3 {
   font-size: 1.25rem;
   font-weight: bold;
@@ -166,15 +168,22 @@ h3 {
 
 .input-with-mhz {
   position: relative;
-  padding-right: 40px; /* Espaço para o sufixo */
+  padding-right: 40px;
+  /* Espaço para o sufixo */
 }
 
 .input-with-mhz::after {
-  content: " MHz"; /* O texto que será exibido */
+  content: " MHz";
+  /* O texto que será exibido */
   position: absolute;
-  right: 10px; /* Ajuste para posicionar corretamente */
+  right: 10px;
+  /* Ajuste para posicionar corretamente */
   top: 50%;
   transform: translateY(-50%);
   font-size: 0.9rem;
   color: #555;
+}
+
+.PopoverContent {
+  width: var(--radix-popover-trigger-width);
 }

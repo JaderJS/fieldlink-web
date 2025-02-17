@@ -1,0 +1,146 @@
+import { api } from "@/core/api"
+import { UserProps } from "./user"
+import { QueryFunctionContext } from "@tanstack/react-query"
+import { Transaction } from "./transactionsv2"
+
+export interface Products {
+    id: number
+    name: string
+    pictureUrl: string
+    description?: string
+    price: number,
+    discountType: 'NONE' | 'PERCENT' | 'AMOUNT'
+    discountValue: number
+    stock: number
+    category: Category
+    createdBy: UserProps
+    updatedBy: UserProps
+    createdAt: Date
+    updatedAt: Date
+}
+export interface ResponseGetProducts {
+    products: Products[]
+    categories: Category[]
+}
+
+const getProducts = async () => {
+    const resp = await api.get<ResponseGetProducts>('/v2/product')
+    return resp.data
+}
+
+
+export interface ResponseGetProductsForTable {
+    products: Products[]
+    categories: Category[]
+}
+const getProductsForTable = async () => {
+    const resp = await api.get<any>('/v2/product')
+    return resp.data
+}
+
+const findProducts = async (ctx: QueryFunctionContext<[string, ids: number[]]>) => {
+    const ids = ctx.queryKey[1]
+    const resp = await api.get<ResponseGetProducts>(`/v2/product?ids=${ids}`)
+    return resp.data
+}
+
+const upsertProduct = async (body: Partial<Products>) => {
+    const resp = await api.post<Products>('/v2/product', body)
+    return resp.data
+}
+
+const updateProduct = async (id: number, body: any) => {
+    const resp = await api.post(`/v2/product/${id}/update`, body)
+    return resp.data
+}
+
+export interface Category {
+    id: number
+    name: string
+    slug: string
+    tags: []
+    parent: Category[]
+    products: Products[]
+}
+
+interface ResponseGetCategories {
+    categories: Category[]
+}
+
+const getCategories = async () => {
+    const resp = await api.get<ResponseGetCategories>(`/v2/product/categories`)
+    return resp.data
+}
+
+const createCategory = async (body: Partial<Category>) => {
+    const resp = await api.post<{ category: Category }>(`/v2/product/category`, body)
+    return resp.data
+}
+
+
+export interface Supplier {
+    id: number
+    name: string
+}
+
+const getSuppliers = async () => {
+    const resp = await api.get<{ suppliers: Supplier[] }>(`/v2/product/suppliers`)
+    return resp.data
+}
+
+const createPurchase = async (body: any) => {
+    const resp = await api.post(`/v2/product/purchase`, body)
+    return resp.data
+}
+
+export interface Order {
+    id: number
+    status: 'INIT' | 'PROCESS' | 'FINISHED'
+    createdAt: string
+    client: {
+        id: number
+        name: string
+    },
+    otherValues: { id: number, name: string, price: number }[]
+    transactions: Transaction[],
+    products: {
+        price: number,
+        quantity: number,
+        product: Products
+    }[]
+}
+
+// Orders / Sells
+const getOrders = async () => {
+    const resp = await api.get<{ orders: Order[] }>(`/v2/product/orders`)
+    return resp.data
+}
+
+const getOrder = async (ctx: QueryFunctionContext<[string, number]>) => {
+    const id = ctx.queryKey[1]
+    const resp = await api.get<{ order: Order }>(`/v2/product/order/${id}`)
+    return resp.data
+}
+
+const upsertOrder = async (body: any) => {
+    const resp = await api.post(`/v2/product/order`, body)
+    return resp.data
+}
+
+
+export {
+    getProducts,
+    findProducts,
+    updateProduct,
+    getCategories,
+    createCategory,
+    upsertProduct,
+    getSuppliers,
+    createPurchase,
+
+    getOrders,
+    getOrder,
+    upsertOrder,
+
+    getProductsForTable
+}

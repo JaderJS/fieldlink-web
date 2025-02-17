@@ -20,7 +20,7 @@ interface InputCalendarProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 const InputCalendar = forwardRef<HTMLDivElement, InputCalendarProps>(({ className, onChange, value, disabled, mode = 'single', ...props }, ref) => {
 
     const handleDisabled = (date: Date) => {
-        const upDate = disabled?.[0] ?? new Date()
+        const upDate = disabled?.[0] ?? new Date("2030-01-01")
         const downDate = disabled?.[1] ?? new Date("1900-01-01")
         return (date > upDate || date < downDate)
     }
@@ -37,7 +37,7 @@ const InputCalendar = forwardRef<HTMLDivElement, InputCalendarProps>(({ classNam
                         )}
                     >
                         {value ? (
-                            format(value, "PPP", { locale: ptBR })
+                            format(value, "P", { locale: ptBR })
                         ) : (
                             <span>Selecione a data</span>
                         )}

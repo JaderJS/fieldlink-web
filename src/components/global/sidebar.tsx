@@ -1,4 +1,4 @@
-import { ArrowUpDown, Calendar, DollarSign, Home, Inbox, LogOut, MoreHorizontal, Package, Search, Settings, TabletSmartphone, User, Users } from "lucide-react"
+import { ArrowUpDown, Calendar, DollarSign, DollarSignIcon, Home, Inbox, LogOut, MoreHorizontal, Package, Search, Settings, ShoppingCart, TabletSmartphone, User, Users, Wrench } from "lucide-react"
 
 import {
     Sidebar,
@@ -28,7 +28,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { ModeToggle } from "./theme.toggle"
 
 
-const items = [
+const properties = [
     {
         title: "Home",
         url: "/",
@@ -49,46 +49,47 @@ const items = [
         url: "/equipments",
         icon: TabletSmartphone,
     },
-
-
 ]
 
 const services = [
     {
         title: "Serviços",
-        url: "/services",
+        url: "/adm/service",
         icon: Inbox,
     },
 ]
 
-const stock = [
+const adm = [
     {
         title: "Estoque",
-        url: "/products",
+        url: "/adm/stock",
         icon: Package,
+    },
+    {
+        title: "Compras",
+        url: "/adm/purchase",
+        icon: ShoppingCart,
+    },
+    {
+        title: "Vendas",
+        url: "/adm/sell",
+        icon: DollarSignIcon,
+    },
+    {
+        title: "Financeiro",
+        url: "/adm/transaction",
+        icon: DollarSign,
     },
 ]
 
 const simulations = [
     {
-        title: "Financeiro",
-        url: "/adm/finance",
-        icon: DollarSign,
-    },
-    {
         title: "Cad RF",
         url: "/simulation/rf",
-        icon: DollarSign,
+        icon: Wrench,
     },
 ]
 
-const finance = [
-    {
-        title: "Simulação",
-        url: "/simulation",
-        icon: Package,
-    },
-]
 
 const SidebarComponent = () => {
 
@@ -112,7 +113,7 @@ const SidebarComponent = () => {
                     <SidebarGroupLabel>Financeiro</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {finance.map((item) => (
+                            {adm.map((item) => (
                                 <SidebarMenuItem key={item.title}>
                                     <SidebarMenuButton asChild>
                                         <a href={item.url}>
@@ -129,7 +130,7 @@ const SidebarComponent = () => {
                     <SidebarGroupLabel>Documentações</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {items.map((item) => (
+                            {properties.map((item) => (
                                 <SidebarMenuItem key={item.title}>
                                     <SidebarMenuButton asChild>
                                         <a href={item.url}>
@@ -163,23 +164,6 @@ const SidebarComponent = () => {
                     <SidebarGroupLabel>Estoque</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {stock.map((item) => (
-                                <SidebarMenuItem key={item.title}>
-                                    <SidebarMenuButton asChild>
-                                        <a href={item.url}>
-                                            <item.icon />
-                                            <span>{item.title}</span>
-                                        </a>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
-                <SidebarGroup>
-                    <SidebarGroupLabel>Estoque</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
                             {simulations.map((item) => (
                                 <SidebarMenuItem key={item.title}>
                                     <SidebarMenuButton asChild>
@@ -195,7 +179,6 @@ const SidebarComponent = () => {
                 </SidebarGroup>
             </SidebarContent>
             <SidebarFooter >
-                <ModeToggle />
                 {open && <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <div className="flex items-center justify-around hover:bg-muted rounded-sm p-2">
@@ -211,6 +194,7 @@ const SidebarComponent = () => {
                         </div>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent side="right" align="end">
+                        <ModeToggle />
                         <DropdownMenuItem onClick={() => logout()}>
                             <LogOut />
                             <span>Sair</span>

@@ -1,13 +1,15 @@
 import { Transaction } from "@/functions/transactionsv2"
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table"
-import { Cell } from "./table.cell"
-import { CellDate, CellIndex, CellLastUpdatedAt, CellLastUpdatedBy, CellMoney, CellSelect, CellSwitch, CellTitle } from "./table.transactions"
-import { CellPeriod } from "./period.cell"
-import { CellBank } from "./bank.cell"
+import { CellActions, CellBank, CellClient, CellDate, CellExpand, CellIndex, CellLastUpdatedAt, CellLastUpdatedBy, CellMoney, CellPeriod, CellSelect, CellSwitch, CellTitle } from "./cells"
+import { formatToBRL } from "../utils"
 
 const columnHelper = createColumnHelper<Transaction>()
 
 export const columns = [
+    columnHelper.display({
+        id: 'view',
+        cell: CellExpand,
+    }),
     columnHelper.accessor('id', {
         header: "#",
         cell: CellIndex,
@@ -29,6 +31,10 @@ export const columns = [
         cell: CellTitle,
         enableGrouping: false,
     }),
+    columnHelper.display({
+        header: 'Cliente',
+        cell: CellClient
+    }),
     columnHelper.accessor('type', {
         header: 'Tipo?',
         cell: CellSelect
@@ -49,8 +55,12 @@ export const columns = [
         header: "Valor",
         cell: CellMoney,
         enableGrouping: false,
-        aggregationFn: 'sum',
-        aggregatedCell: ({ getValue }) => `Total parcial ${getValue().toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`
+        aggregationFn: (columnValues, rows) => {
+            return rows
+                .filter(row => row.original?.billed)
+                .reduce((acc, row) => acc + row.original.value, 0)
+        },
+        aggregatedCell: ({ getValue, row }) => `Total parcial ${formatToBRL(getValue())}`
     }),
     columnHelper.accessor('updatedBy.nickname', {
         header: 'Modificado por?',
@@ -61,5 +71,9 @@ export const columns = [
         header: 'Ultima atualização',
         cell: CellLastUpdatedAt,
         enableGrouping: false,
+    }),
+    columnHelper.display({
+        header: 'Ações',
+        cell: CellActions
     })
 ] 

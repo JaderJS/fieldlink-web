@@ -1,6 +1,9 @@
 import { api } from "@/core/api"
 import { UserProps } from "./user"
 import { Bank } from "./banks"
+import { QueryFunctionContext } from "@tanstack/react-query"
+import { Order, Products } from "./productsv2"
+import { Service } from "./services"
 
 export interface Transaction {
     id: number
@@ -14,15 +17,37 @@ export interface Transaction {
     fileUrl?: string
     createdBy: UserProps
     updatedBy: UserProps
-    bank: Bank
+    periodId: number
+    bankId: number
     period: {
         id: number
         name: string
     }
+    content: string
     periodAt: Date
     fromAt: Date
     createdAt: Date
     updatedAt: Date
+    company: any
+    bank: Bank
+    service?: Service
+    cart?: Cart
+    order?: Order
+
+}
+
+interface Cart {
+    id: number
+    status: 'PROCESS' | 'INIT' | 'FINISHED'
+    supplier: {
+        id: number
+        name: string
+    }
+    products: {
+        price: number
+        quantity: number
+        product: Products
+    }[]
 }
 
 export interface ResponseGetTransactions {
@@ -31,6 +56,16 @@ export interface ResponseGetTransactions {
 
 const getTransactions = async () => {
     const resp = await api.get<ResponseGetTransactions>(`/v2/transaction`)
+    return resp.data
+}
+
+interface ResponseGetTransaction {
+    transaction: Transaction
+}
+
+const getTransaction = async (ctx: QueryFunctionContext<[string, { id: number }]>) => {
+    const id = ctx.queryKey[1].id
+    const resp = await api.get<ResponseGetTransaction>(`/v2/transaction/${id}`)
     return resp.data
 }
 
@@ -49,4 +84,4 @@ const upsertTransactionPeriod = async (body: any) => {
     return resp.data
 }
 
-export { getTransactions, createOneTransaction, updateTransaction, upsertTransactionPeriod }
+export { getTransactions, getTransaction, createOneTransaction, updateTransaction, upsertTransactionPeriod }
