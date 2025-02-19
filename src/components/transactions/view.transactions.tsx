@@ -1,9 +1,9 @@
 import { createOneTransaction, getTransactions, Transaction } from "@/functions/transactionsv2"
 import { getCoreRowModel, useReactTable, GroupingState, getExpandedRowModel, getPaginationRowModel, ExpandedState, getSortedRowModel } from "@tanstack/react-table"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { DEFAULT, UpsertTransactionSchema } from "./functions"
+import { DEFAULT } from "./functions"
 import { columns } from "./columns"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { getGroupedRowModel } from "@tanstack/react-table"
 import { getFilteredRowModel } from "@tanstack/react-table"
 import { QUERY_KEY } from "@/core/keys"
@@ -33,7 +33,7 @@ const ViewTransactions = ({ transactions }: { transactions?: Transaction[] }) =>
 
     const [globalFilter, setGlobalFilter] = useState<string>("")
     const [grouping, setGrouping] = useState<GroupingState>(value.grouping || [])
-    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 20 })
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 50 })
     const [expanded, setExpanded] = useState<ExpandedState>(value.expanded || {})
     const [sorting, setSorting] = useState<SortingState>([])
 

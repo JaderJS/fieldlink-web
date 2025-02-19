@@ -8,15 +8,13 @@ export const upsertProductSchema = z.object({
     pictureUrl: z.string().url(),
     description: z.string().optional(),
     price: z.coerce.number(),
+    sale: z.coerce.number(),
     discountType: z.enum(['NONE', 'PERCENT', 'AMOUNT']).optional(),
     unity: z.enum(["UND", "m", "L", "g"]).default("UND"),
     discountValue: z.number().optional(),
     stock: z.coerce.number(),
-    categoryId: z.coerce.number(),
-}).and(z.union([
-    z.object({ sale: z.coerce.number(), priceFn: z.undefined() }),
-    z.object({ sale: z.undefined(), priceFn: z.string() })
-])).refine(({ categoryId }) => categoryId === 0, { message: 'Por favor, selecione uma categoria' })
+    categoryId: z.coerce.number().min(1, { message: "Por favor, selecione uma categoria" }),
+})
 
 export type UpsertProductSchema = z.infer<typeof upsertProductSchema>
 
@@ -50,4 +48,44 @@ export const pinDefault = (products: Product[]) => {
         return acc
     }, [])
     return pin
+}
+
+//CART
+
+export const upsertCartSchema = z.object({
+    id: z.coerce.number().optional(),
+    products: z.array(z.object({
+        id: z.coerce.number(),
+        price: z.coerce.number(),
+        quantity: z.coerce.number()
+    })).nonempty({ message: 'Por favor, Selecione ao menos um produto para gerar a ordem' }),
+    otherValues: z.array(z.object({
+        id: z.coerce.number().optional(),
+        name: z.string(),
+        price: z.coerce.number()
+    })).optional(),
+    supplierId: z.coerce.number(),
+    payment: z.object({
+        bankId: z.coerce.number(),
+        method: z.enum(['INTEGRAL', 'INSTALLMENTS', 'OTHER']).default('INTEGRAL'),
+        transactions: z.array(z.object({
+            id: z.coerce.number().optional(),
+            value: z.coerce.number(),
+            fromAt: z.coerce.date(),
+            periodId: z.coerce.number().optional()
+        })).nonempty(),
+    })
+})
+
+export type UpsertCartSchema = z.infer<typeof upsertCartSchema>
+
+export const DEFAULT_TRANSACTION: NonNullable<NonNullable<UpsertCartSchema['payment']>['transactions']>[number] = {
+    value: 0,
+    periodId: 1,
+    fromAt: new Date()
+}
+
+export const DEFAULT_OTHER_VALUES: NonNullable<UpsertCartSchema['otherValues']>[number] = {
+    name: "Outros valores",
+    price: 0
 }

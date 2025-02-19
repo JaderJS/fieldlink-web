@@ -1,6 +1,5 @@
 'use client'
 import { Editor } from "@/components/editor/editor";
-import { KanbanForms } from "@/components/kanban/form/forms";
 
 export default function Card() {
 

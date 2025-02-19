@@ -11,6 +11,7 @@ import { formatToBRL } from "../utils"
 import { formatDistanceToNow } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { Skeleton } from "../ui/skeleton"
+import { Coins } from "lucide-react"
 
 const ViewSells = () => {
 
@@ -29,8 +30,11 @@ const ViewSells = () => {
                         <CardTitle>{order.client.name}</CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-col">
-                        <span>{formatToBRL(order.transactions.reduce((acc, { value }) => acc + value, 0))}</span>
-                        <Button asChild>
+                        <div className="flex gap-x-3">
+                            <span>{formatToBRL(order.transactions.reduce((acc, { value }) => acc + value, 0))}</span>
+                            {order.isPayBeenCompleted && <Coins className="text-yellow-500" />}
+                        </div>
+                        <Button asChild variant="link">
                             <Link href={`/adm/sell/${order.id}`}>Ver mais</Link>
                         </Button>
                     </CardContent>
@@ -64,7 +68,7 @@ const SkeletonViewSells = () => {
     return (
         <>
             {Array.from({ length: 12 }).map((_, index) => (
-                <Skeleton key={index} className="h-40"/>
+                <Skeleton key={index} className="h-40" />
             ))}
         </>
     )

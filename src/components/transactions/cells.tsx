@@ -48,7 +48,7 @@ const CellIndex = <T,>({ getValue, row }: DefaultCellProps<T>) => {
     const index = row.index
 
     return (
-        <div className="flex group justify-center items-center transition-all">
+        <div className="flex group items-center transition-all m-0 p-0">
             <span className="group-hover:hidden">{index}</span>
             <Button
                 className={
@@ -356,7 +356,7 @@ const CellClient = <T,>({ getValue, column, row, table }: DefaultCellProps<Trans
         .toUpperCase() || "OUTRO"
 
     return (
-        <Badge className={cn(getColorBgByFirstLetter(name))}>{name}</Badge>
+        <Badge className={cn("text-xs", getColorBgByFirstLetter(name))}>{name}</Badge>
     )
 }
 
@@ -366,7 +366,7 @@ const SubComponent = <T,>({ row }: { row: Row<Transaction> }) => {
     const isService = !!transaction.service?.id
     const isCart = !!transaction.cart?.id
     const isOrder = !!transaction.order?.id
-    
+
     return (
         <div className="p-6">
             <p>{transaction.id}</p>

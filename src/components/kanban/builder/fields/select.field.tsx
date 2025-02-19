@@ -41,9 +41,9 @@ type CustomInstance = FormFieldInstance & {
     extraAttributes: typeof extraAttributes
 }
 
-const FieldComponent = ({ elementInstance, submitValue, isInvalid }: { elementInstance: FormFieldInstance, submitValue?: SubmitFunction, isInvalid?: boolean }) => {
+const FieldComponent = ({ fieldInstance, submitValue, isInvalid }: { fieldInstance: FormFieldInstance, submitValue?: SubmitFunction, isInvalid?: boolean }) => {
 
-    const field = elementInstance as CustomInstance
+    const field = fieldInstance as CustomInstance
     const { label, required, options, description } = field.extraAttributes
     const [value, setValue] = useState("")
     const [error, setError] = useState(false)
@@ -73,10 +73,10 @@ const FieldComponent = ({ elementInstance, submitValue, isInvalid }: { elementIn
     )
 }
 
-const PropertiesField = ({ elementInstance }: { elementInstance: FormFieldInstance }) => {
+const PropertiesField = ({ fieldInstance }: { fieldInstance: FormFieldInstance }) => {
 
     const { updateField } = useFormBuilder()
-    const element = elementInstance as CustomInstance
+    const element = fieldInstance as CustomInstance
     const form = useForm<FieldSchema>({ resolver: zodResolver(fieldSchema), mode: 'onBlur', defaultValues: { ...element.extraAttributes } })
 
     const applyChanges = (values: FieldSchema) => {
@@ -194,9 +194,9 @@ const PropertiesField = ({ elementInstance }: { elementInstance: FormFieldInstan
     )
 }
 
-const DesignerComponent = ({ elementInstance }: { elementInstance: FormFieldInstance }) => {
+const DesignerComponent = ({ fieldInstance }: { fieldInstance: FormFieldInstance }) => {
 
-    const field = elementInstance as CustomInstance
+    const field = fieldInstance as CustomInstance
     const { label, required, options, description } = field.extraAttributes
 
     return (

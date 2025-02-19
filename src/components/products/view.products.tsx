@@ -47,7 +47,7 @@ const ViewProductsWithOutQuery = ({ onSelect, products }: ViewProductsOrderProps
     const [showModal, setShowModal] = useState<boolean>(false)
     const [rowSelection, setRowSelection] = useState<RowSelectionState>(rowSelectDefault(products))
     const [grouping, setGrouping] = useState<GroupingState>([])
-    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 100 })
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 })
     const [rowPinning, setRowPinning] = useState<RowPinningState>({
         top: pinDefault(products),
         bottom: [],

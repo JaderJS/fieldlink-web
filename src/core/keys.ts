@@ -11,12 +11,13 @@ const QUERY_KEY = {
         getBanks: 'get-banks',
         getServices: 'get-services',
         getOrders: 'get-orders',
-        getClients: 'get-clients'
+        getClients: 'get-clients',
+        getCarts: 'get-carts'
     },
     getArchives: 'get-archives',
     getPeriod: 'get-all-periods',
     getBanks: 'get-banks',
-    getProductCategories:'get-product-categories'
+    getProductCategories: 'get-product-categories'
 }
 
 export { QUERY_KEY }

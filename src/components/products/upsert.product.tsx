@@ -42,7 +42,7 @@ const UpsertProduct = ({ product, onSubmit }: { product?: Products, onSubmit?: (
         <>
             <Form {...form}>
                 <FormUpsertProduct form={form} />
-                <Button  onClick={form.handleSubmit(submit)}>
+                <Button className="w-full"  onClick={form.handleSubmit(submit)}>
                     {!form.formState.isSubmitting && <span>Salvar</span>}
                     {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
                 </Button>
@@ -105,8 +105,8 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
             />
             <div className="flex flex-wrap gap-x-3">
                 <FormField
-                    control={form.control}
                     name="price"
+                    control={form.control}
                     render={({ field }) => (
                         <FormItem className="flex-1 min-w-[200px] w-full space-y-0">
                             <FormLabel>Valor</FormLabel>
@@ -118,7 +118,7 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
                         </FormItem>
                     )}
                 />
-                <FormField
+                {/* <FormField
                     control={form.control}
                     name="priceFn"
                     render={({ field }) => (
@@ -131,10 +131,10 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
                             <FormMessage />
                         </FormItem>
                     )}
-                />
+                /> */}
                 <FormField
-                    control={form.control}
                     name="sale"
+                    control={form.control}
                     render={({ field }) => (
                         <FormItem className="flex-1 min-w-[200px] w-full space-y-0">
                             <FormLabel>Valor de venda</FormLabel>
@@ -151,8 +151,8 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
                     control={form.control}
                     render={({ field }) => (
                         <FormItem className="flex-1 min-w-[180px] w-full space-y-0">
-                            <FormLabel>Valor de venda</FormLabel>
-                            <FormDescription>Informe o valor de venda do produto</FormDescription>
+                            <FormLabel>Unidade</FormLabel>
+                            <FormDescription>Escolha a unidade que melhor descreve o produto</FormDescription>
                             <Select defaultValue={field.value} onValueChange={field.onChange}>
                                 <FormControl>
                                     <SelectTrigger>
@@ -176,7 +176,9 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
                 control={form.control}
                 name="categoryId"
                 render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="space-y-0">
+                        <FormLabel>Categoria</FormLabel>
+                        <FormDescription>Selecione uma categoria</FormDescription>
                         <FormControl>
                             <SelectCreatable
                                 defaultValue={field.value === 0 ? undefined : [String(field.value)]}

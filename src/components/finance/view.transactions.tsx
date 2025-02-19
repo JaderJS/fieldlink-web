@@ -57,7 +57,6 @@ const ViewTransactions = ({ transactions }: { transactions: Transaction[] }) => 
             cell: ({ getValue, row, column, table }) => {
                 const [value, setValue] = useState<string>(getValue() as string)
                 const onBlur = () => {
-                    table.options.meta?.updateData(row.index, column.id, value)
                 }
                 return (
                     <Input value={value} onChange={e => setValue(e.target.value)} onBlur={onBlur} />

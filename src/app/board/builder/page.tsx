@@ -1,4 +1,3 @@
-import { KanbanBoard } from "@/components/kanban/board";
 import { KanbanBuilder } from "@/components/kanban/builder/builder";
 import { Column } from "@/components/kanban/types";
 import { faker } from "@faker-js/faker";

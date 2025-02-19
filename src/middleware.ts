@@ -20,21 +20,6 @@ export async function middleware(request: NextRequest) {
 
     return NextResponse.next()
 
-    // try {
-    //     const user = await api.get<ResponseUser>(`/user`, { headers: { Authorization: `Bearer ${token?.value}` } }).catch((error) => error)
-    //     return NextResponse.next()
-    // } catch (error: unknown) {
-    //     if (isAxiosError(error)) {
-    //         if (error?.response) {
-    //             console.error('NETWORK ERROR')
-    //             return NextResponse.redirect(new URL('/login', request.url))
-
-    //         }
-    //         console.error(error?.message)
-    //     }
-    //     return NextResponse.redirect(new URL('/login', request.url))
-    // }
-
 }
 
 export const config = {

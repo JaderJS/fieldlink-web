@@ -1,4 +1,4 @@
-import { ArrowUpDown, Calendar, DollarSign, DollarSignIcon, Home, Inbox, LogOut, MoreHorizontal, Package, Search, Settings, ShoppingCart, TabletSmartphone, User, Users, Wrench } from "lucide-react"
+import { ArrowUpDown, Calendar, DollarSign, DollarSignIcon, Gauge, Home, Inbox, LogOut, MoreHorizontal, Package, Search, Settings, ShoppingCart, TabletSmartphone, User, Users, Wrench } from "lucide-react"
 
 import {
     Sidebar,
@@ -60,6 +60,11 @@ const services = [
 ]
 
 const adm = [
+    {
+        title: "Dashboard",
+        url: "/adm",
+        icon: Gauge,
+    },
     {
         title: "Estoque",
         url: "/adm/stock",

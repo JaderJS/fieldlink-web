@@ -15,22 +15,32 @@ import { cn } from "@/lib/utils"
 import { Badge } from "../ui/badge"
 import { ptBR } from "date-fns/locale"
 import { formatToBRL } from "../utils"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
 
 const ViewProductsCards = () => {
 
     const { data } = useQuery({ queryKey: [QUERY_KEY.adm.getProducts], queryFn: getProducts, })
     const [showEdit, setShowEdit] = useState<number>()
+    const [showDialog, setShowDialog] = useState(false)
 
     return (
-        <main className="p-6 flex flex-col">
-            <div className=" p-12">
-
-                <UpsertProduct />
-            </div>
+        <main className="p-6 flex flex-col gap-y-3">
+            <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                <DialogTrigger asChild>
+                    <Button>Cadastrar novo equipamento</Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Novo equipamento</DialogTitle>
+                        <DialogDescription>Cadastro de novo equipamento</DialogDescription>
+                    </DialogHeader>
+                    <UpsertProduct onSubmit={() => setShowDialog(false)} />
+                </DialogContent>
+            </Dialog>
             {data?.categories.map(({ products, ...category }) => (
                 <div key={category.id} >
                     <h3>{category.name}</h3>
-                    <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 p-6">
+                    <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 p-6">
                         {products.map((product) => (
                             <Card key={product.id}>
                                 <CardHeader>
@@ -50,8 +60,9 @@ const ViewProductsCards = () => {
                                         {product.category.tags.map((tag) => (
                                             <Badge className="w-fit" key={tag}>{tag}</Badge>
                                         ))}
-                                        <Image src={product.pictureUrl} height={100} width={100} alt="Foto produto" />
-                                        <span>{formatToBRL(product.price)}</span>
+                                        <Image src={product.pictureUrl} height={300} width={300} alt="Foto produto" style={{ height: '100%', width: 'auto' }} />
+                                        <span>{formatToBRL(product.sale)}</span>
+                                        <span className="text-sm text-muted-foreground">{formatToBRL(product.price)}</span>
                                         <p>Unidades: <span className="font-bold">{product.stock}</span></p>
                                     </>}
 
@@ -62,12 +73,6 @@ const ViewProductsCards = () => {
                                 </CardFooter>
                             </Card>
                         ))}
-                        <Card className="flex flex-col justify-center items-center p-3">
-                            <Button size="icon" variant="ghost" onClick={() => setShowEdit((prev) => prev === -1 ? undefined : -1)}>
-                                <Plus />
-                            </Button>
-                            {showEdit === -1 && <UpsertProduct onSubmit={() => setShowEdit(undefined)} />}
-                        </Card>
                     </section>
                     <Separator />
                 </div>

@@ -9,6 +9,7 @@ export interface Products {
     pictureUrl: string
     description?: string
     price: number,
+    sale: number,
     discountType: 'NONE' | 'PERCENT' | 'AMOUNT'
     discountValue: number
     stock: number
@@ -17,7 +18,18 @@ export interface Products {
     updatedBy: UserProps
     createdAt: Date
     updatedAt: Date
+
+    priceHistory: PriceHistory[]
 }
+
+interface PriceHistory {
+    id: number
+    constValue: number
+    saleValue: number
+    createdAt: Date
+    createdBy: UserProps
+}
+
 export interface ResponseGetProducts {
     products: Products[]
     categories: Category[]
@@ -88,7 +100,55 @@ const getSuppliers = async () => {
     return resp.data
 }
 
-const createPurchase = async (body: any) => {
+//CART PURCHASE
+
+export interface Cart {
+    id: number
+    status: 'INIT' | 'PROCESS' | 'FINISHED'
+    createdAt: string,
+    supplier: {
+        id: number
+        name: string
+    }
+    otherValues: { id: number, name: string, price: number }[]
+    transaction: Transaction[]
+    assignedBy: UserProps
+    total: number
+    isPayBeenCompleted: boolean
+    productsOnCart: {
+        price: number
+        quantity: number
+        product: Products
+    }[]
+}
+
+const getPurchase = async (ctx: QueryFunctionContext<[string, number]>) => {
+
+    const id = ctx.queryKey[1]
+
+    const resp = await api.get<{ cart: Cart }>(`/v2/product/purchase/${id}`)
+    const cart = {
+        ...resp.data.cart,
+        total: resp.data.cart.transaction.reduce((sum, t) => (sum + t.value), 0),
+        isPayBeenCompleted: resp.data.cart.transaction.filter(t => t.billed).length !== 0
+    }
+    return { cart }
+}
+
+const getPurchases = async (ctx?: QueryFunctionContext<[string, { filters: { id: number | number[] } }?]>) => {
+
+    const filters = ctx?.queryKey?.[1]?.filters
+
+    const resp = await api.get<{ carts: Cart[] }>(`/v2/product/purchase`, { params: filters })
+    const carts = resp.data.carts.map((cart) => ({
+        ...cart,
+        total: cart.transaction.reduce((sum, t) => (sum + t.value), 0),
+        isPayBeenCompleted: cart.transaction.filter(t => t.billed).length !== 0
+    }))
+    return { carts }
+}
+
+const upsertPurchase = async (body: any) => {
     const resp = await api.post(`/v2/product/purchase`, body)
     return resp.data
 }
@@ -103,6 +163,7 @@ export interface Order {
     },
     otherValues: { id: number, name: string, price: number }[]
     transactions: Transaction[],
+    isPayBeenCompleted: Boolean,
     products: {
         price: number,
         quantity: number,
@@ -113,7 +174,8 @@ export interface Order {
 // Orders / Sells
 const getOrders = async () => {
     const resp = await api.get<{ orders: Order[] }>(`/v2/product/orders`)
-    return resp.data
+    const orders = resp.data.orders.map((order) => ({ ...order, isPayBeenCompleted: order.transactions.map(({ billed }) => billed).filter((billed) => billed).length !== 0 }))
+    return { orders }
 }
 
 const getOrder = async (ctx: QueryFunctionContext<[string, number]>) => {
@@ -136,7 +198,10 @@ export {
     createCategory,
     upsertProduct,
     getSuppliers,
-    createPurchase,
+
+    getPurchase,
+    getPurchases,
+    upsertPurchase,
 
     getOrders,
     getOrder,
