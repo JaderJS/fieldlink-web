@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 const ViewProductsCards = () => {
 
     const { data } = useQuery({ queryKey: [QUERY_KEY.adm.getProducts], queryFn: getProducts, })
+
     const [showEdit, setShowEdit] = useState<number>()
     const [showDialog, setShowDialog] = useState(false)
 
@@ -42,7 +43,7 @@ const ViewProductsCards = () => {
                     <h3>{category.name}</h3>
                     <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 p-6">
                         {products.map((product) => (
-                            <Card key={product.id}>
+                            <Card id={`${product.id}`} key={product.id}>
                                 <CardHeader>
                                     <CardTitle className="flex justify-between items-center">
                                         {product.name}
@@ -61,7 +62,7 @@ const ViewProductsCards = () => {
                                             <Badge className="w-fit" key={tag}>{tag}</Badge>
                                         ))}
                                         <Image src={product.pictureUrl} height={300} width={300} alt="Foto produto" style={{ height: '100%', width: 'auto' }} />
-                                        <span>{formatToBRL(product.sale)}</span>
+                                        <span>{formatToBRL(product.saleValue)}</span>
                                         <span className="text-sm text-muted-foreground">{formatToBRL(product.price)}</span>
                                         <p>Unidades: <span className="font-bold">{product.stock}</span></p>
                                     </>}

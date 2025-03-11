@@ -24,7 +24,7 @@ export const columns = [
         cell: CellOrder,
         enableGrouping: false,
     }),
-    columnHelper.accessor('price', {
+    columnHelper.accessor('saleValue', {
         header: 'Valor',
         cell: CellMoney,
         enableGrouping: false

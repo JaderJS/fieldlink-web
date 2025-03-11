@@ -1,4 +1,4 @@
-import { createOneTransaction, getTransactions, Transaction } from "@/functions/transactionsv2"
+import { getTransactions, Transaction, upsertTransaction } from "@/functions/transactions"
 import { getCoreRowModel, useReactTable, GroupingState, getExpandedRowModel, getPaginationRowModel, ExpandedState, getSortedRowModel } from "@tanstack/react-table"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { DEFAULT } from "./functions"
@@ -15,17 +15,19 @@ import { useLocalStorage } from 'usehooks-ts'
 const ViewTransactions = ({ transactions }: { transactions?: Transaction[] }) => {
 
     const queryClient = useQueryClient()
+
     const [value, setValue, removeValue] = useLocalStorage<{ grouping?: any, expanded?: any }>('table-transactions', {})
-    const { data, isLoading, isFetched } = useQuery({
+
+    const { data, isFetched } = useQuery({
         queryKey: [QUERY_KEY.adm.getTransactions],
         queryFn: getTransactions,
+        select: (data) => data.transactions.filter(({ isDelete }) => !isDelete),
         initialData: { transactions: transactions ?? [] },
         enabled: !transactions,
-        select: (data) => data.transactions
     })
 
-    const { mutateAsync: createOneTransactionFn } = useMutation({
-        mutationFn: createOneTransaction,
+    const { mutateAsync: upsertTransactionFn } = useMutation({
+        mutationFn: upsertTransaction,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
         }
@@ -86,7 +88,7 @@ const ViewTransactions = ({ transactions }: { transactions?: Transaction[] }) =>
         },
         meta: {
             addRow: () => {
-                createOneTransactionFn(DEFAULT)
+                upsertTransactionFn(DEFAULT)
             }
         }
     })

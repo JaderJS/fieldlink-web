@@ -1,7 +1,7 @@
 import { api } from "@/core/api"
 import { UserProps } from "./user"
 import { QueryFunctionContext } from "@tanstack/react-query"
-import { Transaction } from "./transactionsv2"
+import { Transaction } from "./transactions"
 
 export interface Products {
     id: number
@@ -9,7 +9,8 @@ export interface Products {
     pictureUrl: string
     description?: string
     price: number,
-    sale: number,
+    costValue: number,
+    saleValue: number,
     discountType: 'NONE' | 'PERCENT' | 'AMOUNT'
     discountValue: number
     stock: number
@@ -153,6 +154,13 @@ const upsertPurchase = async (body: any) => {
     return resp.data
 }
 
+const deletePurchase = async (id: number) => {
+    const resp = await api.delete(`/v2/product/purchase/${id}`)
+    return resp.data
+}
+
+// Orders / Sells
+
 export interface Order {
     id: number
     status: 'INIT' | 'PROCESS' | 'FINISHED'
@@ -161,17 +169,17 @@ export interface Order {
         id: number
         name: string
     },
+    total: number
     otherValues: { id: number, name: string, price: number }[]
     transactions: Transaction[],
     isPayBeenCompleted: Boolean,
-    products: {
+    productsOnOrder: {
         price: number,
         quantity: number,
         product: Products
     }[]
 }
 
-// Orders / Sells
 const getOrders = async () => {
     const resp = await api.get<{ orders: Order[] }>(`/v2/product/orders`)
     const orders = resp.data.orders.map((order) => ({ ...order, isPayBeenCompleted: order.transactions.map(({ billed }) => billed).filter((billed) => billed).length !== 0 }))
@@ -189,6 +197,11 @@ const upsertOrder = async (body: any) => {
     return resp.data
 }
 
+const deleteOrder = async (id: number) => {
+    const resp = await api.delete(`/v2/product/order/${id}`)
+    return resp.data
+}
+
 
 export {
     getProducts,
@@ -202,10 +215,12 @@ export {
     getPurchase,
     getPurchases,
     upsertPurchase,
+    deletePurchase,
 
     getOrders,
     getOrder,
     upsertOrder,
+    deleteOrder,
 
     getProductsForTable
 }

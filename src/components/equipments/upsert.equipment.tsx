@@ -1,139 +1,173 @@
 'use client'
-import { useMutation } from "@tanstack/react-query"
-import { Button } from "../ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
-import { useForm, UseFormReturn } from "react-hook-form"
+
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../ui/form"
+import { useForm } from "react-hook-form"
+import { UpsertEquipmentSchema, upsertEquipmentSchema } from "./functions"
+import { Form, FormControl, FormField, FormItem, FormMessage } from "../ui/form"
+import { SelectCreatable } from "../global/select.create"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { QUERY_KEY } from "@/core/keys"
+import { getProducts } from "@/functions/productsv2"
 import { Input } from "../ui/input"
-import { PreviewAndImageUploader } from "../global/preview.uploader.image"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
-import { createOneEquipment } from "@/functions/equipment"
-import { ReactNode, useState } from "react"
-import { toast } from "sonner"
+import { Button } from "../ui/button"
+import { Equipment, upsertEquipment } from "@/functions/equipment"
+import { getStations } from "@/functions/stations"
+import { getChannelsSchema } from "@/functions/channels"
 
-const upsertOneEquipmentSchema = z.object({
-    model: z.string().min(3),
-    profileUrl: z.string({ message: 'Insira uma imagem do equipamento' }).url(),
-    manufacturer: z.string().min(3),
-    type: z.enum(['mobile', 'portable', 'repeater'])
-})
-export type UpsertOneEquipmentSchema = z.infer<typeof upsertOneEquipmentSchema>
-
-const DEFAULT: UpsertOneEquipmentSchema = {
-    model: "",
-    profileUrl: "",
-    manufacturer: "",
-    type: 'mobile'
+interface UpsertEquipmentProps {
+    equipment?: Equipment
+    insertInStations?: number[]
+    onSubmit?: () => void
 }
 
-const UpsertOneEquipment = ({ children }: { children: ReactNode }) => {
-    const { mutateAsync: createOneEquipmentFn } = useMutation({ mutationFn: createOneEquipment })
-    const form = useForm<UpsertOneEquipmentSchema>({ resolver: zodResolver(upsertOneEquipmentSchema), defaultValues: DEFAULT })
-    const [open, setOpen] = useState(false)
+const UpsertEquipment = ({ equipment, insertInStations, onSubmit }: UpsertEquipmentProps) => {
+    console.log(equipment)
+    const { data: products } = useQuery({
+        queryKey: [QUERY_KEY.adm.getProducts],
+        queryFn: getProducts,
+        select: data => data.products.filter((product) => true),
+        initialData: { products: [], categories: [] }
+    })
 
-    const submit = (data: UpsertOneEquipmentSchema) => {
-        const subscribe = createOneEquipmentFn(data).then(() => {
-            setOpen(false)
-        })
-        toast.promise(subscribe, {
-            loading: 'Criando registro...',
-            success: 'Equipamento criado com sucesso'
-        })
+    const { data: stations } = useQuery({
+        queryKey: [QUERY_KEY.getProperties],
+        queryFn: getStations,
+        select: data => data.stations.map(({ id, property }) => ({ id, property })),
+        initialData: { stations: [] }
+    })
+
+    const { data: channelsSchema } = useQuery({
+        queryKey: [QUERY_KEY.adm.getChannelsSchema, { stationId: equipment?.station?.[0].id ?? 0 }],
+        queryFn: getChannelsSchema,
+        select: data => data.channelsSchema,
+        initialData: { channelsSchema: [] }
+    })
+
+    const { mutateAsync: upsertEquipmentFn } = useMutation({
+        mutationFn: upsertEquipment,
+        onSuccess: () => {
+            onSubmit && onSubmit()
+        }
+    })
+
+    const form = useForm<UpsertEquipmentSchema>({
+        resolver: zodResolver(upsertEquipmentSchema),
+        defaultValues: !!equipment ? {
+            id: equipment?.id,
+            identifier: equipment.identifier,
+            nickname: equipment.nickname,
+            productId: equipment.product.id,
+            sn: equipment.sn,
+            channelsSchema: equipment.channelSchema.map(({ id }) => id),
+            insertInStations: insertInStations
+        } : {
+            insertInStations: insertInStations
+        }
+    })
+
+    const submit = (data: UpsertEquipmentSchema) => {
+        upsertEquipmentFn(data)
     }
 
     return (
         <>
-            <Dialog onOpenChange={setOpen} open={open}>
-                <DialogTrigger asChild>
-                    {children}
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle></DialogTitle>
-                        <DialogDescription></DialogDescription>
-                    </DialogHeader>
-                    <Form {...form}>
-                        <FormUpsertOneEquipment form={form} />
-                    </Form>
-                    <DialogFooter>
-                        <Button className="bg-fieldlink-secondary hover:bg-fieldlink-secondary/80">Cancelar</Button>
-                        <Button className="bg-fieldlink hover:bg-fieldlink/80" onClick={form.handleSubmit(submit)}>Salvar</Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-        </>
-    )
-}
-
-const FormUpsertOneEquipment = ({ form }: { form: UseFormReturn<UpsertOneEquipmentSchema> }) => {
-
-    return (
-        <>
-            <FormField
-                name="profileUrl"
-                control={form.control}
-                render={({ field }) => (
-                    <FormItem className="w-full flex flex-col items-center justify-center">
-                        <PreviewAndImageUploader onUpdate={(pathUrl) => form.setValue(`profileUrl`, pathUrl)} />
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-            <FormField
-                name="model"
-                control={form.control}
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Modelo</FormLabel>
-                        <FormDescription>Adicione aqui o modelo do equipamento</FormDescription>
-                        <FormControl>
-                            <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-            <FormField
-                name="manufacturer"
-                control={form.control}
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Fabricante</FormLabel>
-                        <FormDescription>Informe o fabricante do equipamento</FormDescription>
-                        <FormControl>
-                            <Input {...field} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-            <FormField
-                name="type"
-                control={form.control}
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Equipamento</FormLabel>
-                        <FormDescription>Informe tipo ao qual o equipamento se enquadra</FormDescription>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+            <Form {...form}>
+                <FormField
+                    name="identifier"
+                    control={form.control}
+                    render={({ field }) => (
+                        <FormItem>
                             <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="selecione o tipo do equipamento..." />
-                                </SelectTrigger>
+                                <Input placeholder="ID" type="number" {...field} />
                             </FormControl>
-                            <SelectContent>
-                                {upsertOneEquipmentSchema.shape.type._def.values.map((item) => (
-                                    <SelectItem key={item} value={item}>{item}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    name="sn"
+                    control={form.control}
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormControl>
+                                <Input placeholder="Serial number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    name="nickname"
+                    control={form.control}
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormControl>
+                                <Input placeholder="Apelido do equipamento" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    name="productId"
+                    control={form.control}
+                    render={({ field }) => (
+                        <FormItem className="w-[205px]">
+                            <FormControl>
+                                <SelectCreatable
+                                    defaultValue={!!field.value ? [`${field.value}`] : undefined}
+                                    placeholder="Selecione o produto"
+                                    onValueChange={(values) => field.onChange(values[0])}
+                                    options={products.map(({ id, name }) => ({ value: `${id}`, label: name }))}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    name="insertInStations"
+                    control={form.control}
+                    render={({ field }) => (
+                        <FormItem className="w-[205px]">
+                            <FormControl>
+                                <SelectCreatable
+                                    isMulti
+                                    defaultValue={!!field.value ? [`${field.value}`] : undefined}
+                                    placeholder="Selecione as estações"
+                                    onValueChange={(values) => field.onChange(values)}
+                                    options={stations.map(({ id, property }) => ({ value: `${id}`, label: property.title }))}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    name="channelsSchema"
+                    control={form.control}
+                    render={({ field }) => (
+                        <FormItem className="w-[205px]">
+                            <FormControl>
+                                <SelectCreatable
+                                    isMulti
+                                    defaultValue={!!field.value ? [`${field.value}`] : undefined}
+                                    placeholder="Selecione os esquemas"
+                                    onValueChange={(values) => field.onChange(values)}
+                                    options={stations.map(({ id, property }) => ({ value: `${id}`, label: property.title }))}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <Button onClick={form.handleSubmit(submit)}>Salvar</Button>
+            </Form>
+
         </>
     )
 }
 
-export { UpsertOneEquipment }
+export { UpsertEquipment }

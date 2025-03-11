@@ -29,7 +29,7 @@ const UpsertProduct = ({ product, onSubmit }: { product?: Products, onSubmit?: (
 
     const form = useForm<UpsertProductSchema>({
         resolver: zodResolver(upsertProductSchema),
-        defaultValues: !!product ? { ...product, categoryId: product.category.id } : DEFAULT
+        defaultValues: !!product ? { ...product, categoryId: product.category.id, sale: product.saleValue, price: product.costValue } : DEFAULT
     })
 
     const submit = (data: UpsertProductSchema) => {
@@ -42,7 +42,7 @@ const UpsertProduct = ({ product, onSubmit }: { product?: Products, onSubmit?: (
         <>
             <Form {...form}>
                 <FormUpsertProduct form={form} />
-                <Button className="w-full"  onClick={form.handleSubmit(submit)}>
+                <Button className="w-full" onClick={form.handleSubmit(submit)}>
                     {!form.formState.isSubmitting && <span>Salvar</span>}
                     {form.formState.isSubmitting && <Loader2 className="animate-spin" />}
                 </Button>
@@ -109,7 +109,7 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
                     control={form.control}
                     render={({ field }) => (
                         <FormItem className="flex-1 min-w-[200px] w-full space-y-0">
-                            <FormLabel>Valor</FormLabel>
+                            <FormLabel>Custo</FormLabel>
                             <FormDescription>Informe o valor de custo do produto</FormDescription>
                             <FormControl>
                                 <Input type="number" {...field} />
@@ -118,26 +118,12 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
                         </FormItem>
                     )}
                 />
-                {/* <FormField
-                    control={form.control}
-                    name="priceFn"
-                    render={({ field }) => (
-                        <FormItem className="flex-1 min-w-[250px] w-full space-y-0">
-                            <FormLabel>Função do preço</FormLabel>
-                            <FormDescription>Informe a equação para calcular a venda</FormDescription>
-                            <FormControl>
-                                <Input {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                /> */}
                 <FormField
                     name="sale"
                     control={form.control}
                     render={({ field }) => (
                         <FormItem className="flex-1 min-w-[200px] w-full space-y-0">
-                            <FormLabel>Valor de venda</FormLabel>
+                            <FormLabel>Venda</FormLabel>
                             <FormDescription>Informe o valor de venda do produto</FormDescription>
                             <FormControl>
                                 <Input type="number" {...field} />

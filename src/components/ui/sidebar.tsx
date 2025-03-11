@@ -279,7 +279,6 @@ const SidebarTrigger = React.forwardRef<
       {...props}
     >
       {!open ? <PanelRightClose /> : <PanelRightOpen />}
-      {!open ? <span className="text-xs">Abrir</span> : <span className="text-xs">Fechar</span>}
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )

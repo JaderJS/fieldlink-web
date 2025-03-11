@@ -1,12 +1,12 @@
 import axios, { AxiosError } from "axios"
 import { getCookie } from "cookies-next"
 import { toast } from "sonner"
+import { getCookieServer } from "./next"
 
 export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_URL_BACK_END ?? 'http://localhost:3333' })
 
-api.interceptors.request.use((config) => {
-    const token = getCookie('fieldlink-web')
-
+api.interceptors.request.use(async (config) => {
+    const token = getCookie('fieldlink-web') ?? await getCookieServer('fieldlink-web')
     if (!token) {
         return config
     }
@@ -27,6 +27,11 @@ api.interceptors.response.use((res) => res, (error: AxiosError<ResponseError>) =
     console.error(error.response)
     if (["401", "403"].includes(error.code!)) {
         toast.warning(slug)
+        return Promise.reject(error)
+    }
+    if ([302].includes(error.response?.status!)) {
+        const url = error.response?.data.url
+        window.location.href = error.response?.data.url
         return Promise.reject(error)
     }
     toast.error(slug)

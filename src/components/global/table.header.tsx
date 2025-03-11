@@ -23,12 +23,12 @@ const TableHeaderComponent = <T,>({ header, index }: TableHeaderProps<T>) => {
 
     return (
         <TableHead>
-            {!isPlaceholder && <div className="flex items-center justify-center p-1 gap-x-1">
-                {flexRender(header.column.columnDef.header, header.getContext())}
+            {!isPlaceholder && <div className="flex items-center justify-start p-1 gap-x-1">
+                {!enabled && flexRender(header.column.columnDef.header, header.getContext())}
                 {enabled && <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                            <EllipsisVertical />
+                        <Button variant="ghost" >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>

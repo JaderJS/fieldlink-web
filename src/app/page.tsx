@@ -1,10 +1,9 @@
-import { ViewProperties } from "@/components/properties/view.properties"
 
 export default function Home() {
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4">
-      <ViewProperties className="w-80 md:w-full lg:w-full" />
+      {/* <ViewProperties className="w-80 md:w-full lg:w-full" /> */}
     </main >
   )
 }

@@ -1,11 +1,13 @@
 import { api } from "@/core/api"
+import { QueryFunctionContext } from "@tanstack/react-query"
 
 export interface UserProps {
+    cuid: string
     email: string
     name: string
     nickname: string
     avatarUrl: string
-    role: string
+    role: "USER" | "ADMIN" | "ROOT"
     createdAt: Date
 }
 
@@ -31,4 +33,42 @@ const getOneUser = async () => {
     return resp.data
 }
 
-export { registerOneUser, getOneUser }
+export interface Daily {
+    id: number
+    title: string
+    description: string
+    isActive: boolean
+    content: string
+    createdAt: Date
+    updatedAt: Date
+}
+
+const getMyDailies = async () => {
+    const resp = await api.get<{ myDailies: Daily[] }>('/user/dailies')
+    return resp.data
+}
+const getMyDaily = async (id: number) => {
+    // const getMyDaily = async (ctx: QueryFunctionContext<[string, number]>) => {
+    // const id = ctx.queryKey[1]
+    const resp = await api.get<{ myDaily: Daily }>(`/user/daily/${id}`)
+    return resp.data
+}
+
+const deleteDaily = async (id: number) => {
+    const resp = await api.delete<{ myDaily: Daily }>(`/user/daily/${id}`)
+    return resp.data
+}
+
+const upsertMyDaily = async (body: any) => {
+    const resp = await api.post('/user/daily', body)
+    return resp.data
+}
+
+export {
+    registerOneUser,
+    getOneUser,
+    getMyDailies,
+    getMyDaily,
+    upsertMyDaily,
+    deleteDaily
+}

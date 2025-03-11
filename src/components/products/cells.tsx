@@ -5,7 +5,7 @@ import { Row } from "@tanstack/react-table"
 import Image from "next/image"
 import { Checkbox } from "../ui/checkbox"
 import { Button } from "../ui/button"
-import { Edit, Minus, MoreHorizontal, Plus, Trash } from "lucide-react"
+import { ArrowBigDown, Coins, DollarSign, Edit, Minus, MoreHorizontal, Plus, Trash } from "lucide-react"
 import { ChangeEvent, useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { Product } from "./view.products"
@@ -16,8 +16,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { UpsertProduct } from "./upsert.product"
 import { formatToBRL, getColorBgByFirstLetter } from "../utils"
 import { Badge } from "../ui/badge"
-import { Input } from "../ui/input"
 import { updateProduct } from "@/functions/productsv2"
+import { CurrencyInput } from "../global/money.input"
+
 
 
 interface DefaultCellProps<T> {
@@ -57,7 +58,6 @@ const CellImage = <T,>({ getValue, row }: DefaultCellProps<T>) => {
 const CellOrder = <T,>({ getValue, table, row, column }: DefaultCellProps<Product>) => {
     const stock = getValue() < 0 ? 0 : getValue()
     const product = row.original
-
     const [quantity, setQuantity] = useState<number>(product.quantity > 0 ? product.quantity : stock)
     const rowIsSelected = row.getIsSelected()
     const isSelect = row.getIsSelected()
@@ -92,32 +92,38 @@ const CellOrder = <T,>({ getValue, table, row, column }: DefaultCellProps<Produc
 const CellMoney = <T,>({ getValue, table, row, column }: DefaultCellProps<Product>) => {
 
     const product = row.original
+    const isSelect = row.getIsSelected()
+    const value_ = product.quantity === 0 ? product.saleValue : product.price
 
-    const [value, setValue] = useState<number>(product.price)
-    const [isEditing, setIsEditing] = useState<boolean>(false)
+    const [value, setValue] = useState<number>(getValue())
 
-    const onBlur = (e: ChangeEvent<HTMLInputElement>) => {
-        setIsEditing(false)
-        table.options.meta?.updateData?.(row.index, column.id, { value: value })
-    }
-
-    const onChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setValue(Number(e.target.value))
+    const onChange = (value: number) => {
+        table.options.meta?.updateData?.(row.index, column.id, { price: value })
+        setValue(value)
     }
 
     return (
         <>
-            <div className="cursor-pointer text-yellow-700 dark:text-yellow-400" onClick={() => setIsEditing(true)}>
-                {isEditing ? <Input
-                    className="max-w-sm"
-                    type="number"
-                    autoFocus
-                    onBlur={onBlur}
-                    onChange={onChange}
-                    value={value}
-                /> :
-                    <span>{formatToBRL(value)}</span>
-                }
+            <div className="flex flex-col justify">
+                <div className="flex items-center">
+                    <CurrencyInput
+                        className="border-0 shadow-none w-[14ch] inline bg-transparent"
+                        readOnly={!isSelect}
+                        defaultValue={value_}
+                        onCallback={(value) => onChange(value)}
+                    />
+                </div>
+
+                {isSelect && <div className="px-2 flex flex-wrap">
+                    <div className="flex items-center px-1">
+                        <DollarSign className="h-3 w-3 text-emerald-500" />
+                        <span className="text-xs">{formatToBRL(product.costValue)}</span>
+                    </div>
+                    <div className="flex items-center px-1">
+                        <Coins className="h-3 w-3 text-yellow-500" />
+                        <span className="text-xs">{formatToBRL(product.saleValue)}</span>
+                    </div>
+                </div>}
             </div>
         </>
     )

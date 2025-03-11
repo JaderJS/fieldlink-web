@@ -15,7 +15,9 @@ import { RowPinningState } from "@tanstack/react-table"
 import { pinDefault, rowSelectDefault } from "./functions"
 
 export interface Product extends Products {
-    value: number
+    price: number
+    costValue: number
+    saleValue: number
     quantity: number
 }
 
@@ -27,8 +29,14 @@ const ViewProducts = () => {
         select: data => data?.products
     })
 
-    const products: Product[] | undefined = data?.map((product) => ({ ...product, quantity: 0, value: product.price }))
-    
+    const products: Product[] | undefined = data?.map((product) => ({
+        ...product,
+        quantity: 0,
+        value: product.price,
+        costValue: product.costValue,
+        saleValue: product.saleValue,
+    }))
+
     return (
         <>
             {!!products && Array.isArray(products) && <ViewProductsWithOutQuery key={dataUpdatedAt} products={products} />}
@@ -73,6 +81,7 @@ const ViewProductsWithOutQuery = ({ onSelect, products }: ViewProductsOrderProps
         getPaginationRowModel: getPaginationRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
         autoResetExpanded: false,
+        autoResetAll: false,
         autoResetPageIndex: false,
         state: {
             rowSelection,
@@ -98,6 +107,11 @@ const ViewProductsWithOutQuery = ({ onSelect, products }: ViewProductsOrderProps
             addRow: () => {
                 setShowModal(true)
             }
+        },
+        defaultColumn: {
+            size: 40,
+            maxSize: 100,
+            minSize: 10
         }
     })
 
@@ -129,4 +143,123 @@ const ViewProductsWithOutQuery = ({ onSelect, products }: ViewProductsOrderProps
     )
 }
 
-export { ViewProducts, ViewProductsWithOutQuery }
+interface ViewProductsWithSelectProps {
+    onSelect?: (data: Product[]) => void
+    products?: Product[]
+}
+
+const ViewProductsWithSelect = ({ onSelect, products }: ViewProductsWithSelectProps) => {
+
+    const { data: productsQuery } = useQuery({
+        queryKey: [QUERY_KEY.adm.getProducts],
+        queryFn: getProducts,
+        select: data => data?.products,
+        initialData: {
+            categories: [],
+            products: products?.map((p) => ({ ...p, costValue: p.costValue, saleValue: p.saleValue, quantity: 0, price: 0 })) ?? []
+        }
+    })
+
+    const [data, setData] = useState<Product[]>(products ?? [])
+    const [showModal, setShowModal] = useState<boolean>(false)
+    const [rowSelection, setRowSelection] = useState<RowSelectionState>(rowSelectDefault(products ?? []))
+    const [grouping, setGrouping] = useState<GroupingState>([])
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 })
+    const [rowPinning, setRowPinning] = useState<RowPinningState>({
+        top: pinDefault(products ?? []),
+        bottom: [],
+    })
+
+    const table = useReactTable<Product>({
+        data: data,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+        getGroupedRowModel: getGroupedRowModel(),
+        getExpandedRowModel: getExpandedRowModel(),
+        onRowSelectionChange: (updater) => {
+            setRowSelection((prev) => {
+                const new_ = typeof updater === 'function' ? updater(prev) : updater
+                const pin = Object.keys(new_)
+                setRowPinning(() => ({ top: pin }))
+                return new_
+            })
+        },
+        onGroupingChange: setGrouping,
+        onPaginationChange: setPagination,
+        onRowPinningChange: setRowPinning,
+        getPaginationRowModel: getPaginationRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        autoResetExpanded: false,
+        autoResetAll: false,
+        autoResetPageIndex: false,
+        state: {
+            rowSelection,
+            grouping,
+            pagination,
+            rowPinning
+        },
+        meta: {
+            updateData: (rowIndex, columnId, value) => {
+                setData((prev) => {
+                    const newPrev = prev.map((row, index) => {
+                        if (index === rowIndex) {
+                            if (typeof value === 'object') {
+                                return { ...prev[rowIndex]!, ...value }
+                            }
+                            return { ...prev[rowIndex]!, [columnId]: value }
+                        }
+                        return row
+                    })
+                    return newPrev
+                })
+            },
+            addRow: () => {
+                setShowModal(true)
+            }
+        },
+        defaultColumn: {
+            size: 40,
+            maxSize: 100,
+            minSize: 10
+        }
+    })
+
+    useEffect(() => {
+        const selectedRows = table.getSelectedRowModel().rows.map((row) => row.original) as Product[]
+
+        if (selectedRows.length === 0) {
+            onSelect?.([])
+            return
+        }
+        onSelect?.(selectedRows.filter(({ quantity }) => quantity > 0))
+    }, [data, rowSelection])
+
+    useEffect(() => {
+        const bufferProducts: Product[] = products?.map((p) => ({ ...p, quantity: p.quantity })) ??
+            productsQuery?.map((p) => ({
+                ...p,
+                quantity: products?.find(({ id }) => id === p.id)?.quantity ?? 0,
+            })) ?? []
+        setRowSelection(rowSelectDefault(bufferProducts))
+        setRowPinning({ top: pinDefault(bufferProducts) })
+        setData(bufferProducts)
+    }, [productsQuery])
+
+    return (
+        <>
+            <Dialog open={showModal} onOpenChange={setShowModal}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle />
+                        <DialogDescription />
+                    </DialogHeader>
+                    <UpsertProduct onSubmit={() => setShowModal(false)} />
+                    <DialogFooter></DialogFooter>
+                </DialogContent>
+            </Dialog>
+            {(!!data && Array.isArray(data)) ? <RenderTable table={table} columns={columns} /> : <SkeletonTable />}
+        </>
+    )
+}
+
+export { ViewProducts, ViewProductsWithOutQuery, ViewProductsWithSelect }

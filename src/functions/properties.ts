@@ -1,76 +1,31 @@
 import { api } from "@/core/api"
+import { Station } from "./stations"
 
 export interface Property {
-    _id: string
-    name: string
-    manager: string
-    sites?: Site[]
-    equipments?: Equipments[]
+    id: number
+    title: string
+    clientId: number
+    station: Station[]
     createdAt: string
     updatedAt: string
-    __v: number
-}
-
-export interface Equipments {
-    _id: string
-    id: number
-    sn: string
-    files: any[]
-    groups: any[]
-    model: {
-        _id: string
-        type: 'mobile' | 'portable' | 'repeater'
-        model: string
-        manufacturer: string
-        profileUrl: string
-        createdAt: Date
-        updatedAt: Date
-    }
-    createdAt: Date
-    updatedAt: Date
-}
-
-export interface Site {
-    frequency: {
-        rx: number
-        tx: number
-    }
-    system?: {
-        analog?: {
-            type: string
-            encoder?: number
-            decoder?: number
-        }
-        digital?: {
-            colorCode: number
-            slot: number
-        }
-    },
-    coordinate?: {
+    client: {
         name: string
-        location: {
-            coordinates: number[]
-            type: string
-        }
+        property: string
     }
-    _id: string
 }
+
 
 interface RespGetAllProperties {
     properties: Property[]
 }
 
-const getAllProperties = async () => {
-    const resp = await api.get<RespGetAllProperties>(`/property/find-many`)
+const getProperties = async () => {
+    const resp = await api.get<RespGetAllProperties>(`/property`)
     return resp.data
 }
 
-interface RespGetProperty {
-    property: Property
-}
-
 const getProperty = async (_id: string) => {
-    const resp = await api.get<RespGetProperty>(`/property/${_id}`)
+    const resp = await api.get<{ property: Property }>(`/property/${_id}`)
     return resp.data
 }
 
@@ -84,4 +39,4 @@ const createOneProperty = async (body: BodyCreateOneProperty) => {
     return resp.data
 }
 
-export { getProperty, getAllProperties, createOneProperty }
+export { getProperty, getProperties, createOneProperty }

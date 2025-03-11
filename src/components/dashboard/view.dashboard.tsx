@@ -1,18 +1,18 @@
 'use client'
 
-import { getHealth } from "@/functions/dashboard"
+import { getBanksDashboard, getHealth } from "@/functions/dashboard"
 import { useQuery } from "@tanstack/react-query"
 import { formatToBRL } from "../utils"
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "../ui/chart"
 import { Bar, BarChart, Line, LineChart, XAxis, YAxis } from "recharts"
+import { QUERY_KEY } from "@/core/keys"
+import { ViewBanksDashboard } from "./view.banks"
 
 const ViewDashboard = () => {
     const { data } = useQuery({
-        queryKey: ['get-dashboard'],
+        queryKey: [QUERY_KEY.adm.getDashBoard],
         queryFn: getHealth
     })
-
-    console.log(data)
 
     if (!data) return null
 
@@ -20,8 +20,14 @@ const ViewDashboard = () => {
         <div className="flex flex-wrap gap-3 h-full p-6">
             <div className="aspect-video rounded-xl bg-muted/50 flex flex-1 w-full flex-col justify-center items-center p-3 h-80">Saldo de caixa</div>
             <div className="flex-1 flex w-full flex-col gap-3">
-                <div className="flex-1 flex bg-muted/50 rounded-xl w-full justify-center items-center min-w-[200px]">Receita total</div>
-                <div className="flex-1 flex bg-muted/50 rounded-xl w-full justify-center items-center">Despesa total</div>
+                <div className="flex-1 flex flex-col bg-muted/50 rounded-xl w-full justify-center items-center min-w-[200px]">
+                    <span>{formatToBRL(data.total.in)}</span>
+                    <span className="text-xs text-muted-foreground">Receita total</span>
+                </div>
+                <div className="flex-1 flex flex-col bg-muted/50 rounded-xl w-full justify-center items-center">
+                    <span>{formatToBRL(data.total.out)}</span>
+                    <span className="text-xs text-muted-foreground">Despesas totais</span>
+                </div>
             </div>
             <div className="flex-1 flex w-full flex-col flex-wrap gap-3 min-h-40">
                 <div className="flex-1 flex flex-col items-center justify-center rounded-xl bg-muted/50">
@@ -34,11 +40,20 @@ const ViewDashboard = () => {
                 </div>
             </div>
             <div className="w-full flex flex-wrap gap-3">
-                <div className="aspect-video rounded-xl bg-muted/50 flex w-2/3 min-w-[600px] flex-col justify-center items-center p-3 ">Fluxo de caixa</div>
-                <div className="aspect-video rounded-xl bg-muted/50 flex flex-1 w-full flex-col justify-center items-center p-3 ">
-                    <span className="text-5xl font-semibold text-red-500">{formatToBRL(data?.accountPayable)}</span>
-                    <span className="text-xs text-muted-foreground">Contas a pagar</span>
+                <div className="aspect-video rounded-xl bg-muted/50 flex w-2/3 min-w-[600px] flex-col justify-center items-center p-3 ">
+                    <ViewBanksDashboard />
                 </div>
+                <div className="aspect-video rounded-xl bg-muted/50 flex flex-1 w-full flex-col justify-evenly items-center p-3 ">
+                    <div className="flex flex-col items-center">
+                        <span className="text-5xl font-semibold text-emerald-500">{formatToBRL(data?.notBilled.in)}</span>
+                        <span className="text-xs text-muted-foreground">Contas a receber</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <span className="text-5xl font-semibold text-red-500">{formatToBRL(data?.notBilled.out)}</span>
+                        <span className="text-xs text-muted-foreground">Contas a pagar</span>
+                    </div>
+                </div>
+
             </div>
             <div className="w-full">
                 <div className="aspect-video rounded-xl bg-muted/50 flex flex-1 w-full flex-col justify-center items-center p-3 min-w-[400px]">

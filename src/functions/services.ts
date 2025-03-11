@@ -1,5 +1,5 @@
 import { api } from "@/core/api"
-import { Transaction } from "./transactionsv2"
+import { Transaction } from "./transactions"
 import { QueryFunctionContext } from "@tanstack/react-query"
 import { Products } from "./productsv2"
 
@@ -10,7 +10,7 @@ export interface Service {
     content: string
     status: 'STARTED' | 'PENDING' | 'FINISHED' | 'DROPPED'
     archives: any
-    transactions?: Transaction[]
+    transactions: Transaction[]
     works: Work[]
     startTime: Date,
     endTime: Date,
@@ -25,16 +25,20 @@ export interface Work {
     id: number
     title: string
     content: string
-    transaction?: Transaction
     startTime: Date,
     endTime: Date,
-    productsOnWork: {
-        workId: number
-        productId: number
-        quantity: number
-        price: number
-        product: Products
-    }[]
+    total: number
+    order?: {
+        id: number
+        status: 'INIT' | 'FINISHED' | 'PROCESS'
+        productsOnOrder: {
+            orderId: number,
+            productId: number,
+            price: number,
+            quantity: number
+            products: Products[]
+        }[]
+    }
     otherValues?: {
         id: number,
         name: string,

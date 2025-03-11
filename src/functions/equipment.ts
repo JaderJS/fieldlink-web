@@ -1,36 +1,35 @@
-import { UpsertOneEquipmentInSiteSchema } from "@/components/equipments/control/upsert.equipment.site"
-import { UpsertOneEquipmentSchema } from "@/components/equipments/upsert.equipment"
 import { api } from "@/core/api"
+import { Archive } from "./archives"
+import { Station } from "./stations"
+import { QueryFunctionContext } from "@tanstack/react-query"
+import { Products } from "./productsv2"
+import { ChannelSchema } from "./channels"
 
-
-interface responseGetAllEquipments {
-    equipments: {
-        _id: string
-        model: string
-        profileUrl: string
-        manufacturer: string
-        type: 'mobile' | 'portable' | 'repeater'
-    }[]
+export interface Equipment {
+    id: number
+    nickname: string
+    sn: string
+    identifier: number
+    product: Products
+    archives: Archive[]
+    station: Station[]
+    channelSchema: ChannelSchema[]
 }
 
-const getAllModelEquipments = async () => {
-    const resp = await api.get<responseGetAllEquipments>(`/equipment/search`)
-    return resp.data.equipments
+const getEquipments = async (ctx: QueryFunctionContext<[string, { station: { id?: number } }?]>) => {
+    const params = ctx.queryKey[1]
+    const resp = await api.get<{ equipments: Equipment[] }>(`/equipment`, { params })
+    return resp.data
 }
 
-const createOneEquipment = async (body: UpsertOneEquipmentSchema) => {
+const upsertEquipment = async (body: any) => {
     const resp = await api.post(`/equipment`, body)
     return resp.data
 }
 
-const associateEquipmentInSite = async (body: UpsertOneEquipmentInSiteSchema) => {
-    const resp = await api.put(`/equipment/in-site`, body)
+const deleteEquipment = async (id: number) => {
+    const resp = await api.delete(`/equipment/${id}`)
     return resp.data
 }
 
-const deleteOneEquipment = async ({ property_id, equipment_id }: { property_id: string, equipment_id: string }) => {
-    const resp = await api.delete(`/equipment/${equipment_id}/property/${property_id}`)
-    return resp.data
-}
-
-export { getAllModelEquipments, createOneEquipment, associateEquipmentInSite,deleteOneEquipment }
+export { getEquipments, upsertEquipment, deleteEquipment }

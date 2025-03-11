@@ -244,13 +244,15 @@ export const SelectCreatable = React.forwardRef<
                                                     <IconComponent className="h-4 w-4 mr-2" />
                                                 )}
                                                 {option?.label}
-                                                <XCircle
-                                                    className="ml-2 h-4 w-4 cursor-pointer"
-                                                    onClick={(event) => {
-                                                        event.stopPropagation();
-                                                        toggleOption(value);
-                                                    }}
-                                                />
+                                                {isMulti &&
+                                                    <XCircle
+                                                        className="ml-2 h-4 w-4 cursor-pointer"
+                                                        onClick={(event) => {
+                                                            event.stopPropagation();
+                                                            toggleOption(value);
+                                                        }}
+                                                    />
+                                                }
                                             </Badge>
                                         );
                                     })}
@@ -275,13 +277,13 @@ export const SelectCreatable = React.forwardRef<
                                     )}
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <XIcon
+                                    {isMulti && <XIcon
                                         className="h-4 mx-2 cursor-pointer text-muted-foreground"
                                         onClick={(event) => {
                                             event.stopPropagation();
                                             handleClear();
                                         }}
-                                    />
+                                    />}
                                     <Separator
                                         orientation="vertical"
                                         className="flex min-h-6 h-full"

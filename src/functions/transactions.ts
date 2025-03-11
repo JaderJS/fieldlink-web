@@ -1,58 +1,102 @@
 import { api } from "@/core/api"
-
-interface BankProps {
-    _id: string
-    name: string
-}
-
-interface UserProps {
-    _id: string
-    email: string
-    name: string
-    avatarUrl: string
-}
-
-interface ServiceProps {
-
-}
+import { UserProps } from "./user"
+import { Bank } from "./banks"
+import { QueryFunctionContext } from "@tanstack/react-query"
+import { Order, Products } from "./productsv2"
+import { Service } from "./services"
 
 export interface Transaction {
-    _id: string
+    id: number
     title: string
-    description: string
-    amount: number
-    type: 'Entrada' | 'Saida'
-    month: Date | string
-    bank: BankProps
+    type: 'INPUT' | 'OUTPUT'
+    description?: string
+    isDelete: boolean
+    hasNfe: boolean
+    value: number
+    billed: boolean
+    fileUrl?: string
     createdBy: UserProps
     updatedBy: UserProps
-    updatedAt: Date | string
-    service: ServiceProps
-    documents: {
+    periodId: number
+    bankId: number
+    period: {
+        id: number
         name: string
-        description: string
-        file: {
-            title: string
-            pathUrl: string
-        }
-        createdBy: UserProps
-        updatedBy: UserProps
+    }
+    content: string
+    fromAt: Date
+    createdCuid: string
+    updatedCuid: string
+    createdAt: Date
+    updatedAt: Date
+    
+    company: any
+    bank: Bank
+    eventId?: number
+    service?: Service
+    cart?: Cart
+    order?: Order
+
+}
+
+interface Cart {
+    id: number
+    status: 'PROCESS' | 'INIT' | 'FINISHED'
+    supplier: {
+        id: number
+        name: string
+    }
+    products: {
+        price: number
+        quantity: number
+        product: Products
     }[]
-    markdownContent: string
-    hasNfe: boolean
-    billed: boolean
-    isDelete: boolean
 }
 
 export interface ResponseGetTransactions {
-    company: {
-        transactions: Transaction[]
-    }
+    transactions: Transaction[]
 }
 
-const getTransactions = async (_id: string) => {
-    const resp = await api.get<ResponseGetTransactions>(`/transaction/${_id}`)
+const getTransactions = async () => {
+    const resp = await api.get<ResponseGetTransactions>(`/transaction`)
     return resp.data
 }
 
-export { getTransactions }
+interface ResponseGetTransaction {
+    transaction: Transaction
+}
+
+const getTransaction = async (ctx: QueryFunctionContext<[string, { id: number }]>) => {
+    const id = ctx.queryKey[1].id
+    const resp = await api.get<ResponseGetTransaction>(`/transaction/${id}`)
+    return resp.data
+}
+
+const upsertTransaction = async (body: any) => {
+    const resp = await api.post(`/transaction`, body)
+    return resp.data
+}
+
+// const createOneTransaction = async (body: any) => {
+//     const resp = await api.post(`/v2/transaction`, body)
+//     return resp.data
+// }
+
+const updateTransaction = async (id: number, body: any) => {
+    const resp = await api.post(`/transaction/update/${id}`, body)
+    return resp.data
+}
+
+const upsertTransactionPeriod = async (body: any) => {
+    const resp = await api.post(`/transaction/upsert/period`, body)
+    return resp.data
+}
+
+export {
+    getTransactions,
+    getTransaction,
+    upsertTransaction,
+    // createOneTransaction,
+    updateTransaction,
+    upsertTransactionPeriod
+}

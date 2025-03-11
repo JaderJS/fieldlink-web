@@ -8,7 +8,7 @@ import { ChangeEvent, Fragment, ReactNode, useEffect, useState } from "react"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Skeleton } from "../ui/skeleton"
 import { TableHeaderComponent } from "./table.header"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "../ui/select"
 
 interface RenderTableProps<T> {
     columns: ColumnDef<T>[]
@@ -35,24 +35,34 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
     return (
         <div className={cn(className, "w-full")}>
 
-            <div className="flex items-center py-4">
+            <div className="flex items-center justify-between py-4">
                 <Input
                     placeholder="Buscar em todas as colunas"
                     value={search}
                     onChange={handleSearch}
                     className="max-w-sm"
                 />
-                <Select defaultValue="20" onValueChange={(value) => table.setPageSize(Number(value))}>
-                    <SelectTrigger className="w-20">
-                        <SelectValue placeholder="20" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="20">20</SelectItem>
-                        <SelectItem value="50">50</SelectItem>
-                        <SelectItem value="100">100</SelectItem>
-                    </SelectContent>
-                </Select>
-                <SelectHiddenColumns table={table} />
+                <div className="flex gap-x-3">
+
+                    <Select
+                        defaultValue={String(table.getState().pagination.pageSize)}
+                        onValueChange={(value) => table.setPageSize(Number(value))}
+                    >
+                        <SelectTrigger className="w-20 text-muted-foreground">
+                            <SelectValue placeholder="20" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectLabel>Tamanho da pagina</SelectLabel>
+                                <SelectItem value={String(table.getState().pagination.pageSize)}>{String(table.getState().pagination.pageSize)}</SelectItem>
+                                <SelectItem value="20">20</SelectItem>
+                                <SelectItem value="50">50</SelectItem>
+                                <SelectItem value="100">100</SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                    <SelectHiddenColumns table={table} />
+                </div>
 
             </div>
             <div className="rounded-md border">
@@ -88,6 +98,7 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
                                                     )
                                                 }
                                             >
+                                                {/* {console.log(cell.column.columnDef.meta?.enableDuplicateInGrouping)} */}
                                                 {cell.getIsGrouped() ? (
                                                     <Button
                                                         variant="ghost"
@@ -103,7 +114,7 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
                                                         cell.column.columnDef.cell,
                                                         cell.getContext()
                                                     )
-                                                ) : cell.getIsPlaceholder() ? null : (
+                                                ) : (cell.getIsPlaceholder() && !cell.column.columnDef.meta?.enableDuplicateInGrouping) ? null : (
                                                     flexRender(
                                                         cell.column.columnDef.cell,
                                                         cell.getContext()
@@ -176,7 +187,7 @@ const SelectHiddenColumns = <T,>({ table, placeholder }: { table: ITable<T>, pla
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="ml-auto">
-                    <Eye /> {placeholder} <ChevronDown />
+                    <Eye className="text-muted-foreground" /> {placeholder} <ChevronDown />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

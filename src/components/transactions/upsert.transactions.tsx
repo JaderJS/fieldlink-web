@@ -1,7 +1,7 @@
 'use client'
 
 import { QUERY_KEY } from "@/core/keys"
-import { createOneTransaction, getTransactions, Transaction } from "@/functions/transactionsv2"
+import { Transaction, upsertTransaction } from "@/functions/transactions"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
@@ -23,9 +23,11 @@ import { Editor } from "../editor/editor"
 import { InputFocusMoney } from "../global/Input.focus.money"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
+import { useAuth } from "@/providers/auth"
 
 const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
 
+    const { hasPermission, user } = useAuth()
     const queryClient = useQueryClient()
     const { data: banks } = useQuery({ queryKey: ['banks'], queryFn: getBanks })
     const { data: company } = useQuery({ queryKey: ['company'], queryFn: getCompany })
@@ -37,8 +39,8 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
         select: data => data.archives
     })
 
-    const { mutateAsync: createOneTransactionFn } = useMutation({
-        mutationFn: createOneTransaction,
+    const { mutateAsync: upsertTransactionFn } = useMutation({
+        mutationFn: upsertTransaction,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
         }
@@ -63,7 +65,11 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
     })
 
     const submitFn = (data: UpsertTransactionSchema) => {
-        const promise = createOneTransactionFn(data)
+        if (!!user && !hasPermission(user, 'transactions', 'create')) {
+            toast.error("Você não tem permissão para isso")
+        }
+
+        const promise = upsertTransactionFn(data)
         toast.promise(promise, { loading: 'Salvando alterações' })
     }
 

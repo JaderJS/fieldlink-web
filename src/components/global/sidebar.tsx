@@ -1,4 +1,4 @@
-import { ArrowUpDown, Calendar, DollarSign, DollarSignIcon, Gauge, Home, Inbox, LogOut, MoreHorizontal, Package, Search, Settings, ShoppingCart, TabletSmartphone, User, Users, Wrench } from "lucide-react"
+import { ArrowUpDown, ArrowUpFromLine, Calendar, DollarSign, DollarSignIcon, Gauge, Home, Inbox, LogOut, MoreHorizontal, NotepadText, Package, Search, Settings, ShoppingCart, TabletSmartphone, User, Users, Wrench } from "lucide-react"
 
 import {
     Sidebar,
@@ -36,26 +36,31 @@ const properties = [
     },
     {
         title: "Propriedades",
-        url: "/properties",
+        url: "/station",
         icon: Inbox,
     },
     {
         title: "Grupos",
-        url: "/groups",
+        url: "/group",
         icon: Users,
     },
     {
         title: "Equipamentos",
-        url: "/equipments",
+        url: "/equipment",
         icon: TabletSmartphone,
     },
 ]
 
-const services = [
+const tools = [
     {
-        title: "Serviços",
-        url: "/adm/service",
-        icon: Inbox,
+        title: "Cad RF",
+        url: "/simulation/rf",
+        icon: Wrench,
+    },
+    {
+        title: "Diário",
+        url: "/daily",
+        icon: NotepadText,
     },
 ]
 
@@ -78,20 +83,17 @@ const adm = [
     {
         title: "Vendas",
         url: "/adm/sell",
-        icon: DollarSignIcon,
+        icon: ArrowUpFromLine,
     },
     {
         title: "Financeiro",
         url: "/adm/transaction",
         icon: DollarSign,
     },
-]
-
-const simulations = [
     {
-        title: "Cad RF",
-        url: "/simulation/rf",
-        icon: Wrench,
+        title: "Serviços",
+        url: "/adm/service",
+        icon: Inbox,
     },
 ]
 
@@ -149,27 +151,10 @@ const SidebarComponent = () => {
                     </SidebarGroupContent>
                 </SidebarGroup>
                 <SidebarGroup>
-                    <SidebarGroupLabel>Serviços</SidebarGroupLabel>
+                    <SidebarGroupLabel>Ferramentas</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {services.map((item) => (
-                                <SidebarMenuItem key={item.title}>
-                                    <SidebarMenuButton asChild>
-                                        <a href={item.url}>
-                                            <item.icon />
-                                            <span>{item.title}</span>
-                                        </a>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
-                <SidebarGroup>
-                    <SidebarGroupLabel>Estoque</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            {simulations.map((item) => (
+                            {tools.map((item) => (
                                 <SidebarMenuItem key={item.title}>
                                     <SidebarMenuButton asChild>
                                         <a href={item.url}>
