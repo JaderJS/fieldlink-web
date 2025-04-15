@@ -1,13 +1,11 @@
 'use client'
 import { PreviewAndImageUploader } from "@/components/global/preview.uploader.image"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/providers/auth"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Separator } from "@radix-ui/react-select"
-import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -31,9 +29,10 @@ export default function Register() {
         <main className="flex-1 flex justify-center items-center">
 
             <Card className="p-6 lg:w-1/3">
-
-                <CardTitle className="text-center text-4xl antialiased">Registre-se</CardTitle>
-                <CardDescription>Registre-se agora mesmo, só leva alguns minutinhos</CardDescription>
+                <CardHeader>
+                    <CardTitle className="text-4xl antialiased">Registre-se</CardTitle>
+                    <CardDescription>Registre-se agora mesmo, só leva alguns minutinhos</CardDescription>
+                </CardHeader>
 
                 <CardContent className="space-y-2">
                     <PreviewAndImageUploader onUpdate={(pathUrl) => form.setValue('avatarUrl', pathUrl)} />
@@ -90,7 +89,7 @@ export default function Register() {
                                 </FormItem>
                             )}
                         />
-                        <Button className="w-full" onClick={form.handleSubmit(register)}>Login</Button>
+                        <Button className="w-full" onClick={form.handleSubmit(register)}>Registre-se</Button>
                     </Form>
 
                 </CardContent>

@@ -8,7 +8,7 @@ import { formatDistanceToNow } from "date-fns"
 import Image from "next/image"
 import { Button } from "../ui/button"
 import { UpsertProduct } from "./upsert.product"
-import { Edit, Plus } from "lucide-react"
+import { Edit, Eye, EyeOff, Plus } from "lucide-react"
 import { Separator } from "../ui/separator"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
@@ -23,6 +23,7 @@ const ViewProductsCards = () => {
 
     const [showEdit, setShowEdit] = useState<number>()
     const [showDialog, setShowDialog] = useState(false)
+    const [showPriceCost, setShowPriceCost] = useState(false)
 
     return (
         <main className="p-6 flex flex-col gap-y-3">
@@ -38,6 +39,7 @@ const ViewProductsCards = () => {
                     <UpsertProduct onSubmit={() => setShowDialog(false)} />
                 </DialogContent>
             </Dialog>
+            <Button onClick={() => setShowPriceCost((prev) => !prev)}>{showPriceCost ? <Eye /> : <EyeOff />}</Button>
             {data?.categories.map(({ products, ...category }) => (
                 <div key={category.id} >
                     <h3>{category.name}</h3>
@@ -63,7 +65,7 @@ const ViewProductsCards = () => {
                                         ))}
                                         <Image src={product.pictureUrl} height={300} width={300} alt="Foto produto" style={{ height: '100%', width: 'auto' }} />
                                         <span>{formatToBRL(product.saleValue)}</span>
-                                        <span className="text-sm text-muted-foreground">{formatToBRL(product.price)}</span>
+                                        {showPriceCost && <span className="text-sm text-muted-foreground">{formatToBRL(product.price)}</span>}
                                         <p>Unidades: <span className="font-bold">{product.stock}</span></p>
                                     </>}
 

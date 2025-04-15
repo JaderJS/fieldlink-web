@@ -1,7 +1,10 @@
+import { id } from "date-fns/locale"
+
 const QUERY_KEY = {
     getProducts: 'get-products',
     getLocation: 'get-location',
     getProperties: 'get-properties',
+    getStations: 'get-stations',
     getDatabases: 'get-databases',
     getDatabase: 'get-database',
     user: {
@@ -19,14 +22,18 @@ const QUERY_KEY = {
         getEquipments: 'get-equipments',
         getGroups: 'get-groups',
         getChannelsSchema: 'get-channels-schema',
-        getDashBoard: 'get-dashboard'
+        getDashBoard: 'get-dashboard',
+
     },
     getNotifications: 'get-notification',
     getArchives: 'get-archives',
     getPeriod: 'get-all-periods',
     getBanks: 'get-banks',
     getProductCategories: 'get-product-categories',
-
+    service: {
+        list: ['get-services'],
+        byId: (id: number) => ['get-services', id],
+    }
 }
 
 export { QUERY_KEY }

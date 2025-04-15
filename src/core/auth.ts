@@ -1,4 +1,6 @@
 import { Equipment } from "@/functions/equipment"
+import { Group } from "@/functions/groups"
+import { Cart, Order } from "@/functions/productsv2"
 import { Service } from "@/functions/services"
 import { Station } from "@/functions/stations"
 import { Transaction } from "@/functions/transactions"
@@ -18,12 +20,24 @@ type RolesWithPermissions = {
 
 
 type Permissions = {
+    dashboard: {
+        dataType: any
+        action: "view"
+    },
+    cart: {
+        dataType: Cart
+        action: "view" | "create" | "update" | "delete"
+    },
     stations: {
         dataType: Station
         action: "view" | "create" | "update" | "delete"
     },
     equipments: {
         dataType: Equipment,
+        action: "view" | "create" | "update" | "delete"
+    },
+    groups: {
+        dataType: Group[]
         action: "view" | "create" | "update" | "delete"
     }
     services: {
@@ -32,6 +46,10 @@ type Permissions = {
     },
     transactions: {
         dataType: Transaction,
+        action: "view" | "create" | "update" | "delete"
+    },
+    order: {
+        dataType: Order,
         action: "view" | "create" | "update" | "delete"
     }
 
@@ -49,11 +67,7 @@ const ROLES = {
             delete: false
         }
     },
-    ROOT: {
-        equipments: {
-            delete: true
-        }
-    },
+    ROOT: {},
     USER: {
         stations: {
             view: true,

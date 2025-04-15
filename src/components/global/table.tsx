@@ -114,7 +114,7 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
                                                         cell.column.columnDef.cell,
                                                         cell.getContext()
                                                     )
-                                                ) : (cell.getIsPlaceholder() && !cell.column.columnDef.meta?.enableDuplicateInGrouping) ? null : (
+                                                ) : (cell.getIsPlaceholder() && !(cell.column.columnDef.meta?.enableDuplicateInGrouping as any)) ? null : (
                                                     flexRender(
                                                         cell.column.columnDef.cell,
                                                         cell.getContext()

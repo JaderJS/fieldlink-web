@@ -1,13 +1,15 @@
 'use client'
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/providers/auth"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Separator } from "@radix-ui/react-select"
+import { Eye } from "lucide-react"
 import Link from "next/link"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
@@ -19,15 +21,19 @@ const loginSchema = z.object({
 type LoginSchema = z.infer<typeof loginSchema>
 
 export default function Login() {
+
+    const [typeTextPassword, setTypeTextPassword] = useState<"text" | "password">("password")
     const { login } = useAuth()
+
     const form = useForm<LoginSchema>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } })
 
     return (
         <main className="flex-1 flex justify-center items-center">
 
             <Card className="p-12 lg:w-1/3">
-
-                <CardTitle className="text-center text-4xl antialiased">Login</CardTitle>
+                <CardHeader>
+                    <CardTitle className="text-center text-4xl antialiased">Fieldlink</CardTitle>
+                </CardHeader>
 
                 <CardContent className="space-y-3">
 
@@ -37,7 +43,6 @@ export default function Login() {
                             name="email"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Email</FormLabel>
                                     <FormControl>
                                         <Input placeholder="example@gmail.com" {...field} />
                                     </FormControl>
@@ -45,19 +50,25 @@ export default function Login() {
                                 </FormItem>
                             )}
                         />
-                        <FormField
-                            control={form.control}
-                            name="password"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Senha</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder="senha" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                        <div className="flex w-full items-center space-x-2">
+                            <FormField
+                                control={form.control}
+                                name="password"
+                                render={({ field }) => (
+                                    <FormItem className="flex-1">
+                                        <FormControl>
+                                            <Input type={typeTextPassword} placeholder="senha" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <Button
+                                onClick={() => setTypeTextPassword((prev) => prev === 'password' ? 'text' : 'password')}
+                                size="icon"
+                                variant="outline"
+                            ><Eye /></Button>
+                        </div>
                         <Button className="w-full" type="button" onClick={form.handleSubmit(login)}>Login</Button>
 
                     </Form>

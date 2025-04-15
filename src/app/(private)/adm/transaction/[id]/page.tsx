@@ -14,7 +14,7 @@ export default function Page({ params }: { params: { id: number } }) {
     })
 
     return (
-        <main className="flex p-12">
+        <main className="p-1 lg:p-12">
             {isFetched && !!data && <UpsertTransactions transaction={data} />}
         </main>
     )

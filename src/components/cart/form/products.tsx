@@ -6,11 +6,12 @@ import { useQuery } from "@tanstack/react-query"
 import { QUERY_KEY } from "@/core/keys"
 import { getProducts } from "@/functions/productsv2"
 import { UpsertBaseCartProps } from "../upsert.cart"
+import { useTouch } from "@/providers/touch"
 
 const FormProducts = ({ form }: UpsertBaseCartProps) => {
-
+    const { unlocked } = useTouch()
     const { fields, append, remove, replace } = useFieldArray({ control: form.control, name: `cart.productsOnCart`, keyName: 'cuid' })
-    console.log(fields)
+
     const { data } = useQuery({
         queryKey: [QUERY_KEY.adm.getProducts],
         queryFn: getProducts,
@@ -22,11 +23,10 @@ const FormProducts = ({ form }: UpsertBaseCartProps) => {
             }))
         }
     })
-    const touch = Object.entries(form.formState.touchedFields).length !== 0
+    // const touch = Object.entries(form.formState.touchedFields).length !== 0
 
     const handleSelect = (data: Product[]) => {
-        if (!touch)
-            return
+        if (unlocked) return
         
         const filtered = data.map(({ price, quantity, id }) => ({ id, price, quantity }))
         replace(filtered)

@@ -24,11 +24,6 @@ const getProperties = async () => {
     return resp.data
 }
 
-const getProperty = async (_id: string) => {
-    const resp = await api.get<{ property: Property }>(`/property/${_id}`)
-    return resp.data
-}
-
 interface BodyCreateOneProperty {
     name: string
     manager: string
@@ -39,4 +34,4 @@ const createOneProperty = async (body: BodyCreateOneProperty) => {
     return resp.data
 }
 
-export { getProperty, getProperties, createOneProperty }
+export { getProperties, createOneProperty }

@@ -2,6 +2,7 @@ import { api } from "@/core/api"
 import { Property } from "./properties"
 import { Equipment } from "./equipment"
 import { Group } from "./groups"
+import { QueryFunctionContext } from "@tanstack/react-query"
 
 export interface Station {
     id: number
@@ -26,8 +27,9 @@ export interface Station {
     }
 }
 
-const getStations = async () => {
-    const resp = await api.get<{ stations: Station[] }>(`/property/stations`)
+const getStations = async (ctx: QueryFunctionContext<[string, Object?]>) => {
+    const query = ctx.queryKey[1]
+    const resp = await api.get<{ stations: Station[] }>(`/property/stations`, { params: query })
     return resp.data
 }
 

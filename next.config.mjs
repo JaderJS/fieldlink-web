@@ -11,7 +11,11 @@ const nextConfig = {
                 hostname: '*'
             },
         ]
-    }
+    },
+    experimental: {
+        serverComponentsExternalPackages: ['@react-pdf/renderer'],
+    },
+    output: "standalone",
 };
 
 export default nextConfig;

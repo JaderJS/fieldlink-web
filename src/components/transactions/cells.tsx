@@ -19,7 +19,7 @@ import Link from "next/link"
 import { QUERY_KEY } from "@/core/keys"
 import { getBanks } from "@/functions/banks"
 import { getAllPeriods } from "@/functions/period"
-import { getColorBgByFirstLetter } from "../utils"
+import { getBgColorByWord, getColorBgByFirstLetter } from "../utils"
 import { toast } from "sonner"
 import { SelectCreatable } from "../global/select.create"
 import { useAuth } from "@/providers/auth"
@@ -57,7 +57,7 @@ const CellIndex = <T,>({ getValue, row }: DefaultCellProps<Transaction>) => {
                 className={
                     cn("invisible group-hover:visible m-0 p-1 h-auto text-xs rounded-sm")
                 } asChild>
-                <Link href={`/adm/transaction/${id}`}>Abrir</Link>
+                <Link target="_blank" rel="noopener noreferrer" href={`/adm/transaction/${id}`}>Abrir</Link>
             </Button>
         </div>
     )
@@ -170,7 +170,7 @@ const CellMoney = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) 
                 value={value}
                 onChange={(e) => setValue(Number(e.target.value))}
                 onCallback={onCallback}
-                className={cn("border-none shadow-none font-bold",transaction.type === 'INPUT' ? "text-emerald-500" : "text-red-400")}
+                className={cn("border-none shadow-none font-bold", transaction.type === 'INPUT' ? "text-emerald-500" : "text-red-400")}
             />
         </div>
     )
@@ -387,7 +387,7 @@ const CellClient = <T,>({ getValue, column, row, table }: DefaultCellProps<Trans
         .toUpperCase() || "OUTRO"
 
     return (
-        <Badge className={cn("text-xs", getColorBgByFirstLetter(name))}>{name}</Badge>
+        <Badge className={cn("text-xs", getBgColorByWord(name))}>{name}</Badge>
     )
 }
 

@@ -1,9 +1,10 @@
+import { ViewRoot } from "@/components/root/view.root";
 
 export default function Home() {
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-4">
-      {/* <ViewProperties className="w-80 md:w-full lg:w-full" /> */}
-    </main >
+    <main className="h-full">
+      <ViewRoot />
+    </main>
   )
 }

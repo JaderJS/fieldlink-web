@@ -10,50 +10,64 @@ import { formatToBRL } from "../utils"
 import { formatDistanceToNow } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { Skeleton } from "../ui/skeleton"
-import { Coins, MoreVertical, Trash } from "lucide-react"
+import { Coins, Loader, MoreVertical, Trash } from "lucide-react"
 import { UpsertSell } from "./upsert.sell"
 import { useAuth } from "@/providers/auth"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { ReactNode } from "react"
 
+const LEGEND_STATUS = {
+    "BILLED": "Faturado",
+    "INIT": "Iniciado",
+    "PROCESS": "Processando",
+    "FINISHED": "Finalizado"
+}
+
 const ViewSells = () => {
 
-    const { data, isFetched } = useQuery({
+    const { data: categories, isFetched } = useQuery({
         queryKey: [QUERY_KEY.adm.getOrders],
         queryFn: getOrders,
-        select: data => data.orders,
+        select: data => data.categories,
     })
 
+    if (!isFetched) {
+        return <SkeletonViewSells />
+    }
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {data?.map((order) => (
-                <Card key={order.id}>
-                    <CardHeader>
-                        <CardTitle className="flex justify-between items-center">
-                            <span>{order.client.name}</span>
-                            <MoreActions order={order}>
-                                <Button variant="ghost" size="icon"><MoreVertical /></Button>
-                            </MoreActions>
-                        </CardTitle>
-                        <CardDescription></CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-col">
-                        <div className="flex gap-x-3">
-                            <span>{formatToBRL(order.transactions.reduce((acc, { value }) => acc + value, 0))}</span>
-                            {order.isPayBeenCompleted && <Coins className="text-yellow-500" />}
-                        </div>
-                        <Button asChild variant="link">
-                            <Link href={`/adm/sell/${order.id}`}>Ver mais</Link>
-                        </Button>
-                    </CardContent>
-                    <CardFooter className="flex justify-between text-muted-foreground text-sm">
-                        <span >{order.id}</span>
-                        <span>{formatDistanceToNow(order.createdAt, { locale: ptBR })}</span>
-                    </CardFooter>
-                </Card>
+        <main className="grid grid-cols-4 gap-2">
+            {categories?.map((category) => (
+                <div key={category.name} className="bg-muted rounded-lg flex flex-col p-4 gap-4">
+                    <p className="text-xl">{LEGEND_STATUS[category.name as keyof typeof LEGEND_STATUS]}</p>
+                    {category.orders?.map((order) => (
+                        <Card key={order.id}>
+                            <CardHeader>
+                                <CardTitle className="flex justify-between items-center">
+                                    <span>{order.client.name}</span>
+                                    <MoreActions order={order}>
+                                        <Button variant="ghost" size="icon"><MoreVertical /></Button>
+                                    </MoreActions>
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="flex flex-col">
+                                <div className="flex gap-x-3">
+                                    <span>{formatToBRL(order.transactions.reduce((acc, { value }) => acc + value, 0))}</span>
+                                    {order.isPayBeenCompleted && <Coins className="text-yellow-500" />}
+                                </div>
+                                <Button asChild variant="link">
+                                    <Link href={`/adm/sell/${order.id}`}>Ver mais</Link>
+                                </Button>
+                            </CardContent>
+                            <CardFooter className="flex justify-between text-muted-foreground text-sm">
+                                <span >{order.id}</span>
+                                <span>{formatDistanceToNow(order.createdAt, { locale: ptBR })}</span>
+                            </CardFooter>
+                        </Card>
+                    ))}
+                </div>
             ))}
-            {!isFetched && <SkeletonViewSells />}
-        </div>
+        </main>
     )
 }
 
@@ -81,7 +95,7 @@ const MoreActions = ({ children, order }: { children: ReactNode, order: Order })
                 <DropdownMenuContent className="w-56">
                     <DropdownMenuItem
                         onClick={() => deleteCartFn(order.id)}
-                        disabled={hasPermission(user, "stations", "view",)}
+                        disabled={!hasPermission(user, "order", "delete",)}
                     >
                         <Trash />Remover
                     </DropdownMenuItem>
@@ -109,11 +123,13 @@ const ViewSell = ({ id }: { id: number }) => {
 
 const SkeletonViewSells = () => {
     return (
-        <>
-            {Array.from({ length: 12 }).map((_, index) => (
-                <Skeleton key={index} className="h-40" />
+        <main className="grid grid-cols-4 gap-2">
+            {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="bg-muted rounded-lg flex flex-col p-4 gap-4">
+                    {Array.from({ length: 3 }).map((_, index) => (<Skeleton key={index} className="h-40" />))}
+                </div>
             ))}
-        </>
+        </main>
     )
 }
 

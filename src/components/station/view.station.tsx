@@ -5,13 +5,15 @@ import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import { ViewEquipments } from "../equipments/view.equipments";
 import { ViewGroups } from "../groups/view.groups";
-import { Copy } from "lucide-react";
+import { Copy, Edit } from "lucide-react";
 import { Button } from "../ui/button";
 import { useCopyToClipboard } from "usehooks-ts";
 import { toast } from "sonner";
 import Map from "../maps/map";
 import { UpsertChannelSchema } from "./channel/upsert.channel.schema";
 import { ViewChannelSchema } from "./channel/view.channel.schema";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
+import { UpsertStation } from "./upsert.station";
 
 const ViewStation = ({ station }: { station: Station }) => {
 
@@ -29,6 +31,7 @@ const ViewStation = ({ station }: { station: Station }) => {
             <div className="flex items-center gap-x-6 p-3">
                 <span className="text-4xl font-bold">{station.property.title.toUpperCase()}</span>
                 <Badge className={cn(station.isActive ? `bg-emerald-500` : `bg-red-500`,)}>{station.isActive ? 'Online' : 'Offline'}</Badge>
+                <DialogUpsertStation station={station} />
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 p-3">
                 <div className={cn(defaultClassName)}>
@@ -64,7 +67,7 @@ const ViewStation = ({ station }: { station: Station }) => {
                 </div>
                 <div className={cn(defaultClassName, ' space-y-3 relative p-6 ')}>
                     <UpsertChannelSchema />
-                    <ViewChannelSchema/>
+                    <ViewChannelSchema />
                 </div>
                 <div className={cn(defaultClassName, 'p-6 bg-transparent border')}>
                     <ViewGroups station={station} />
@@ -74,6 +77,27 @@ const ViewStation = ({ station }: { station: Station }) => {
                 </div>
             </div>
         </div>
+    )
+}
+
+const DialogUpsertStation = ({ station }: { station: Station }) => {
+    return (
+        <>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Button>
+                        <Edit />
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle />
+                        <DialogDescription />
+                    </DialogHeader>
+                    <UpsertStation station={station} />
+                </DialogContent>
+            </Dialog>
+        </>
     )
 }
 

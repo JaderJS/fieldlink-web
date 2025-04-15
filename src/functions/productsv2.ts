@@ -181,9 +181,9 @@ export interface Order {
 }
 
 const getOrders = async () => {
-    const resp = await api.get<{ orders: Order[] }>(`/v2/product/orders`)
+    const resp = await api.get<{ orders: Order[], categories: { name: string, orders: Order[] }[] }>(`/v2/product/orders`)
     const orders = resp.data.orders.map((order) => ({ ...order, isPayBeenCompleted: order.transactions.map(({ billed }) => billed).filter((billed) => billed).length !== 0 }))
-    return { orders }
+    return { orders, categories: resp.data.categories }
 }
 
 const getOrder = async (ctx: QueryFunctionContext<[string, number]>) => {

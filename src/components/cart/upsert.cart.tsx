@@ -5,37 +5,27 @@ import { upsertPurchase, getProducts, getSuppliers, Products, Cart } from "@/fun
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { MultiSelect } from "../ui/multi-select"
 import { useEffect, useMemo, useState } from "react"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
 import { z } from "zod"
 import { useFieldArray, useForm, UseFormReturn, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card"
 import { Button } from "../ui/button"
-import { Minus, Plus, Trash } from "lucide-react"
-import Image from "next/image"
-import { Input } from "../ui/input"
+import { Lock, Minus, Plus, Trash } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form"
-import { getBanks } from "@/functions/banks"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { formatToBRL } from "../utils"
 import { DEFAULT, DEFAULT_OTHER_VALUES, DEFAULT_TRANSACTION, upsertCartSchema, UpsertCartSchema } from "./functions"
-import { Product, ViewProductsWithOutQuery } from "../products/view.products"
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "../ui/table"
-import { InputCalendar } from "../global/calendar"
-import { InputFocusMoney } from "../global/Input.focus.money"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs"
-import { getAllPeriods } from "@/functions/period"
 import { Total } from "./calc"
 import { FormInstallments } from "./form/installments"
 import { FormOrder } from "./form/order"
 import { FormSelectSupplier } from "./form/select.supplier"
+import { useTouch } from "@/providers/touch"
 
 export interface UpsertBaseCartProps {
     form: UseFormReturn<UpsertCartSchema>
 }
 
 const UpsertCart = ({ cart }: { cart?: Cart }) => {
+    const { unlocked } = useTouch()
     const { push } = useRouter()
     const queryClient = useQueryClient()
 
@@ -81,6 +71,10 @@ const UpsertCart = ({ cart }: { cart?: Cart }) => {
 
     return (
         <div className="flex flex-col gap-y-3 p-6">
+            {unlocked && <div className="absolute inset-0 flex flex-col bg-slate-200/60 z-50 justify-center items-center">
+                <Lock size={64} />
+                <span>Dê um duplo click para poder alterar o conteúdo</span>
+            </div>}
             <Form {...form}>
                 <FormCart form={form} />
                 <Button onClick={form.handleSubmit(submit)}>Fatorar pedido</Button>

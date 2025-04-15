@@ -17,6 +17,7 @@ export const upsertTransactionSchema = z.object({
     companyId: z.coerce.number(),
     bankId: z.coerce.number(),
     content: z.string().default(DEFAULT_CONTENT),
+    parentTransactionId: z.coerce.number().optional(),
 })
 
 export type UpsertTransactionSchema = z.infer<typeof upsertTransactionSchema>

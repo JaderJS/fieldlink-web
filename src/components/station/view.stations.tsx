@@ -15,18 +15,18 @@ import { getStations, Station } from "@/functions/stations"
 const ViewStations = ({ stations }: { stations?: Station[] }) => {
 
     const { data, isFetched } = useQuery({
-        queryKey: [QUERY_KEY.getProperties],
+        queryKey: [QUERY_KEY.getStations],
         queryFn: getStations,
         select: data => data.stations,
         initialData: { stations: stations ?? [] }
     })
-    const [value, setValue, removeValue] = useLocalStorage<{ grouping?: any, expanded?: any }>('table-stations', {})
+    const [value, setValue, removeValue] = useLocalStorage<{ grouping?: any, expanded?: any, sorting?: SortingState }>('table-stations', {})
 
     const [globalFilter, setGlobalFilter] = useState<string>("")
     const [grouping, setGrouping] = useState<GroupingState>(value.grouping || [])
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
     const [expanded, setExpanded] = useState<ExpandedState>(value.expanded || {})
-    const [sorting, setSorting] = useState<SortingState>([])
+    const [sorting, setSorting] = useState<SortingState>(value.sorting || [])
 
     const table = useReactTable<Station>({
         data,
@@ -45,7 +45,13 @@ const ViewStations = ({ stations }: { stations?: Station[] }) => {
             })
         },
         onGlobalFilterChange: setGlobalFilter,
-        onSortingChange: setSorting,
+        onSortingChange: (updater) => {
+            setSorting((prev) => {
+                const newSorting = typeof updater === 'function' ? updater(prev) : updater
+                setValue((prev) => ({ ...prev, sorting: newSorting }))
+                return newSorting
+            })
+        },
         getRowCanExpand: (row) => true,
         onPaginationChange: setPagination,
         onExpandedChange: (updater) => {

@@ -30,7 +30,7 @@ const UpsertEquipment = ({ equipment, insertInStations, onSubmit }: UpsertEquipm
     })
 
     const { data: stations } = useQuery({
-        queryKey: [QUERY_KEY.getProperties],
+        queryKey: [QUERY_KEY.getStations],
         queryFn: getStations,
         select: data => data.stations.map(({ id, property }) => ({ id, property })),
         initialData: { stations: [] }

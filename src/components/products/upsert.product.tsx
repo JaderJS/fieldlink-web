@@ -165,14 +165,26 @@ const FormUpsertProduct = ({ form }: { form: UseFormReturn<UpsertProductSchema> 
                     <FormItem className="space-y-0">
                         <FormLabel>Categoria</FormLabel>
                         <FormDescription>Selecione uma categoria</FormDescription>
-                        <FormControl>
-                            <SelectCreatable
-                                defaultValue={field.value === 0 ? undefined : [String(field.value)]}
-                                options={options}
-                                onValueChange={field.onChange}
-                                onCreatable={(value) => createCategoryFn({ name: value })}
-                            />
-                        </FormControl>
+                        <Select onValueChange={field.onChange} defaultValue={String(field.value)}>
+                            <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Selecione a categoria" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {options?.map(({ value, label }) => (
+                                    <SelectItem key={value} value={value}>
+                                        {label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {/* <SelectCreatable
+                            defaultValue={field.value === 0 ? undefined : [String(field.value)]}
+                            options={options}
+                            onValueChange={console.log}
+                            onCreatable={(value) => createCategoryFn({ name: value })}
+                        />*/}
                         <FormMessage />
                     </FormItem>
                 )}

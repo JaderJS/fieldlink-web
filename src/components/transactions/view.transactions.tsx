@@ -16,7 +16,7 @@ const ViewTransactions = ({ transactions }: { transactions?: Transaction[] }) =>
 
     const queryClient = useQueryClient()
 
-    const [value, setValue, removeValue] = useLocalStorage<{ grouping?: any, expanded?: any }>('table-transactions', {})
+    const [value, setValue, removeValue] = useLocalStorage<{ grouping?: any, expanded?: any, sorting?: any }>('table-transactions', {})
 
     const { data, isFetched } = useQuery({
         queryKey: [QUERY_KEY.adm.getTransactions],
@@ -37,11 +37,12 @@ const ViewTransactions = ({ transactions }: { transactions?: Transaction[] }) =>
     const [grouping, setGrouping] = useState<GroupingState>(value.grouping || [])
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 50 })
     const [expanded, setExpanded] = useState<ExpandedState>(value.expanded || {})
-    const [sorting, setSorting] = useState<SortingState>([])
+    const [sorting, setSorting] = useState<SortingState>(value.sorting || [])
 
     const table = useReactTable<Transaction>({
         data,
         columns,
+        getRowId: (row) => String(row.id),
         getCoreRowModel: getCoreRowModel(),
         getExpandedRowModel: getExpandedRowModel(),
         getGroupedRowModel: getGroupedRowModel(),
@@ -56,7 +57,13 @@ const ViewTransactions = ({ transactions }: { transactions?: Transaction[] }) =>
             })
         },
         onGlobalFilterChange: setGlobalFilter,
-        onSortingChange: setSorting,
+        onSortingChange: (updater) => {
+            setSorting((prev) => {
+                const newSorting = typeof updater === 'function' ? updater(prev) : updater
+                setValue((prev) => ({ ...prev, sorting: newSorting }))
+                return newSorting
+            })
+        },
         getRowCanExpand: (row) => true,
         onPaginationChange: setPagination,
         onExpandedChange: (updater) => {

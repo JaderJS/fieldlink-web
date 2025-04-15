@@ -29,13 +29,16 @@ export interface Transaction {
     updatedCuid: string
     createdAt: Date
     updatedAt: Date
-    
     company: any
     bank: Bank
+    parentTransactionId?: number
     eventId?: number
     service?: Service
     cart?: Cart
     order?: Order
+
+    groupTransactions?: Transaction[]
+    rootTransaction?: Transaction
 
 }
 

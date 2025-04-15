@@ -16,12 +16,17 @@ import { Total, TotalInWork } from "./form/func"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Service, upsertService } from "@/functions/services"
 import { QUERY_KEY } from "@/core/keys"
+import { useRouter } from "next/navigation"
+import { useTouch } from "@/providers/touch"
+import { Lock } from "lucide-react"
 
 export interface UpsertServiceBaseProps {
     form: UseFormReturn<UpsertServiceSchema>
 }
 
 const UpsertService = ({ service }: { service?: Service }) => {
+    const { unlocked } = useTouch()
+    const { push } = useRouter()
     const queryClient = useQueryClient()
 
     const form = useForm<UpsertServiceSchema>({
@@ -67,15 +72,19 @@ const UpsertService = ({ service }: { service?: Service }) => {
         mutationFn: upsertService,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getServices] })
+            // push(`/adm/service`)
         }
     })
 
-    const submit = (data: UpsertServiceSchema) => {
+    const submit = async (data: UpsertServiceSchema) => {
         console.log(data)
         upsertServiceFn(data)
     }
 
     useEffect(() => {
+        const errors = form.formState.errors
+
+        if (Object.keys(errors).length === 0) return
 
         toast.warning(
             <pre>
@@ -86,10 +95,14 @@ const UpsertService = ({ service }: { service?: Service }) => {
     }, [form.formState.errors])
 
     return (
-        <div className="p-1 sm:p-6 space-y-6">
+        <div className="relative p-1 sm:p-6 space-y-6">
+            {unlocked && <div className="absolute inset-0 flex flex-col bg-slate-200/60 z-50 justify-center items-center">
+                <Lock size={64} />
+                <span>Dê um duplo click para poder alterar o conteúdo</span>
+            </div>}
             <Form {...form}>
                 <FormService form={form} />
-                <Button className="w-full" variant="confirm" onClick={form.handleSubmit(submit)}>Salvar</Button>
+                <Button className="w-full" disabled={form.formState.isSubmitting} variant="confirm" onClick={form.handleSubmit(submit)}>Salvar</Button>
             </Form>
         </div>
     )

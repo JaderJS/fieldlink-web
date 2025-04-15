@@ -28,7 +28,7 @@ const UpsertChannelsAnalog = ({ channelSchema }: { channelSchema: ChannelSchema 
     })
 
     const { data: stations } = useQuery({
-        queryKey: [QUERY_KEY.getProperties],
+        queryKey: [QUERY_KEY.getStations],
         queryFn: getStations,
         select: data => data.stations,
         initialData: { stations: [] }

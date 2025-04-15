@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 
 export default async function Page({ params }: { params: { id: number } }) {
     // const { data: station } = useQuery({
-    //     queryKey: [QUERY_KEY.getProperties],
+    //     queryKey: [QUERY_KEY.getStations],
     //     queryFn: () => getStation(params.id),
     //     select: data => data.station,
     // })

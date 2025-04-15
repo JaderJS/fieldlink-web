@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query"
 
 export default function Properties() {
     const { data } = useQuery({
-        queryKey: [QUERY_KEY.getProperties],
+        queryKey: [QUERY_KEY.getStations],
         queryFn: getStations,
         select: data => data.stations
     })
