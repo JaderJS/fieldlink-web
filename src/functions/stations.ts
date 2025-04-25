@@ -38,7 +38,19 @@ const getStation = async (id: number) => {
     return resp.data
 }
 
+const upsertStation = async (body: any) => {
+    const resp = await api.post<{ station: Station }>(`/property/station`, body)
+    return resp.data
+}
+
+const deleteStation = async (id: number) => {
+    const resp = await api.delete(`/property/station/${id}`)
+    return resp.data
+}
+
 export {
     getStations,
     getStation,
+    upsertStation,
+    deleteStation,
 }

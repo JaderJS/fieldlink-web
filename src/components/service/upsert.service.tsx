@@ -72,7 +72,7 @@ const UpsertService = ({ service }: { service?: Service }) => {
         mutationFn: upsertService,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getServices] })
-            // push(`/adm/service`)
+            push(`/adm/service`)
         }
     })
 

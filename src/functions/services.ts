@@ -2,6 +2,7 @@ import { api } from "@/core/api"
 import { Transaction } from "./transactions"
 import { QueryFunctionContext } from "@tanstack/react-query"
 import { Products } from "./productsv2"
+import { string } from "zod"
 
 
 export interface Service {
@@ -14,6 +15,7 @@ export interface Service {
     works: Work[]
     startTime: Date,
     endTime: Date,
+    isPayBeenCompleted: boolean,
     client: {
         id: number
         name: string
@@ -47,7 +49,7 @@ export interface Work {
 }
 
 const getServices = async () => {
-    const resp = await api.get<{ services: Service[] }>('/service')
+    const resp = await api.get<{ services: { name: string, services: Service[] }[] }>('/service')
     return resp.data
 }
 

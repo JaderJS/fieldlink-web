@@ -4,7 +4,7 @@ const QUERY_KEY = {
     getProducts: 'get-products',
     getLocation: 'get-location',
     getProperties: 'get-properties',
-    getStations: 'get-stations',
+    getStations: 'get-station',
     getDatabases: 'get-databases',
     getDatabase: 'get-database',
     user: {
@@ -36,4 +36,15 @@ const QUERY_KEY = {
     }
 }
 
-export { QUERY_KEY }
+const KEYS = {
+    station: {
+        getAll: () => [`get-station`],
+        getById: (id: number) => [`get-station`, id],
+    },
+    property: {
+        getAll: () => [`get-properties`],
+        getById: (id: number) => [`get-properties`, id],
+    }
+}
+
+export { QUERY_KEY, KEYS }

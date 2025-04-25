@@ -5,15 +5,19 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { DEFAULT_STATION_SCHEMA, UpsertStationSchema, upsertStationSchema } from "./functions"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form"
 import { Input } from "../ui/input"
-import { getStation, getStations, Station } from "@/functions/stations"
+import { getStation, getStations, Station, upsertStation } from "@/functions/stations"
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group"
 import { SelectCreatable } from "../global/select.create"
-import { useEffect } from "react"
+import { Dispatch, SetStateAction, useEffect } from "react"
 import { toast } from "sonner"
-import { useQuery } from "@tanstack/react-query"
-import { QUERY_KEY } from "@/core/keys"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { KEYS, QUERY_KEY } from "@/core/keys"
+import { getProperties } from "@/functions/properties"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select"
 
-export const UpsertStation = ({ station }: { station?: Station }) => {
+export const UpsertStation = ({ station, setShow }: { station?: Station, setShow?: Dispatch<SetStateAction<boolean>> }) => {
+
+    const queryClient = useQueryClient()
 
     const form = useForm<UpsertStationSchema>({
         resolver: zodResolver(upsertStationSchema),
@@ -40,17 +44,30 @@ export const UpsertStation = ({ station }: { station?: Station }) => {
         select: data => data.stations
     })
 
-    console.log("QUERY", data)
+    const { data: properties } = useQuery({
+        queryKey: KEYS.property.getAll(),
+        queryFn: getProperties,
+        select: data => data.properties
+    })
+
+    const { mutateAsync: updateStationFn } = useMutation({
+        mutationFn: upsertStation,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: KEYS.station.getAll() })
+            setShow?.(false)
+        }
+    })
 
     const submit = (data: UpsertStationSchema) => {
-        console.log(data)
+        updateStationFn(data)
+        toast.success(<pre>{JSON.stringify(data, null, 2)}</pre>)
     }
 
     const typeObserver = form.watch('type')
 
-    useEffect(() => {
-        toast.warning(<pre>{JSON.stringify(form.formState.errors, null, 2)}</pre>)
-    }, [form.formState.errors])
+    // useEffect(() => {
+    //     // toast.warning(<pre>{JSON.stringify(form.formState.errors, null, 2)}</pre>)
+    // }, [form.formState.errors])
 
     return (
         <>
@@ -176,6 +193,7 @@ export const UpsertStation = ({ station }: { station?: Station }) => {
                         )}
                     />
                 </div>}
+
                 {typeObserver === 'analog' && <>
                     <FormField
                         name="analog.silent"
@@ -249,6 +267,30 @@ export const UpsertStation = ({ station }: { station?: Station }) => {
                 </>}
 
                 <FormField
+                    name="propertyId"
+                    control={form.control}
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormControl>
+                                <Select onValueChange={field.onChange} defaultValue={`${field.value}`}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Selecione uma propriedade" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {properties?.map(property => (
+                                            <SelectItem key={property.id} value={`${property.id}`}>
+                                                {property.title}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
                     name="content"
                     control={form.control}
                     render={({ field }) => (
@@ -263,6 +305,7 @@ export const UpsertStation = ({ station }: { station?: Station }) => {
 
                 <Button variant="confirm" onClick={form.handleSubmit(submit)}>Salvar</Button>
             </Form>
+
         </>
     )
 }

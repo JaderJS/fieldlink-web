@@ -1,11 +1,11 @@
 'use client'
 
-import { Station } from "@/functions/stations";
+import { deleteStation, Station } from "@/functions/stations";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import { ViewEquipments } from "../equipments/view.equipments";
 import { ViewGroups } from "../groups/view.groups";
-import { Copy, Edit } from "lucide-react";
+import { Copy, Edit, Trash } from "lucide-react";
 import { Button } from "../ui/button";
 import { useCopyToClipboard } from "usehooks-ts";
 import { toast } from "sonner";
@@ -14,8 +14,17 @@ import { UpsertChannelSchema } from "./channel/upsert.channel.schema";
 import { ViewChannelSchema } from "./channel/view.channel.schema";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog";
 import { UpsertStation } from "./upsert.station";
+import { useAuth } from "@/providers/auth";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { KEYS } from "@/core/keys";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const ViewStation = ({ station }: { station: Station }) => {
+
+    const { user, hasPermission } = useAuth()
+    const queryClient = useQueryClient()
+    const { push } = useRouter()
 
     const [copiedText, copy] = useCopyToClipboard()
 
@@ -23,6 +32,14 @@ const ViewStation = ({ station }: { station: Station }) => {
         copy(JSON.stringify(station, null, 4))
         toast.success('Copiado para a área de transferência')
     }
+
+    const { mutateAsync: deleteStationFn } = useMutation({
+        mutationFn: deleteStation,
+        onSuccess: () => {
+            push('/adm/station')
+            queryClient.invalidateQueries({ queryKey: KEYS.station.getAll() })
+        }
+    })
 
     const defaultClassName = `bg-muted rounded-lg flex flex-col items-center justify-center`
 
@@ -32,6 +49,15 @@ const ViewStation = ({ station }: { station: Station }) => {
                 <span className="text-4xl font-bold">{station.property.title.toUpperCase()}</span>
                 <Badge className={cn(station.isActive ? `bg-emerald-500` : `bg-red-500`,)}>{station.isActive ? 'Online' : 'Offline'}</Badge>
                 <DialogUpsertStation station={station} />
+                {!!user && hasPermission(user, 'stations', 'delete') &&
+                    <Button
+                        onClick={() => deleteStationFn(station.id)}
+                        size="icon"
+                        variant="destructive"
+                    >
+                        <Trash />
+                    </Button>
+                }
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 p-3">
                 <div className={cn(defaultClassName)}>
@@ -80,21 +106,24 @@ const ViewStation = ({ station }: { station: Station }) => {
     )
 }
 
-const DialogUpsertStation = ({ station }: { station: Station }) => {
+export const DialogUpsertStation = ({ station }: { station: Station }) => {
+
+    const [show, setShow] = useState(false)
+
     return (
         <>
-            <Dialog>
+            <Dialog modal={show} onOpenChange={setShow} >
                 <DialogTrigger asChild>
-                    <Button>
+                    <Button size="icon" variant="default">
                         <Edit />
                     </Button>
                 </DialogTrigger>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle />
+                        <DialogTitle>Estação</DialogTitle>
                         <DialogDescription />
                     </DialogHeader>
-                    <UpsertStation station={station} />
+                    <UpsertStation station={station} setShow={setShow} />
                 </DialogContent>
             </Dialog>
         </>

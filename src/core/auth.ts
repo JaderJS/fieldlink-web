@@ -42,7 +42,7 @@ type Permissions = {
     }
     services: {
         dataType: Service,
-        action: "view" | "create" | "update" | "delete"
+        action: "view" | "create" | "update" | "delete" | "viewDropped"
     },
     transactions: {
         dataType: Transaction,

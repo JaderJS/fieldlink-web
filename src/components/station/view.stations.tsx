@@ -11,6 +11,12 @@ import { useLocalStorage } from "usehooks-ts"
 import { RenderTable, SkeletonTable } from "../global/table"
 import { columns } from "./columns"
 import { getStations, Station } from "@/functions/stations"
+import { DialogUpsertStation } from "./view.station"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "../ui/dialog"
+import { Edit } from "lucide-react"
+import { UpsertStation } from "./upsert.station"
+import { Button } from "../ui/button"
+import { DEFAULT_STATION_SCHEMA } from "./functions"
 
 const ViewStations = ({ stations }: { stations?: Station[] }) => {
 
@@ -27,6 +33,8 @@ const ViewStations = ({ stations }: { stations?: Station[] }) => {
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
     const [expanded, setExpanded] = useState<ExpandedState>(value.expanded || {})
     const [sorting, setSorting] = useState<SortingState>(value.sorting || [])
+
+    const [showNewStation, setShowNewStation] = useState(false)
 
     const table = useReactTable<Station>({
         data,
@@ -82,12 +90,22 @@ const ViewStations = ({ stations }: { stations?: Station[] }) => {
         },
         meta: {
             addRow: () => {
+                setShowNewStation(() => true)
             }
         }
     })
 
     return (
         <>
+            <Dialog open={showNewStation} onOpenChange={setShowNewStation}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Estação</DialogTitle>
+                        <DialogDescription />
+                    </DialogHeader>
+                    <UpsertStation setShow={setShowNewStation} />
+                </DialogContent>
+            </Dialog>
             {isFetched && <RenderTable table={table} columns={columns} />}
             {!isFetched && <SkeletonTable />}
         </>
