@@ -1,10 +1,12 @@
 import { api } from "@/core/api"
 
+export interface Period {
+    id: number
+    name: string
+}
+
 interface ResponseGetAllPeriods {
-    periods: {
-        id: number
-        name: string
-    }[]
+    periods: Period[]
 }
 
 const getAllPeriods = async () => {

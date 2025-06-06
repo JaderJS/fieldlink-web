@@ -37,6 +37,10 @@ const QUERY_KEY = {
 }
 
 const KEYS = {
+    client: {
+        getAll: () => [`get-clients`],
+        getById: (id: number) => [`get-clients`, id],
+    },
     station: {
         getAll: () => [`get-station`],
         getById: (id: number) => [`get-station`, id],

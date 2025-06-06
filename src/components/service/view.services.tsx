@@ -29,12 +29,27 @@ const STATUS_LABEL = {
 const ViewServices = () => {
 
     const { hasPermission, user } = useAuth()
+    const queryClient = useQueryClient()
     const [statusVisible, setVisibleStatus] = useState(false)
     const { data: services, isFetching } = useQuery({
         queryKey: [QUERY_KEY.adm.getServices],
         queryFn: getServices,
         select: data => data.services,
     })
+
+    const { mutateAsync: deleteServiceFn } = useMutation({
+        mutationFn: deleteService,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getServices] })
+        }
+    })
+
+    const handleSafeDelete = (serviceId: number) => {
+        if (confirm("Tem certeza que deseja excluir este serviço? Esta ação não pode ser desfeita.")) {
+            deleteServiceFn(serviceId)
+        }
+    }
+    const hasSafeDelete = !!user && hasPermission(user, 'services', 'delete')
 
     return (
         <main className="flex flex-col">
@@ -58,10 +73,9 @@ const ViewServices = () => {
                             <p className="text-xl">{STATUS_LABEL[name as keyof typeof STATUS_LABEL]}</p>
                             {services?.map((service) => (
                                 <Card key={service.id}>
-                                    <CardHeader>
-                                        <CardTitle className="flex justify-between items-center">
-                                            <span>{service.client.name}</span>
-                                        </CardTitle>
+                                    <CardHeader className="flex flex-row justify-between items-center">
+                                        <CardTitle>{service.client.name}</CardTitle>
+                                        {hasSafeDelete && <Button onClick={() => handleSafeDelete(service.id)} variant="destructive" size="icon"><Trash /></Button>}
                                     </CardHeader>
                                     <CardContent className="flex flex-col">
                                         <div className="flex gap-x-3">

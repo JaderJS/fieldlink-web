@@ -13,9 +13,10 @@ import { useCallback } from 'react'
 interface EditorProps {
     onChange?: (data: string) => void
     content?: string
+    disabled?: boolean
 }
 
-const Editor = ({ content = 'Adicione algo...', onChange }: EditorProps) => {
+const Editor = ({ content = 'Adicione algo...', onChange, disabled }: EditorProps) => {
 
     const handleContentChange = useCallback(debounce(({ editor }: { editor: IEditor }) => {
         const content = editor.getHTML()
@@ -39,7 +40,7 @@ const Editor = ({ content = 'Adicione algo...', onChange }: EditorProps) => {
 
     return (
         <>
-            <EditorContent editor={editor} className='mx-auto' />
+            <EditorContent editor={editor} disabled={disabled} className='mx-auto' />
 
             {editor &&
                 <FloatingMenu

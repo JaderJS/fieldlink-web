@@ -1,6 +1,6 @@
 import { api } from "@/core/api"
 
-interface Client {
+export interface Client {
     id: number
     name: string
 }

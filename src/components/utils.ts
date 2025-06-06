@@ -21,6 +21,22 @@ export const getBgColorByWord = (word?: string) => {
     const hash = word.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
     return colorsBg[hash % colorsBg.length]
 }
+export const getBgColorByWord_ = (word?: string) => {
+  if (!word) return "hsl(0, 0%, 70%)" // cinza padrão
+
+  // Função de hash simples
+  let hash = 0
+  for (let i = 0; i < word.length; i++) {
+    hash = word.charCodeAt(i) + ((hash << 5) - hash)
+  }
+
+  // Gera um valor de 0 a 360 para o HUE
+  const hue = Math.abs(hash) % 360
+
+  // Saturação e luminosidade fixas pra manter legibilidade
+  return `hsl(${hue}, 70%, 60%)`
+}
+
 
 function getColorByFirstLetter(name: string) {
     const firstChar = name.charAt(0).toUpperCase()

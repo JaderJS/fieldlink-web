@@ -7,7 +7,7 @@ import { ptBR } from "date-fns/locale"
 import { Button } from "../ui/button"
 import { Column, Row, Table } from "@tanstack/react-table"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu"
-import { ChevronDown, ChevronsUpDown, ChevronUp, MoreHorizontal, Trash } from "lucide-react"
+import { ChevronDown, ChevronsUpDown, ChevronUp, MoreHorizontal, ShoppingBag, ShoppingBasket, Trash, Wrench } from "lucide-react"
 import { Badge } from "../ui/badge"
 import { Transaction, updateTransaction, upsertTransaction, upsertTransactionPeriod } from "@/functions/transactions"
 import { Switch } from "../ui/switch"
@@ -19,11 +19,12 @@ import Link from "next/link"
 import { QUERY_KEY } from "@/core/keys"
 import { getBanks } from "@/functions/banks"
 import { getAllPeriods } from "@/functions/period"
-import { getBgColorByWord, getColorBgByFirstLetter } from "../utils"
+import { getBgColorByWord, getBgColorByWord_, getColorBgByFirstLetter } from "../utils"
 import { toast } from "sonner"
 import { SelectCreatable } from "../global/select.create"
 import { useAuth } from "@/providers/auth"
 import { Input as InputMoney } from "../global/input.money"
+import { Editor } from "../editor/editor"
 
 interface DefaultCellProps<T> {
     getValue: Function
@@ -404,6 +405,43 @@ const SubComponent = <T,>({ row }: { row: Row<Transaction> }) => {
             {isService && <Link className="hover:underline" href={`/adm/service/${transaction.service?.id}`}>Ver mais detalhes do serviço</Link>}
             {isCart && <Link className="hover:underline" href={`/adm/purchase/${transaction.cart?.id}`}>Ver mais detalhes da compra</Link>}
             {isOrder && < Link className="hover:underline" href={`/adm/service/${transaction.service?.id}`}>Ver mais detalhes da venda</Link >}
+            <Editor disabled content={transaction.content} />
+        </div>
+    )
+}
+
+const CellViewMore = <T,>({ row }: { row: Row<Transaction> }) => {
+    const transaction = row.original
+    const isService = !!transaction.service?.id
+    const isCart = !!transaction.cart?.id
+    const isOrder = !!transaction.order?.id
+    const hasClient = (isService || isCart || isOrder) && (!!transaction.service?.client || !!transaction.cart?.supplier || !!transaction.order?.client)
+    const installments = transaction.groupTransactions?.map((t, index) => ({
+        n: index + 1,
+        value: t.value,
+        slug: `${index + 1}/${transaction.groupTransactions?.length}`
+    })) ?? []
+
+    const order = transaction.order
+    const service = transaction.service
+    const cart = transaction.cart
+    const client = order?.client.name || service?.client.name || cart?.supplier.name
+    const name = client
+        ?.split(" ")
+        .filter((_, index) => (index > 0 || !!cart))
+        .join(" ")
+        .toUpperCase() || "OUTRO"
+
+
+    const sizeIcons = 16
+
+    return (
+        <div className="flex flex-row gap-y-2 gap-x-1 items-center">
+            {installments.length > 0 && <div className="flex flex-col">{installments.map(({ slug }) => (<span>{slug}</span>))}</div>}
+            {isService && <Wrench size={sizeIcons} />}
+            {isCart && <ShoppingBasket size={sizeIcons} />}
+            {isOrder && <ShoppingBag size={sizeIcons} />}
+            {hasClient && <Badge style={{ backgroundColor: getBgColorByWord_(name) }} className={cn("text-[0.65rem] truncate w-[80px] overflow-hidden whitespace-nowrap")}>{name}</Badge>}
         </div>
     )
 }
@@ -423,5 +461,6 @@ export {
     CellBank,
     CellPeriod,
     CellClient,
-    SubComponent
+    SubComponent,
+    CellViewMore
 }

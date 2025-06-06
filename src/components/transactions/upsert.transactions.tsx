@@ -29,6 +29,7 @@ import Link from "next/link"
 import { ArrowLeft, ArrowRight, Pyramid } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert"
 import { Badge } from "../ui/badge"
+import { SelectLinkTransactions } from "./components/select"
 
 const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
 
@@ -43,7 +44,8 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
     const { data: transactions } = useQuery({
         queryKey: [QUERY_KEY.adm.getTransactions],
         queryFn: getTransactions,
-        select: data => data.transactions.map(({ id, value, description, fromAt, period }) => ({ id, value, description, fromAt, period }))
+        select: data => data.transactions
+        // select: data => data.transactions.map(({ id, value, description, fromAt, period }) => ({ id, value, description, fromAt, period }))
     })
 
 
@@ -59,6 +61,7 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
             queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
         }
     })
+
 
     const form = useForm<UpsertTransactionSchema>({
         resolver: zodResolver(upsertTransactionSchema),
@@ -87,6 +90,8 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
         const promise = upsertTransactionFn(data)
         toast.promise(promise, { loading: 'Salvando alterações' })
     }
+
+
 
     return (
         <div className="">
@@ -290,7 +295,9 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
                                 )}
                             />
 
-                            <FormField
+                            {transactions && <SelectLinkTransactions transactions={transactions} />}
+
+                            {/* <FormField
                                 name="parentTransactionId"
                                 control={form.control}
                                 render={({ field }) => (
@@ -310,7 +317,7 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
                                         <FormMessage />
                                     </FormItem>
                                 )}
-                            />
+                            /> */}
 
                             <Button disabled={form.formState.isSubmitting} onClick={form.handleSubmit(submitFn)}>Salvar</Button>
                         </div>
@@ -349,7 +356,7 @@ const ViewGroupTransactions = ({ transaction }: { transaction?: Transaction }) =
 
     const root = transaction?.rootTransaction
 
-    if (!root) return null
+    // if (!root) return null
 
     return (
         <section className="flex flex-wrap gap-2 pb-2">
@@ -363,7 +370,6 @@ const ViewGroupTransactions = ({ transaction }: { transaction?: Transaction }) =
                         <AlertDescription className="flex gap-x-4">
                             <span>{`${index + 1}/${root.groupTransactions?.length}`}</span>
                             <span>{formatToBRL(value)}</span>
-
                         </AlertDescription>
                     </Alert>
                 </Link>

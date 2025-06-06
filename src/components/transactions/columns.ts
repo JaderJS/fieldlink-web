@@ -1,6 +1,6 @@
 import { Transaction } from "@/functions/transactions"
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table"
-import { CellActions, CellBank, CellClient, CellDate, CellExpand, CellIndex, CellLastUpdatedAt, CellLastUpdatedBy, CellMoney, CellPeriod, CellSelect, CellSwitch, CellTitle } from "./cells"
+import { CellActions, CellBank, CellClient, CellDate, CellExpand, CellIndex, CellLastUpdatedAt, CellLastUpdatedBy, CellMoney, CellPeriod, CellSelect, CellSwitch, CellTitle, CellViewMore } from "./cells"
 import { formatToBRL } from "../utils"
 
 const columnHelper = createColumnHelper<Transaction>()
@@ -20,17 +20,13 @@ export const columns = [
         header: 'Período',
         cell: CellPeriod,
         meta: {
-            enableDuplicateInGrouping:true
+            enableDuplicateInGrouping: true
         },
     }),
     columnHelper.accessor('title', {
         header: 'Titulo',
         cell: CellTitle,
         enableGrouping: false,
-    }),
-    columnHelper.display({
-        header: 'Cliente',
-        cell: CellClient
     }),
     columnHelper.accessor('type', {
         header: 'Tipo?',
@@ -63,6 +59,10 @@ export const columns = [
         header: 'Modificado por?',
         cell: CellLastUpdatedBy,
         enableGrouping: false,
+    }),
+    columnHelper.display({
+        header: 'Mais',
+        cell: CellViewMore
     }),
     columnHelper.display({
         header: 'Ações',
