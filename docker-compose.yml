@@ -1,12 +1,15 @@
 services:
-  next-app:
-    container_name: next-app
+ 
+  frontend:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.dev
       args:
-        NEXT_PUBLIC_URL_BACK_END: ${NEXT_PUBLIC_URL_BACK_END}
-    restart: always
+        NEXT_PUBLIC_URL_BACK_END: http://server:3333
     ports:
-      - ${PORT}:3000
-    
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_URL_BACK_END: http://server:3333
+   

@@ -94,6 +94,9 @@ export function hasPermission<Resource extends keyof Permissions>(
     action: Permissions[Resource]["action"],
     data?: Permissions[Resource]["dataType"]
 ) {
+    
+    if (!user) return false;
+
     return [user.role].some(role => {
 
         if (role === 'ROOT') return true
