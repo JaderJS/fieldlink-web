@@ -26,7 +26,9 @@ export default function Login() {
     const { login } = useAuth()
 
     const form = useForm<LoginSchema>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } })
-   
+    return (
+        <>DEBUG</>
+    )
     return (
         <main className="flex-1 flex justify-center items-center">
 
