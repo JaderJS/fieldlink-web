@@ -110,7 +110,7 @@ const CardComponent = ({ id, title, children, fields, card: cardContent, ...prop
                     <AvatarFallback>{card.updatedBy.name.slice(0, 2).toUpperCase()}</AvatarFallback>
                     <AvatarImage src={`https://github.com/jader.js`} />
                 </Avatar> */}
-                {user?.role === 'USER' && <p className="text-xs text-muted-foreground text-right">{card._id}</p>}
+                {/* {user?.role === 'USER' && <p className="text-xs text-muted-foreground text-right">{card._id}</p>} */}
             </div>
         </>
     )

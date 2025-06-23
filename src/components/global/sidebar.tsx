@@ -178,7 +178,7 @@ const SidebarComponent = () => {
                             </Avatar>
                             <div className="flex flex-col text-center">
                                 <p className="text-sm">{user?.nickname}</p>
-                                <p className="text-xs text-amber-500">{user?.role}</p>
+                                {/* <p className="text-xs text-amber-500">{user?.role ?? "UNKNOWN"}</p> */}
                             </div>
                             <MoreHorizontal className="h-4 w-4" />
                         </div>

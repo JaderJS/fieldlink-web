@@ -94,8 +94,8 @@ export function hasPermission<Resource extends keyof Permissions>(
     action: Permissions[Resource]["action"],
     data?: Permissions[Resource]["dataType"]
 ) {
-    
-    if (!user) return false;
+
+    if (!user || !user.role) return false;
 
     return [user.role].some(role => {
 

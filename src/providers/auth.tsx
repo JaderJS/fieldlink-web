@@ -24,8 +24,6 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { mutateAsync: registerFn } = useMutation({ mutationFn: registerOneUser })
     const { data, refetch } = useQuery({ queryKey: ['user'], queryFn: getOneUser })
 
-    const isAuthorized = data?.user.role === 'ADMIN' || data?.user.role === 'ROOT' || false
-
     const login = async (data: BodyLoginUserProps) => {
         loginFn(data).then(({ user, token }) => {
             setCookie('fieldlink-web', token)
