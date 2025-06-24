@@ -20,18 +20,17 @@ COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
 #   fi
 
 RUN npm ci
+RUN npm i sharp
 
 COPY src ./src
 COPY public ./public
-COPY next.config.mjs .  
-COPY tsconfig.json .
+COPY next.config.mjs ./  
+COPY tsconfig.json ./
 COPY tailwind.config.* postcss.config.mjs components.json ./
-COPY types.d.ts .
+COPY types.d.ts ./
 
 # Environment variables must be present at build time
 # https://github.com/vercel/next.js/discussions/14030
-ARG NEXT_PUBLIC_URL_BACK_END
-ENV NEXT_PUBLIC_URL_BACK_END=${NEXT_PUBLIC_URL_BACK_END}
 ARG NODE_ENV
 ENV NODE_ENV="production"
 
@@ -73,14 +72,13 @@ ARG ENV_VARIABLE
 ENV ENV_VARIABLE=${ENV_VARIABLE}
 ARG NEXT_PUBLIC_ENV_VARIABLE
 ENV NEXT_PUBLIC_ENV_VARIABLE=${NEXT_PUBLIC_ENV_VARIABLE}
+ARG NEXT_PUBLIC_URL_BACK_END
+ENV NEXT_PUBLIC_URL_BACK_END=${NEXT_PUBLIC_URL_BACK_END}
 
 # Uncomment the following line to disable telemetry at run time
 # ENV NEXT_TELEMETRY_DISABLED 1
 
 # Note: Don't expose ports here, Compose will handle that for us
-
-EXPOSE 3000
-
 # CMD ["npm", "run", "start"]
 CMD ["node", "server.js"]
 # CMD ["node", ".next/standalone/server.js"]
