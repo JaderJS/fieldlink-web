@@ -1,16 +1,13 @@
 services:
  
-  frontend:
-    image: jaderjs/fieldlink-front
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile.dev
-    #   args:
-    #     NEXT_PUBLIC_URL_BACK_END: http://server:3333
+  development:
+    # image: jaderjs/fieldlink-front
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
     ports:
       - "3000:3000"
     environment:
-      NODE_ENV: production
       PORT: 3000
       NEXT_PUBLIC_URL_BACK_END: http://server:3333
    

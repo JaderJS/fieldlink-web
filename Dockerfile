@@ -9,14 +9,17 @@ WORKDIR /app
 
 # Install dependencies based on the preferred package manager
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
+
 # Omit --production flag for TypeScript devDependencies
-RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm install; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i; \
-  # Allow install without lockfile, so example works even without Node.js installed locally
-  else echo "Warning: Lockfile not found. It is recommended to commit lockfiles to version control." && yarn install; \
-  fi
+# RUN \
+#   if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
+#   elif [ -f package-lock.json ]; then npm install; \
+#   elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i; \
+#   # Allow install without lockfile, so example works even without Node.js installed locally
+#   else echo "Warning: Lockfile not found. It is recommended to commit lockfiles to version control." && yarn install; \
+#   fi
+
+RUN npm ci
 
 COPY src ./src
 COPY public ./public
@@ -37,18 +40,19 @@ ENV NODE_ENV="production"
 # ENV NEXT_TELEMETRY_DISABLED 1
 
 # Build Next.js based on the preferred package manager
-RUN \
-  if [ -f yarn.lock ]; then yarn build; \
-  elif [ -f package-lock.json ]; then npm run build; \
-  elif [ -f pnpm-lock.yaml ]; then pnpm build; \
-  else npm run build; \
-  fi
+# RUN \
+#   if [ -f yarn.lock ]; then yarn build; \
+#   elif [ -f package-lock.json ]; then npm run build; \
+#   elif [ -f pnpm-lock.yaml ]; then pnpm build; \
+#   else npm run build; \
+#   fi
 
+RUN npm run build
 
 # Note: It is not necessary to add an intermediate step that does a full copy of `node_modules` here
 
 # Step 2. Production image, copy all the files and run next
-FROM base AS runner
+FROM base AS production
 
 WORKDIR /app
 
@@ -75,5 +79,8 @@ ENV NEXT_PUBLIC_ENV_VARIABLE=${NEXT_PUBLIC_ENV_VARIABLE}
 
 # Note: Don't expose ports here, Compose will handle that for us
 
+EXPOSE 3000
+
 # CMD ["npm", "run", "start"]
 CMD ["node", "server.js"]
+# CMD ["node", ".next/standalone/server.js"]
