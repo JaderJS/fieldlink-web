@@ -3,7 +3,7 @@ import { getCookie } from "cookies-next"
 import { toast } from "sonner"
 import { getCookieServer } from "./next"
 
-export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_URL_BACK_END ?? 'http://localhost:3333' })
+export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_URL_BACK_END ?? 'http://server:3333' })
 
 api.interceptors.request.use(async (config) => {
     const token = await getCookieServer('fieldlink-web')
