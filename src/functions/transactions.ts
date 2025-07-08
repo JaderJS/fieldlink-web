@@ -3,7 +3,7 @@ import { UserProps } from "./user"
 import { Bank } from "./banks"
 import { QueryFunctionContext } from "@tanstack/react-query"
 import { Order, Products } from "./productsv2"
-import { Service } from "./services"
+import { Service } from "../features/transaction/routes/services"
 
 export interface Transaction {
     id: number

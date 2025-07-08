@@ -1,7 +1,7 @@
 'use client'
 
 import { QUERY_KEY } from "@/core/keys"
-import { deleteService, getServices, Service } from "@/functions/services"
+import { deleteService, getServices, Service } from "@/features/transaction/routes/services"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card"
 import { Button } from "../ui/button"

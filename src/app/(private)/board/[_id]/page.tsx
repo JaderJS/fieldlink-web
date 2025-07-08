@@ -5,7 +5,8 @@ import { QUERY_KEY } from "@/core/keys"
 import { getDatabase } from "@/functions/kanban"
 import { useQuery } from "@tanstack/react-query"
 
-export default function Page({ params }: { params: { _id: string } }) {
+export default async function Page(props: { params: Promise<{ _id: string }> }) {
+    const params = await props.params;
 
     return (
         <>

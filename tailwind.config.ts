@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss";
-
+import colors from 'tailwindcss/colors'
 const config: Config = {
 	darkMode: ["class"],
 	content: [
@@ -16,6 +16,7 @@ const config: Config = {
 				'dots-size': '20px 20px'
 			},
 			colors: {
+				...colors,
 				fieldlink: {
 					DEFAULT: 'hsl(var(--primary-linkptt))',
 					secondary: 'hsl(var(--secondary-linkptt))',
@@ -70,13 +71,13 @@ const config: Config = {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				}
+				},
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',
 				sm: 'calc(var(--radius) - 4px)'
-			}
+			},
 		}
 	},
 	plugins: [require("tailwindcss-animate")],

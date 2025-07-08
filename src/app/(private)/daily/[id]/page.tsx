@@ -4,7 +4,8 @@ import { QUERY_KEY } from "@/core/keys"
 import { getMyDailies, getMyDaily } from "@/functions/user"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 
-export default async function Page({ params }: { params: { id: number } }) {
+export default async function Page(props: { params: Promise<{ id: number }> }) {
+    const params = await props.params;
 
     const data = await getMyDaily(params.id)
 

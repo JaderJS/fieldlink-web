@@ -3,9 +3,10 @@ import { UpsertTransactions } from "@/components/transactions/upsert.transaction
 import { QUERY_KEY } from "@/core/keys"
 import { getTransaction, Transaction, updateTransaction } from "@/functions/transactions"
 import { QueryErrorResetBoundary, useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query"
-import { Suspense } from "react"
+import { Suspense, use } from "react";
 
-export default function Page({ params }: { params: { id: number } }) {
+export default function Page(props: { params: Promise<{ id: number }> }) {
+    const params = use(props.params);
 
     const { data, isFetched } = useQuery({
         queryKey: [QUERY_KEY.adm.getTransactions, { id: params.id }],

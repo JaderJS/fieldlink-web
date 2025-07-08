@@ -20,7 +20,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { useAuth } from "@/providers/auth"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
-import logo from '/public/logo.png'
+import logo from '@/../public/logo.png'
 import Link from "next/link"
 import Image from "next/image"
 import { Separator } from "../ui/separator"

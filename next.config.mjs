@@ -13,7 +13,7 @@ const nextConfig = {
         ]
     },
     experimental: {
-        serverComponentsExternalPackages: ['@react-pdf/renderer'],
+        serverExternalPackages: ['@react-pdf/renderer'],
     },
     output: "standalone",
 };

@@ -1,4 +1,5 @@
 import { id } from "date-fns/locale"
+import { get } from "http"
 
 const QUERY_KEY = {
     getProducts: 'get-products',
@@ -37,6 +38,10 @@ const QUERY_KEY = {
 }
 
 const KEYS = {
+    product: {
+        getAll: () => [`get-products`],
+        getById: (id: number) => [`get-products`, id],
+    },
     client: {
         getAll: () => [`get-clients`],
         getById: (id: number) => [`get-clients`, id],
@@ -48,6 +53,14 @@ const KEYS = {
     property: {
         getAll: () => [`get-properties`],
         getById: (id: number) => [`get-properties`, id],
+    },
+    order: {
+        getAll: () => [`get-orders`],
+        getById: (id: number) => [`get-orders`, id],
+    },
+    doc: {
+        getAll: () => [`get-docs`],
+        getById: (id: string) => [`get-docs`, id],
     }
 }
 

@@ -1,7 +1,7 @@
 import { api } from "@/core/api"
-import { Transaction } from "./transactions"
+import { Transaction } from "../../../functions/transactions"
 import { QueryFunctionContext } from "@tanstack/react-query"
-import { Products } from "./productsv2"
+import { Products } from "../../../functions/productsv2"
 import { string } from "zod"
 
 

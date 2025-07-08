@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 interface RenderTableProps<T> {
     columns: ColumnDef<T>[]
     table: ITable<T> & { options: { meta?: any } }
-    subComponent?: (props: { row: Row<T> }) => React.ReactElement
+    subComponent?: (props: { row: Row<T> }) => React.ReactElement<any>
     className?: string
     children?: ReactNode
 }
@@ -34,7 +34,6 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
 
     return (
         <div className={cn(className, "w-full")}>
-
             <div className="flex items-center justify-between py-4">
                 <Input
                     placeholder="Buscar em todas as colunas"
@@ -82,7 +81,7 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
                         ))}
                         {table.getRowModel().rows?.length ? (
                             // table.getCenterRows().rows.map((row, index) => (
-                            table.getCenterRows().map((row, index) => (
+                            (table.getCenterRows().map((row, index) => (
                                 <Fragment key={row.id}>
                                     <TableRow
                                         data-state={row.getIsSelected() && "selected"}
@@ -132,7 +131,7 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
                                     )}
                                 </Fragment>
 
-                            ))
+                            )))
                         ) : (
                             <TableRow>
                                 <TableCell colSpan={columns.length} className="h-24 text-center">
@@ -150,7 +149,7 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
             </div>
             <FooterTable table={table} />
         </div>
-    )
+    );
 }
 
 const FooterTable = <T,>({ table }: { table: ITable<T> }) => {

@@ -1,7 +1,7 @@
 import { Equipment } from "@/functions/equipment"
 import { Group } from "@/functions/groups"
-import { Cart, Order } from "@/functions/productsv2"
-import { Service } from "@/functions/services"
+import { Cart } from "@/functions/productsv2"
+import { Service } from "@/features/transaction/routes/services"
 import { Station } from "@/functions/stations"
 import { Transaction } from "@/functions/transactions"
 import { UserProps } from "@/functions/user"
@@ -77,6 +77,9 @@ const ROLES = {
         },
         equipments: {
             delete: false
+        },
+        order: {
+            delete: false,
         },
         transactions: {
             view: true,

@@ -1,0 +1,30 @@
+import { createColumnHelper } from "@tanstack/react-table"
+import { CellActions, CellCategory, CellImage, CellIndex, CellMoney, CellOrder, } from "../components/cell"
+
+const columnHelper = createColumnHelper<Product>()
+
+export const columns = [
+    columnHelper.accessor('id', {
+        header: '#',
+        cell: CellIndex,
+        enableGrouping: false,
+    }),
+    columnHelper.accessor('name', {
+        header: 'Nome',
+        enableGrouping: false
+    }),
+    columnHelper.accessor('stock', {
+        header: 'Em estoque',
+        cell: CellOrder,
+        enableGrouping: false,
+    }),
+    columnHelper.accessor('price', {
+        header: 'Valor',
+        cell: CellMoney,
+        enableGrouping: false
+    }),
+    columnHelper.display({
+        header: 'Ações',
+        cell: CellActions
+    })
+]
