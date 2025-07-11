@@ -22,19 +22,19 @@ export const getBgColorByWord = (word?: string) => {
     return colorsBg[hash % colorsBg.length]
 }
 export const getBgColorByWord_ = (word?: string) => {
-  if (!word) return "hsl(0, 0%, 70%)" // cinza padrão
+    if (!word) return "hsl(0, 0%, 70%)" // cinza padrão
 
-  // Função de hash simples
-  let hash = 0
-  for (let i = 0; i < word.length; i++) {
-    hash = word.charCodeAt(i) + ((hash << 5) - hash)
-  }
+    // Função de hash simples
+    let hash = 0
+    for (let i = 0; i < word.length; i++) {
+        hash = word.charCodeAt(i) + ((hash << 5) - hash)
+    }
 
-  // Gera um valor de 0 a 360 para o HUE
-  const hue = Math.abs(hash) % 360
+    // Gera um valor de 0 a 360 para o HUE
+    const hue = Math.abs(hash) % 360
 
-  // Saturação e luminosidade fixas pra manter legibilidade
-  return `hsl(${hue}, 70%, 60%)`
+    // Saturação e luminosidade fixas pra manter legibilidade
+    return `hsl(${hue}, 70%, 60%)`
 }
 
 
@@ -49,8 +49,16 @@ function getColorBgByFirstLetter(name?: string) {
     return colorsBg[charCode % colorsBg.length]
 }
 
-const formatToBRL = (value: string | number) => {
-    return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const formatToBRL = (value: string | number | undefined | null) => {
+    const number = typeof value === "string" ? parseFloat(value) : value
+    if (typeof number !== "number" || isNaN(number)) return "R$ 0,00"
+
+    return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(number)
 }
 
 const resolvePromiseIn = (ms: number): Promise<void> => {

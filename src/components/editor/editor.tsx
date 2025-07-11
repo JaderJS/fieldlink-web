@@ -31,7 +31,7 @@ const Editor = ({ content = 'Adicione algo...', onChange, disabled }: EditorProp
         content: content,
         editorProps: {
             attributes: {
-                class: 'prose outline-none'
+                class: 'prose outline-hidden'
             }
         },
         onUpdate: handleContentChange,

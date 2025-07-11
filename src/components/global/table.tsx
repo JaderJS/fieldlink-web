@@ -44,16 +44,18 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
                 <div className="flex gap-x-3">
 
                     <Select
-                        defaultValue={String(table.getState().pagination.pageSize)}
+                        // defaultValue={String(table.getState().pagination.pageSize)}
+                        value={String(table.getState().pagination.pageSize)}
                         onValueChange={(value) => table.setPageSize(Number(value))}
                     >
                         <SelectTrigger className="w-20 text-muted-foreground">
-                            <SelectValue placeholder="20" />
+                            <SelectValue placeholder="5" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
                                 <SelectLabel>Tamanho da pagina</SelectLabel>
-                                <SelectItem value={String(table.getState().pagination.pageSize)}>{String(table.getState().pagination.pageSize)}</SelectItem>
+                                <SelectItem value="5">5</SelectItem>
+                                <SelectItem value="10">10</SelectItem>
                                 <SelectItem value="20">20</SelectItem>
                                 <SelectItem value="50">50</SelectItem>
                                 <SelectItem value="100">100</SelectItem>

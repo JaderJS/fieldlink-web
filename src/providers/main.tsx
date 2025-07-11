@@ -1,6 +1,5 @@
 'use client'
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactNode, useState } from "react"
 import { Toaster } from "@/components/ui/sonner"
 import { ThemeProvider } from "@/components/global/theme.global"
@@ -11,11 +10,14 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { SidebarComponent } from "@/components/global/sidebar"
 import { HeaderSidebar } from "@/components/global/header.sidebar"
 import { FormBuilderProvider } from "./kanban"
+import { getQueryClient } from "@/core/ssr"
+import { QueryClientProvider } from "@tanstack/react-query"
 
-const queryClient = new QueryClient()
+
 
 export default function Provider({ children }: { children: ReactNode }) {
     // const [queryClient] = useState(() => new QueryClient())
+    const queryClient = getQueryClient()
     const pathname = usePathname()
     const isPublic = checkIsPublicRoute(pathname)
 

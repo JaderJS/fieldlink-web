@@ -18,6 +18,7 @@ import { updateProduct } from "@/functions/productsv2"
 import { CurrencyInput } from "@/components/global/money.input"
 import { deleteProduct } from "../services/crud"
 import { UpsertProduct } from "./upsert.product"
+import { CheckedState } from "@radix-ui/react-checkbox"
 
 
 
@@ -28,10 +29,18 @@ interface DefaultCellProps<T> {
     table: Table<T>
 }
 
-const CellIndex = <T,>({ getValue, row, table }: DefaultCellProps<T>) => {
+const CellIndex = <T,>({ getValue, row, column, table }: DefaultCellProps<ProductWithOptionalOrder>) => {
 
+    const { order, ...product } = row.original
     const isSelect = row.getIsSelected()
     const isPined = row.getIsPinned()
+
+    const handleSelect = (checked: CheckedState) => {
+        row.toggleSelected(!!checked)
+        if (!checked) {
+            table.options.meta?.deselectRow?.(row.index)
+        }
+    }
 
     return (
         <div className="group flex items-center">
@@ -39,7 +48,7 @@ const CellIndex = <T,>({ getValue, row, table }: DefaultCellProps<T>) => {
             <Checkbox
                 className={cn("invisible group-hover:visible", isSelect && 'visible')}
                 checked={row.getIsSelected()}
-                onCheckedChange={(value) => row.toggleSelected(!!value)}
+                onCheckedChange={handleSelect}
                 aria-label="Select row"
             />
         </div>
@@ -55,16 +64,17 @@ const CellImage = <T,>({ getValue, row }: DefaultCellProps<T>) => {
     )
 }
 
-const CellMoney = <T,>({ table, column, row, getValue }: DefaultCellProps<Product>) => {
+const CellMoney = <T,>({ table, column, row, getValue }: DefaultCellProps<ProductWithOptionalOrder>) => {
 
     const product = row.original
+    const order = product.order
     const isSelect = row.getIsSelected()
 
-    const [amount, setAmount] = useState<number>(product.price)
+    const [amount, setAmount] = useState<number>(order && order.quantity > 0 ? order.price : product.price)
 
     const onChange = (value: number) => {
-        table.options.meta?.updateData?.(row.index, column.id, { ...product, price: value })
         setAmount(value)
+        table.options.meta?.updateData?.(row.index, column.id, { ...product, order: { ...order, price: value } })
     }
 
     return (
@@ -94,23 +104,23 @@ const CellMoney = <T,>({ table, column, row, getValue }: DefaultCellProps<Produc
     )
 }
 
-const CellOrder = <T,>({ table, column, row, getValue }: DefaultCellProps<Product & Partial<{ order: number }>>) => {
+const CellOrder = <T,>({ table, column, row, getValue }: DefaultCellProps<ProductWithOptionalOrder>) => {
     const product = row.original
     const stock = product.stock
-
-    const [order, setOrder] = useState<number>(product.order && product?.order > 0 ? product.order : stock)
+    
+    const [order, setOrder] = useState<number>(product.order && product.order?.quantity > 0 ? product.order?.quantity : product.stock)
 
     const isSelected = row.getIsSelected()
 
     const handleUp = () => {
-        const newOrder = order + 1
-        setOrder(newOrder)
+        const newOrder = { quantity: order + 1, price: product.order && product.order?.quantity <= 0 ? product.price : product.order?.price }
+        setOrder(newOrder.quantity)
         table.options.meta?.updateData?.(row.index, column.id, { ...product, order: newOrder })
     }
 
     const handleDown = () => {
-        const newOrder = order <= 0 ? 0 : order - 1
-        setOrder(newOrder)
+        const newOrder = { quantity: order <= 0 ? 0 : order - 1, price: product.order && product.order?.quantity <= 0 ? product.price : product.order?.price }
+        setOrder(newOrder.quantity)
         table.options.meta?.updateData?.(row.index, column.id, { ...product, order: newOrder })
     }
 
@@ -142,7 +152,7 @@ const CellCategory = <T,>({ getValue, row }: DefaultCellProps<T>) => {
     )
 }
 
-const CellActions = <T,>({ row }: DefaultCellProps<Product>) => {
+const CellActions = <T,>({ row }: DefaultCellProps<ProductWithOptionalOrder>) => {
 
     const queryClient = useQueryClient()
 
@@ -182,7 +192,7 @@ const CellActions = <T,>({ row }: DefaultCellProps<Product>) => {
                         <DialogContent>
                             <DialogTitle></DialogTitle>
                             <DialogDescription></DialogDescription>
-                            <UpsertProduct product={product} />
+                            <UpsertProduct product={product as Product} />
                             {/* <UpsertProduct product={product} onSubmit={() => setShowModal(false)} /> */}
                         </DialogContent>
                     </Dialog>

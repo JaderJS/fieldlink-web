@@ -6,7 +6,7 @@ const getOrders = async () => {
 }
 
 const getOrderById = async (id: number) => {
-    const resp = await api.get(`/order/${id}`);
+    const resp = await api.get<{ order: Order }>(`/order/${id}`);
     return resp.data
 }
 

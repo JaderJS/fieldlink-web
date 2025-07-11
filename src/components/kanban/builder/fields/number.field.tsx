@@ -144,7 +144,7 @@ const PropertiesField = ({ fieldInstance }: { fieldInstance: FormFieldInstance }
                     name="required"
                     control={form.control}
                     render={({ field }) => (
-                        <FormItem className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <FormItem className="flex items-center justify-between rounded-lg border p-3 shadow-xs">
                             <div className="space-y-0.5">
                                 <FormLabel>Campo obrigatório?</FormLabel>
                                 <FormDescription>

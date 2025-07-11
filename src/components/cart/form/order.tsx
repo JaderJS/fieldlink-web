@@ -23,7 +23,7 @@ const FormOrder = ({ form }: UpsertBaseCartProps) => {
                     name={`cart.status`}
                     control={form.control}
                     render={({ field }) => (
-                        <FormItem className="flex flex-col items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <FormItem className="flex flex-col items-center justify-between rounded-lg border p-3 shadow-xs">
                             <div className="space-y-0.5">
                                 <FormLabel>Status do(s) produto(s)</FormLabel>
                                 <FormDescription>

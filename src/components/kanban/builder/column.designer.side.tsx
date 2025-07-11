@@ -12,7 +12,7 @@ const FormDesignerSide = () => {
     const { selectField, selectColumn, updateColumn, removeColumn } = useFormBuilder()
 
     return (
-        <aside className="w-[400px] max-w-[400px] flex flex-col flex-grow gap-2 border-l-2 border-muted bg-background overflow-y-auto h-full p-3">
+        <aside className="w-[400px] max-w-[400px] flex flex-col grow gap-2 border-l-2 border-muted bg-background overflow-y-auto h-full p-3">
             {!selectField && (
                 <>
                     <Label>Nome da coluna</Label>

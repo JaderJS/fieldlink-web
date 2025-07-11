@@ -167,7 +167,7 @@ const DraggableCard = ({ service }: { service: Service }) => {
     const isBilled = service.transactions.filter(({ billed }) => !billed).length === 0
 
     return (
-        <Card ref={setNodeRef} style={style} {...attributes} className={cn("p-2 mb-2 bg-muted shadow", isBilled && "border-yellow-500")}>
+        <Card ref={setNodeRef} style={style} {...attributes} className={cn("p-2 mb-2 bg-muted shadow-sm", isBilled && "border-yellow-500")}>
             <CardHeader>
                 <CardTitle className="flex justify-between items-center gap-2">
                     <span className="truncate">{service.name}</span>

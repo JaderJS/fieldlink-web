@@ -73,7 +73,7 @@ const CardComponent = ({ id, title, children, fields, card: cardContent, ...prop
                 {...attributes}
                 ref={setNodeRef}
                 style={{ transition, transform: CSS.Translate.toString(transform) }}
-                className={cn('w-full h-full p-4 bg-muted rounded-xl flex flex-col gap-y-4 border shadow-sm', isDragging && 'opacity-50')}
+                className={cn('w-full h-full p-4 bg-muted rounded-xl flex flex-col gap-y-4 border shadow-xs', isDragging && 'opacity-50')}
             >
                 <div className="flex items-center justify-between">
                     <p>{title}</p>

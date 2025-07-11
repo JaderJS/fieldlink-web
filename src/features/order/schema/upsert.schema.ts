@@ -19,7 +19,7 @@ const saleSchema = z.object({
         quantity: z.coerce.number().min(1, "Quantity must be at least 1"),
         price: z.coerce.number().min(0, "Price must be a positive number"),
         product: ProductSchema,
-    })).optional()
+    })).min(1)
 })
 
 export type SaleSchema = z.infer<typeof saleSchema>
@@ -28,10 +28,10 @@ export const upsertOrderSchema = z.object({
     id: z.number().optional(),
     title: z.string().min(1, "Title is required"),
     clientId: z.coerce.number(),
-    total: z.number(),
+    total: z.coerce.number(),
     works: z.array(z.object({
-        id: z.string().optional(),
-        total: z.number(),
+        id: z.number().optional(),
+        total: z.coerce.number(),
         sales: z.array(saleSchema).optional(),
     })).optional(),
     sales: z.array(saleSchema).optional(),

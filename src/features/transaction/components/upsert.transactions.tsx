@@ -225,7 +225,7 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
                                 name="hasNfe"
                                 control={form.control}
                                 render={({ field }) => (
-                                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs">
                                         <div className="space-y-0.5">
                                             <FormLabel>Emitir Nfe?</FormLabel>
                                             <FormDescription>
@@ -246,7 +246,7 @@ const UpsertTransactions = ({ transaction }: { transaction?: Transaction }) => {
                                 name="billed"
                                 control={form.control}
                                 render={({ field }) => (
-                                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs">
                                         <div className="space-y-0.5">
                                             <FormLabel>Faturado?</FormLabel>
                                             <FormDescription>

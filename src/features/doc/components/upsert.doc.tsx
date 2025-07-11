@@ -35,7 +35,7 @@ export const UpsertDoc = ({ doc }: { doc: Doc }) => {
     return (
         <div className="">
             <Input
-                className="text-xl border-none focus:outline-none focus:ring-0 focus:border-transparent bg-transparent shadow-none focus:shadow-none"
+                className="text-xl border-none focus:outline-hidden focus:ring-0 focus:border-transparent bg-transparent shadow-none focus:shadow-none"
                 onBlur={handleTitleChange}
                 onChange={(e) => setTitle(e.target.value)}
                 value={title}

@@ -53,7 +53,7 @@ const UpsertChannelsAnalog = ({ channelSchema }: { channelSchema: ChannelSchema 
                             control={form.control}
                             name="channelSchemaId"
                             render={({ field }) => (
-                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs">
                                     <FormControl>
                                         <SelectCreatable
                                             placeholder="Vincule a uma estação"
@@ -70,7 +70,7 @@ const UpsertChannelsAnalog = ({ channelSchema }: { channelSchema: ChannelSchema 
                             control={form.control}
                             name="stationId"
                             render={({ field }) => (
-                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs">
                                     <FormControl>
                                         <SelectCreatable
                                             options={channelsSchema?.map(({ id, title, isDefault }) => ({

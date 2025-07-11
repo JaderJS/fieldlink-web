@@ -38,6 +38,14 @@ const QUERY_KEY = {
 }
 
 const KEYS = {
+    supplier: {
+        getAll: () => [`get-carts`],
+        getById: (id: number) => [`get-carts`, id]
+    },
+    cart: {
+        getAll: () => [`get-carts`],
+        getById: (id: number) => [`get-carts`, id]
+    },
     product: {
         getAll: () => [`get-products`],
         getById: (id: number) => [`get-products`, id],

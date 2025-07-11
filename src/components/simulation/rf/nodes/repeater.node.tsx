@@ -23,7 +23,7 @@ const RepeaterNode = ({ id, data, onChange, ...props }: RepeaterNodeProps_) => {
             <Wifi className="absolute w-10 h-10 rotate-90 -top-5 left-3" />
             <Wifi className="absolute w-10 h-10 -rotate-90 -top-5 -left-3" />
 
-            <div className="relative w-0 h-0 border-l-[20px] border-r-[20px] border-b-[40px] border-l-transparent border-r-transparent border-b-fieldlink-secondary mt-1"></div>
+            <div className="relative w-0 h-0 border-l-20 border-r-20 border-b-40 border-l-transparent border-r-transparent border-b-fieldlink-secondary mt-1"></div>
             <div className="absolute p-3 rounded-sm -inset-x-5">
                 <p className="text-[0.5rem]">RX:{data.rx / 1E6}MHz</p>
                 <p className="text-[0.5rem]">TX:{data.tx / 1E6}MHz</p>

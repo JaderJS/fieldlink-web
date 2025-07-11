@@ -44,7 +44,7 @@ export function Editor({ content, disabled, onCallback, onCallbackJSON }: Editor
         content: content,
         editorProps: {
             attributes: {
-                class: "prose focus:outline-none outline-none p-4 min-h-[300px]"
+                class: "prose focus:outline-hidden outline-hidden p-4 min-h-[100px]"
             }
         },
         onUpdate({ editor }) {

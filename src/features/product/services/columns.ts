@@ -1,12 +1,17 @@
 import { createColumnHelper } from "@tanstack/react-table"
 import { CellActions, CellCategory, CellImage, CellIndex, CellMoney, CellOrder, } from "../components/cell"
 
-const columnHelper = createColumnHelper<Product>()
+const columnHelper = createColumnHelper<ProductWithOptionalOrder>()
 
 export const columns = [
     columnHelper.accessor('id', {
         header: '#',
         cell: CellIndex,
+        enableGrouping: false,
+    }),
+    columnHelper.accessor('pictureUrl', {
+        header: "Imagem",
+        cell: CellImage,
         enableGrouping: false,
     }),
     columnHelper.accessor('name', {

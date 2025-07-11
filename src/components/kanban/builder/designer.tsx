@@ -93,10 +93,10 @@ const FormDesigner = ({ columnId }: { columnId: string }) => {
                     ref={setNodeRef}
                     className={cn(
                         isOver && 'ring-2 ring-primary/20 ring-inset',
-                        "bg-background max-w-[920px] h-full m-auto rounded-xl flex flex-col flex-grow items-center justify-start flex-1 overflow-y-auto"
+                        "bg-background max-w-[920px] h-full m-auto rounded-xl flex flex-col grow items-center justify-start flex-1 overflow-y-auto"
                     )}
                 >
-                    {!isOver && fields.length === 0 && <p className="text-3xl text-muted-foreground flex flex-grow items-center font-bold">
+                    {!isOver && fields.length === 0 && <p className="text-3xl text-muted-foreground flex grow items-center font-bold">
                         Araste aqui
                     </p>}
 

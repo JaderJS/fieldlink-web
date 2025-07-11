@@ -1,7 +1,7 @@
 import { Equipment } from "@/functions/equipment"
 import { Group } from "@/functions/groups"
 import { Cart } from "@/functions/productsv2"
-import { Service } from "@/features/transaction/routes/services"
+import { Service, Work } from "@/features/transaction/routes/services"
 import { Station } from "@/functions/stations"
 import { Transaction } from "@/functions/transactions"
 import { UserProps } from "@/functions/user"
@@ -52,6 +52,10 @@ type Permissions = {
         dataType: Order,
         action: "view" | "create" | "update" | "delete"
     }
+    work: {
+        dataType: Work,
+        action: "view" | "create" | "update" | "delete"
+    }
 
 }
 
@@ -79,6 +83,9 @@ const ROLES = {
             delete: false
         },
         order: {
+            delete: false,
+        },
+        work: {
             delete: false,
         },
         transactions: {

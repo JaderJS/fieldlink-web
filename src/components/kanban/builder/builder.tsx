@@ -88,7 +88,7 @@ const KanbanBuilder = ({ boardId }: { boardId?: string }) => {
                     <Input value={board.title} className="bg-transparent text-xl " onChange={(e) => handleTitleBoard(e)} />
                     {/* <p className="text-xs text-muted-foreground">{board._id}</p> */}
                     <div className="flex items-center gap-2">
-                        <Button className="bg-gradient-to-r from-indigo-400 to-cyan-400" onClick={publish}>Save</Button>
+                        <Button className="bg-linear-to-r from-indigo-400 to-cyan-400" onClick={publish}>Save</Button>
                     </div>
                 </nav>
 

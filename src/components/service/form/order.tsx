@@ -24,7 +24,7 @@ const FormOrder = ({ form, index }: UpsertServiceBaseProps & { index: number }) 
                     name={`works.${index}.hasOrder`}
                     control={form.control}
                     render={({ field }) => (
-                        <FormItem className="flex-1 flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <FormItem className="flex-1 flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs">
                             <div className="space-y-0.5">
                                 <FormLabel>Adicionar produtos?</FormLabel>
                                 <FormDescription>
@@ -42,7 +42,7 @@ const FormOrder = ({ form, index }: UpsertServiceBaseProps & { index: number }) 
                     name={`works.${index}.order.status`}
                     control={form.control}
                     render={({ field }) => (
-                        <FormItem className="flex flex-col items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <FormItem className="flex flex-col items-center justify-between rounded-lg border p-3 shadow-xs">
                             <div className="space-y-0.5">
                                 <FormLabel>Status do(s) produto(s)</FormLabel>
                                 <FormDescription>

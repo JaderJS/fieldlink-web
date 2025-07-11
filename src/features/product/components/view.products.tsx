@@ -2,7 +2,7 @@
 
 import { KEYS } from "@/core/keys"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { getCoreRowModel, RowPinningState, useReactTable } from "@tanstack/react-table"
+import { getCoreRowModel, getPaginationRowModel, RowPinningState, useReactTable } from "@tanstack/react-table"
 import { getProducts, upsertProduct } from "../services/crud"
 import { UpsertProductDialog } from "./upsert.btn.product"
 import { Button } from "@/components/ui/button"
@@ -12,9 +12,7 @@ import { useEffect, useState } from "react"
 import { DEFAULT } from "../constants/new.product"
 import { RowSelectionState } from "@tanstack/react-table"
 import { rowSelectDefault } from "../services/utils"
-
-
-export type ProductWithOptionalOrder = Product & Partial<{ order: number }>
+import { updateRow } from "../core/row.update"
 
 interface ViewProductsProps {
     products: ProductWithOptionalOrder[]
@@ -30,13 +28,15 @@ export const ViewProducts = ({ products, enableQuery = true, onCallback, onSelec
         queryKey: KEYS.product.getAll(),
         queryFn: getProducts,
         initialData: { products },
-        enabled: enableQuery,
-        select: (data) => {
-            const map = new Map(products.map(p => [p.id, p.order]))
+        select: data => {
+            const map = new Map(products.map(p => [p.id, { quantity: p.order?.quantity, price: p.order?.price }]))
             return {
                 products: data.products.map(p => ({
                     ...p,
-                    order: map.get(p.id) ?? 0
+                    order: {
+                        quantity: map.get(p.id)?.quantity ?? 0,
+                        price: map.get(p.id)?.price ?? 0
+                    }
                 }))
             }
         }
@@ -51,33 +51,31 @@ export const ViewProducts = ({ products, enableQuery = true, onCallback, onSelec
 
     const [data, setData] = useState<ProductWithOptionalOrder[]>(productsQuery.products)
     const [rowSelection, setRowSelection] = useState<RowSelectionState>(rowSelectDefault(productsQuery.products))
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 })
 
     const table = useReactTable({
         data,
         columns: columns,
         getRowId: (row) => String(row.id),
         getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
         onRowSelectionChange: setRowSelection,
+        onPaginationChange: setPagination,
         state: {
-            rowSelection
+            rowSelection,
+            pagination,
         },
         meta: {
             updateData: (rowIndex, columnId, values) => {
-
-                const newData = data.map((row, index) => {
-                    if (index === rowIndex) {
-                        if (typeof values === 'object') {
-                            return { ...data[rowIndex]!, ...values }
-                        }
-                        return { ...data[rowIndex]!, [columnId]: values }
-                    }
-                    return row
-                })
-
+                const newData = updateRow(data, rowIndex, values, columnId as keyof ProductWithOptionalOrder)
                 setData(newData)
                 onCallback?.(newData)
                 const selectedRowsIds = table.getSelectedRowModel().rows.map((row) => row.original.id)
                 const selectedRows = newData.filter(({ id }) => selectedRowsIds.includes(id))
+                onSelect?.(selectedRows)
+            },
+            deselectRow: (rowIndex) => {
+                const selectedRows = table.getSelectedRowModel().rows.filter((row) => row.index !== rowIndex).map(row => row.original)
                 onSelect?.(selectedRows)
             },
             addRow: () => {

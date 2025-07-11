@@ -43,7 +43,7 @@ export const ViewBanksDashboard = () => {
                         {Object.entries({ input, out, maxIn, maxOut, balance, ...b }).map(([key, value]) => (
                             <div key={key} className="flex justify-between px-12">
                                 <span>{formatLabel(key as any)}</span>
-                                <span className="flex-grow border-b-2 border-black border-dotted mx-2 mb-2"></span>
+                                <span className="grow border-b-2 border-black border-dotted mx-2 mb-2"></span>
                                 <span>{typeof value === "number" ? formatToBRL(value) : String(value)}</span>
                             </div>
                         ))}

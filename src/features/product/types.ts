@@ -1,7 +1,7 @@
 interface Product {
     id: number
     name: string
-    // pictureUrl: string
+    pictureUrl?: string
     price: number
     cost: number
     // discountType: "NONE" | "PERCENT" | "AMOUNT"
@@ -21,3 +21,5 @@ interface Product {
         product: Product
     }[]
 }
+
+type ProductWithOptionalOrder = Omit<Product, 'salesOnProduct'> & Partial<{ order: { price: number, quantity: number } }>

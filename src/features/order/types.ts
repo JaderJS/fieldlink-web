@@ -1,13 +1,16 @@
 interface Order {
     id: number
     title: string
+    clientId: number
     status: "INIT" | "PROCESS" | "FINISHED"
     total: number
 
     works: {
         id: number
         total: number
+        docCuid?: string
         orderId: number
+        sales: Sale[]
     }[],
 
     sales: Sale[]

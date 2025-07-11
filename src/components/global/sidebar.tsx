@@ -72,17 +72,17 @@ const adm = [
     },
     {
         title: "Estoque",
-        url: "/adm/stock",
+        url: "/product",
         icon: Package,
     },
     {
         title: "Compras",
-        url: "/adm/purchase",
+        url: "/cart",
         icon: ShoppingCart,
     },
     {
-        title: "Vendas",
-        url: "/adm/sell",
+        title: "Vendas/Serviços",
+        url: "/order",
         icon: ArrowUpFromLine,
     },
     {

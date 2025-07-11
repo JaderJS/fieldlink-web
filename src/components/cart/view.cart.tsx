@@ -46,7 +46,7 @@ const ViewCarts = () => {
                             </CardTitle>
                             <CardDescription></CardDescription>
                         </CardHeader>
-                        <CardContent className="flex flex-col flex-grow justify-between">
+                        <CardContent className="flex flex-col grow justify-between">
                             <ViewProductsOverlay productsOnCart={cart.productsOnCart} />
                             <span className="font-bold text-yellow-500">{formatToBRL(cart.total)}</span>
                             <Button asChild variant="link">
