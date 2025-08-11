@@ -26,7 +26,7 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-export default function () {
+export default function Page() {
     const methods = useForm<FormValues>({
         resolver: zodResolver(schema),
     })

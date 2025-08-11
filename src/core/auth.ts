@@ -1,9 +1,4 @@
-import { Equipment } from "@/functions/equipment"
-import { Group } from "@/functions/groups"
-import { Cart } from "@/functions/productsv2"
 import { Service, Work } from "@/features/transaction/routes/services"
-import { Station } from "@/functions/stations"
-import { Transaction } from "@/functions/transactions"
 import { UserProps } from "@/functions/user"
 
 type Role = "ADMIN" | "USER" | "ROOT"
@@ -28,18 +23,18 @@ type Permissions = {
         dataType: Cart
         action: "view" | "create" | "update" | "delete"
     },
-    stations: {
-        dataType: Station
-        action: "view" | "create" | "update" | "delete"
-    },
-    equipments: {
-        dataType: Equipment,
-        action: "view" | "create" | "update" | "delete"
-    },
-    groups: {
-        dataType: Group[]
-        action: "view" | "create" | "update" | "delete"
-    }
+    // stations: {
+    //     dataType: Station
+    //     action: "view" | "create" | "update" | "delete"
+    // },
+    // equipments: {
+    //     dataType: Equipment,
+    //     action: "view" | "create" | "update" | "delete"
+    // },
+    // groups: {
+    //     dataType: Group[]
+    //     action: "view" | "create" | "update" | "delete"
+    // }
     services: {
         dataType: Service,
         action: "view" | "create" | "update" | "delete" | "viewDropped"
@@ -60,28 +55,9 @@ type Permissions = {
 }
 
 const ROLES = {
-    ADMIN: {
-        stations: {
-            view: true,
-            create: true,
-            update: true,
-            delete: true,
-        },
-        equipments: {
-            delete: false
-        }
-    },
+    ADMIN: {},
     ROOT: {},
     USER: {
-        stations: {
-            view: true,
-            create: false,
-            update: false,
-            delete: false
-        },
-        equipments: {
-            delete: false
-        },
         order: {
             delete: false,
         },

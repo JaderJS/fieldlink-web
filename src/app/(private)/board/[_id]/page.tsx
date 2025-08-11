@@ -10,7 +10,7 @@ export default async function Page(props: { params: Promise<{ _id: string }> }) 
 
     return (
         <>
-            <ViewBoard boardId={params._id} />
+            {/* <ViewBoard boardId={params._id} /> */}
         </>
     )
 }

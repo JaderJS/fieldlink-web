@@ -12,10 +12,9 @@ const nextConfig = {
             },
         ]
     },
-    experimental: {
-        serverExternalPackages: ['@react-pdf/renderer'],
-    },
+    // serverExternalPackages: ['@react-pdf/renderer'],
     output: "standalone",
-};
+    transpilePackages: ["@react-pdf/renderer"],
+}
 
 export default nextConfig;

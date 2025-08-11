@@ -15,6 +15,7 @@ declare module '@tanstack/react-table' {
         updateData?: (rowIndex: number, columnId: string, value: unknown) => void
         addRow?: () => void
         deselectRow?: (rowIndex: number) => void
+        addRowWithGrouping?: (group: { [key: string]: unknown }) => void
     }
     interface ColumnMeta {
         enableDuplicateInGrouping?: boolean

@@ -131,7 +131,7 @@ const PropertiesField = ({ fieldInstance }: { fieldInstance: FormFieldInstance }
                                 <FormLabel>Opções</FormLabel>
                             </div>
                             <Button
-                                variant={"outline-solid"}
+                                variant={"outline"}
                                 className="gap-2"
                                 onClick={(e) => {
                                     e.preventDefault()

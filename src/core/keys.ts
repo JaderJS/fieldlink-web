@@ -37,7 +37,30 @@ const QUERY_KEY = {
     }
 }
 
+type ResourceId = string | number
+
+const createKeysWithFilters = <F>(resource: string) => ({
+    getAll: (filters?: F) => [resource, filters] as const,
+    getById: (id: ResourceId, filters?: F) => [resource, id, filters] as const,
+})
+
+type ArchiveFilters = { transaction?: { id: number } }
+
 const KEYS = {
+    archive: createKeysWithFilters<ArchiveFilters>('get-archive'),
+    bank: {
+        getAll: () => [`get-bank`],
+        getById: (id: number) => [`get-bank`, id]
+    },
+    period: {
+        getAll: () => [`get-period`],
+        getById: (id: number) => [`get-period`, id]
+    },
+    company: {
+        getAll: () => [`get-company`],
+        getById: (id: number) => [`get-company`, id]
+    },
+    transaction: createKeysWithFilters<Partial<Transaction>>('get-transaction'),
     supplier: {
         getAll: () => [`get-carts`],
         getById: (id: number) => [`get-carts`, id]
@@ -49,6 +72,9 @@ const KEYS = {
     product: {
         getAll: () => [`get-products`],
         getById: (id: number) => [`get-products`, id],
+    },
+    productCategories: {
+        getAll: () => [`get-product-categories`],
     },
     client: {
         getAll: () => [`get-clients`],

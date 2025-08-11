@@ -30,7 +30,7 @@ const InputCalendar = forwardRef<HTMLDivElement, InputCalendarProps>(({ classNam
             <Popover>
                 <PopoverTrigger asChild>
                     <Button
-                        variant={"outline-solid"}
+                        variant={"outline"}
                         className={cn(
                             "w-full pl-3 text-left font-normal",
                             !value && "text-muted-foreground"

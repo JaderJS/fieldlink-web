@@ -9,15 +9,18 @@ import ImageResize from 'tiptap-extension-resize-image';
 import StarterKit from "@tiptap/starter-kit"
 
 import { initialContent } from "./constants/data"
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { Menu } from "./components/bubble.menu"
 import { FloatingComponent } from "./components/floating.menu"
+import { cn } from "@/lib/utils"
+import { ProductSection } from "./extensions/products.node"
 
 interface EditorProps {
     onCallback?: (data: string) => void
     onCallbackJSON?: (data: Object) => void
     content?: string
     disabled?: boolean
+    className?: string
 }
 
 function debounce<T extends (...args: any[]) => void>(func: T, delay: number) {
@@ -28,7 +31,7 @@ function debounce<T extends (...args: any[]) => void>(func: T, delay: number) {
     }
 }
 
-export function Editor({ content, disabled, onCallback, onCallbackJSON }: EditorProps) {
+export function Editor({ content, disabled, className, onCallback, onCallbackJSON }: EditorProps) {
 
     const debouncedCallback = useMemo(() => debounce((html: string) => {
         onCallback?.(html)
@@ -52,11 +55,16 @@ export function Editor({ content, disabled, onCallback, onCallbackJSON }: Editor
             debouncedCallbackJSON(editor.getJSON())
         },
     })
-
+    useEffect(() => {
+        if (editor && content !== editor.getHTML()) {
+            editor.commands.setContent(content || "", false)
+        }
+    }, [editor, content])
 
     return (
         <>
             <EditorContent
+                className={cn(className)}
                 editor={editor}
                 disabled={disabled}
             />

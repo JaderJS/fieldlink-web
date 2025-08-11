@@ -38,3 +38,6 @@ next-env.d.ts
 
 # docker
 Dockerfile.dev
+
+#kubb
+*/gen

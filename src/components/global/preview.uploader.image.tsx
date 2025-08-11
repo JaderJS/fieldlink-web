@@ -10,6 +10,11 @@ import Link from "next/link"
 import { ChangeEvent, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { Input } from "../ui/input"
+import { z } from "zod"
+
+const schema = z.object({
+    pathUrl: z.string().url()
+})
 
 interface ImageUploaderProps {
     onUpdate?: (pathUrl: string) => void
@@ -75,8 +80,11 @@ export const PreviewAndImageUploader = ({ onUpdate, enable, src = PROFILE_URL, w
                 placeholder="Insira URL da imagem"
                 value={pathUrl}
                 onChange={(e) => {
-                    setPathUrl(() => e.target.value)
-                    onUpdate?.(e.target.value)
+                    const data = schema.safeParse({ pathUrl: e.target.value })
+                    if (data.success) {
+                        setPathUrl(() => data.data.pathUrl)
+                        onUpdate?.(data.data.pathUrl)
+                    }
                 }}
                 className="mt-2 w-full rounded border px-3 py-1 text-sm"
             />}

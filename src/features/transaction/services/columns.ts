@@ -1,4 +1,3 @@
-import { Transaction } from "@/functions/transactions"
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table"
 import { CellActions, CellBank, CellClient, CellDate, CellExpand, CellIndex, CellLastUpdatedAt, CellLastUpdatedBy, CellMoney, CellPeriod, CellSelect, CellSwitch, CellTitle, CellViewMore } from "./cells"
 import { formatToBRL } from "@/functions/utils"
@@ -55,11 +54,6 @@ export const columns = [
                 .reduce((acc, row) => acc + row.original.value, 0)
         },
         aggregatedCell: ({ getValue, row }) => `Total parcial ${formatToBRL(getValue())}`
-    }),
-    columnHelper.accessor('updatedBy.nickname', {
-        header: 'Modificado por?',
-        cell: CellLastUpdatedBy,
-        enableGrouping: false,
     }),
     columnHelper.display({
         header: 'Mais',

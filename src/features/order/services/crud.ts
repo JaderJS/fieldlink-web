@@ -15,8 +15,14 @@ const upsertOrder = async (body: any) => {
     return resp.data
 }
 
+const deleteOrder = async (id: number) => {
+    const resp = await api.delete(`/order/${id}`)
+    return resp.data
+}
+
 export {
     getOrders,
     upsertOrder,
-    getOrderById
+    getOrderById,
+    deleteOrder
 }

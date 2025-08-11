@@ -1,8 +1,13 @@
-export default async function Page() {
+import { UpsertProduct } from "@/features/product/components/upsert.product";
+import { getProductById } from "@/features/product/services/crud";
+
+export default async function PageUpsertProductById({ params }: { params: Promise<{ id: string }> }) {
+    const id = (await params).id
+    const data = await getProductById(id)
+
     return (
-        <div>
-            <h1>Products</h1>
-            <p>List of products will be displayed here.</p>
-        </div>
-    );
+        <main className="p-4">
+            <UpsertProduct product={data.product} />
+        </main>
+    )
 }

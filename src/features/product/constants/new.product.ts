@@ -1,6 +1,6 @@
 import { UpsertProductSchema } from "../schema/schema";
 
-export const DEFAULT: UpsertProductSchema = {
+export const DEFAULT_NEW_PRODUCT: UpsertProductSchema = {
     name: "Novo produto",
     price: 10,
     cost: 5,

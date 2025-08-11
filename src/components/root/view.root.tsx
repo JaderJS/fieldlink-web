@@ -25,7 +25,7 @@ export const ViewRoot = () => {
                 </Button>}
             </section>
             <section className="grid grid-cols-2 lg:grid-cols-4 lg:p-12 h-1/3 gap-4 p-1">
-                {hasPermission(user, 'stations', 'view') && <Button className="h-full" asChild variant="secondary">
+                {/* {hasPermission(user, 'stations', 'view') && <Button className="h-full" asChild variant="secondary">
                     <Link href={`/station`}>Estações</Link>
                 </Button>}
                 {hasPermission(user, 'equipments', 'view') && <Button className="h-full" asChild variant="secondary">
@@ -33,7 +33,7 @@ export const ViewRoot = () => {
                 </Button>}
                 {hasPermission(user, 'groups', 'view') && <Button className="h-full" asChild variant="secondary">
                     <Link href={`/group`}>Grupos</Link>
-                </Button>}
+                </Button>} */}
             </section>
         </div>
     )

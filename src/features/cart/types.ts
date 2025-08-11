@@ -3,7 +3,6 @@ interface Cart {
     total: number
     supplierId: number
     createdAt: Date
-
     productsOnCart: {
         cartId: number
         productId: number
@@ -12,5 +11,16 @@ interface Cart {
         cart: Cart
         product: Product
     }[]
-    supplier: {}
+    otherValues: OtherValue[]
+    transactions: Transaction[]
+    supplier: {
+        id: number,
+        name: string
+    }
+}
+
+interface OtherValue {
+    id: number
+    name: string
+    price: number
 }

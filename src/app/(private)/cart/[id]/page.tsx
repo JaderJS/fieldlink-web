@@ -27,7 +27,7 @@ export default async function pageCartById({ params }: { params: Promise<{ id: s
     
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <div className="p-2">
+            <div className="p-4">
                 <UpsertCart cart={{ id }} />
             </div>
         </HydrationBoundary>

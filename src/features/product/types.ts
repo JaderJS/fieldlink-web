@@ -8,11 +8,13 @@ interface Product {
     // discountValue: number
     stock: number
     // categoryId: number
-    // unity: "UND" | "m" | "l" | "g"
+    unity: "und" | "m" | "l" | "g"
     // createdAt: Date
     // updatedAt: Date
     // createCuid: string
     // updatedCuid: string
+    histories: HistoryProduct[]
+    categories: CategoryProduct[]
     salesOnProduct: {
         saleId: number
         productId: number
@@ -22,4 +24,18 @@ interface Product {
     }[]
 }
 
-type ProductWithOptionalOrder = Omit<Product, 'salesOnProduct'> & Partial<{ order: { price: number, quantity: number } }>
+interface HistoryProduct {
+    id: number
+    productId: number
+    price: number
+    cost: number
+    stock: number
+    createdAt: Date
+}
+
+interface CategoryProduct {
+    id: number
+    name: string
+}
+
+type ProductWithOptionalOrder = Omit<Product, 'salesOnProduct' | 'categories' | 'histories' | 'unity'> & Partial<{ order: { price: number, quantity: number } }>

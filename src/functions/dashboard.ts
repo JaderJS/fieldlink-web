@@ -1,5 +1,4 @@
 import { api } from "@/core/api"
-import { Transaction } from "./transactions"
 
 export interface Dashboard {
     totalBalance: number

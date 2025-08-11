@@ -1,22 +1,35 @@
-'use client'
-import { UpsertTransactions } from "@/components/transactions/upsert.transactions"
-import { QUERY_KEY } from "@/core/keys"
-import { getTransaction, Transaction, updateTransaction } from "@/functions/transactions"
-import { QueryErrorResetBoundary, useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query"
-import { Suspense, use } from "react";
+import { KEYS, QUERY_KEY } from "@/core/keys"
+import { getQueryClient } from "@/core/ssr"
+import { UpsertTransactions } from "@/features/adm/components/transactions/upsert.transactions"
+import { getBanks } from "@/features/adm/services/bank.crud"
+import { getCompanies } from "@/features/adm/services/company.crud"
+import { getTransactionById } from "@/features/adm/services/transaction.crud"
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
+import { use } from "react"
 
-export default function Page(props: { params: Promise<{ id: number }> }) {
-    const params = use(props.params);
+export default async function Page({ params }: { params: Promise<{ id: number }> }) {
+    const id = Number((await params).id)
 
-    const { data, isFetched } = useQuery({
-        queryKey: [QUERY_KEY.adm.getTransactions, { id: params.id }],
-        queryFn: getTransaction,
-        select: (data) => data.transaction
-    })
+    const queryClient = getQueryClient()
+
+    await Promise.all([
+        queryClient.prefetchQuery({
+            queryKey: KEYS.transaction.getById(id),
+            queryFn: getTransactionById
+        }),
+        queryClient.prefetchQuery({
+            queryKey: KEYS.bank.getAll(),
+            queryFn: getBanks
+        }),
+        queryClient.prefetchQuery({
+            queryKey: KEYS.company.getAll(),
+            queryFn: getCompanies
+        }),
+    ])
 
     return (
-        <main className="p-1 lg:p-12">
-            {isFetched && !!data && <UpsertTransactions transaction={data} />}
-        </main>
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <UpsertTransactions transaction={{ id }} />
+        </HydrationBoundary>
     )
 }

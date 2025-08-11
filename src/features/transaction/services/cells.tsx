@@ -5,24 +5,22 @@ import { ptBR } from "date-fns/locale"
 import { Column, Row, Table } from "@tanstack/react-table"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Badge, ChevronDown, ChevronsUpDown, ChevronUp, MoreHorizontal, ShoppingBag, ShoppingBasket, Trash, Wrench } from "lucide-react"
-import { Transaction, updateTransaction, upsertTransaction, upsertTransactionPeriod } from "@/functions/transactions"
 import { ChangeEvent, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
-import { QUERY_KEY } from "@/core/keys"
-import { getBanks } from "@/functions/banks"
-import { getAllPeriods } from "@/functions/period"
+import { KEYS, QUERY_KEY } from "@/core/keys"
 import { getBgColorByWord, getBgColorByWord_, getColorBgByFirstLetter } from "@/components/utils"
 import { toast } from "sonner"
-import { SelectCreatable } from "@/components/global/select.create"
 import { useAuth } from "@/providers/auth"
-import { Input as InputMoney } from "@/components/global/input.money"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { InputCalendar } from "@/components/global/calendar"
 import { Editor } from "@/features/editor"
+import { upsertTransaction } from "@/features/adm/services/transaction.crud"
+import { getBanks } from "@/features/adm/services/bank.crud"
+import { getPeriods } from "@/features/adm/services/period.crud"
 // import { Editor } from "../editor/editor"
 
 interface DefaultCellProps<T> {
@@ -165,13 +163,13 @@ const CellMoney = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) 
 
     return (
         <div>
-            <InputMoney
+            {/* <InputMoney
                 type="currency"
                 value={value}
                 onChange={(e: any) => setValue(Number(e.target.value))}
                 onCallback={onCallback}
                 className={cn("border-none shadow-none font-bold", transaction.type === 'INPUT' ? "text-emerald-500" : "text-red-400")}
-            />
+            /> */}
         </div>
     )
 }
@@ -253,7 +251,7 @@ const CellBank = <T,>({ getValue, column, row, table }: DefaultCellProps<Transac
 
     const transaction = row.original
     const { data: banks } = useQuery({
-        queryKey: [QUERY_KEY.adm.getBanks],
+        queryKey: KEYS.bank.getAll(),
         queryFn: getBanks,
         select: data => data.banks,
         initialData: { banks: [] }
@@ -339,12 +337,12 @@ const CellPeriod = <T,>({ getValue, column, row, table }: DefaultCellProps<Trans
     const queryClient = useQueryClient()
 
     const [value, setValue] = useState<string>(getValue())
-    const { data: periods, isFetched } = useQuery({ queryKey: [QUERY_KEY.getPeriod], queryFn: getAllPeriods })
+    const { data: periods, isFetched } = useQuery({ queryKey: KEYS.period.getAll(), queryFn: getPeriods })
 
     const { mutateAsync: upsertTransactionPeriodFn } = useMutation({
-        mutationFn: upsertTransactionPeriod,
+        mutationFn: upsertTransaction,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
+            queryClient.invalidateQueries({ queryKey: KEYS.transaction.getAll() })
         }
     })
 
@@ -376,15 +374,16 @@ const CellPeriod = <T,>({ getValue, column, row, table }: DefaultCellProps<Trans
 const CellClient = <T,>({ getValue, column, row, table }: DefaultCellProps<Transaction>) => {
 
     const order = row.original.order
-    const service = row.original.service
+    // const service = row.original.service
     const cart = row.original.cart
-    const slug = order?.client.name || service?.client.name || cart?.supplier.name
+    // const slug = order?.client.name || service?.client.name || cart?.supplier.name
 
-    const name = slug
-        ?.split(" ")
-        .filter((_, index) => (index > 0 || !!cart))
-        .join(" ")
-        .toUpperCase() || "OUTRO"
+    const name = ""
+    //  slug
+    // ?.split(" ")
+    // .filter((_, index) => (index > 0 || !!cart))
+    // .join(" ")
+    // .toUpperCase() || "OUTRO"
 
     return (
         <Badge className={cn("text-xs", getBgColorByWord(name))}>{name}</Badge>
@@ -394,53 +393,53 @@ const CellClient = <T,>({ getValue, column, row, table }: DefaultCellProps<Trans
 const SubComponent = <T,>({ row }: { row: Row<Transaction> }) => {
     const transaction = row.original
 
-    const isService = !!transaction.service?.id
+    // const isService = !!transaction.service?.id
     const isCart = !!transaction.cart?.id
     const isOrder = !!transaction.order?.id
 
     return (
         <div className="p-6">
             <p>{transaction.id}</p>
-            {isService && <Link className="hover:underline" href={`/adm/service/${transaction.service?.id}`}>Ver mais detalhes do serviço</Link>}
+            {/* {isService && <Link className="hover:underline" href={`/adm/service/${transaction.service?.id}`}>Ver mais detalhes do serviço</Link>}
             {isCart && <Link className="hover:underline" href={`/adm/purchase/${transaction.cart?.id}`}>Ver mais detalhes da compra</Link>}
-            {isOrder && < Link className="hover:underline" href={`/adm/service/${transaction.service?.id}`}>Ver mais detalhes da venda</Link >}
+            {isOrder && < Link className="hover:underline" href={`/adm/service/${transaction.service?.id}`}>Ver mais detalhes da venda</Link >} */}
             <Editor disabled content={transaction.content} />
         </div>
     )
 }
 
 const CellViewMore = <T,>({ row }: { row: Row<Transaction> }) => {
-    const transaction = row.original
-    const isService = !!transaction.service?.id
-    const isCart = !!transaction.cart?.id
-    const isOrder = !!transaction.order?.id
-    const hasClient = (isService || isCart || isOrder) && (!!transaction.service?.client || !!transaction.cart?.supplier || !!transaction.order?.client)
-    const installments = transaction.groupTransactions?.map((t, index) => ({
-        n: index + 1,
-        value: t.value,
-        slug: `${index + 1}/${transaction.groupTransactions?.length}`
-    })) ?? []
+    // const transaction = row.original
+    // const isService = !!transaction.service?.id
+    // const isCart = !!transaction.cart?.id
+    // const isOrder = !!transaction.order?.id
+    // const hasClient = (isService || isCart || isOrder) && (!!transaction.service?.client || !!transaction.cart?.supplier || !!transaction.order?.client)
+    // const installments = transaction.groupTransactions?.map((t, index) => ({
+    //     n: index + 1,
+    //     value: t.value,
+    //     slug: `${index + 1}/${transaction.groupTransactions?.length}`
+    // })) ?? []
 
-    const order = transaction.order
-    const service = transaction.service
-    const cart = transaction.cart
-    const client = order?.client.name || service?.client.name || cart?.supplier.name
-    const name = client
-        ?.split(" ")
-        .filter((_, index) => (index > 0 || !!cart))
-        .join(" ")
-        .toUpperCase() || "OUTRO"
+    // const order = transaction.order
+    // const service = transaction.service
+    // const cart = transaction.cart
+    // const client = order?.client.name || service?.client.name || cart?.supplier.name
+    // const name = client
+    //     ?.split(" ")
+    //     // .filter((_, index) => (index > 0 || !!cart))
+    //     .join(" ")
+    //     .toUpperCase() || "OUTRO"
 
 
     const sizeIcons = 16
 
     return (
         <div className="flex flex-row gap-y-2 gap-x-1 items-center">
-            {installments.length > 0 && <div className="flex flex-col">{installments.map(({ slug }) => (<span>{slug}</span>))}</div>}
+            {/* {installments.length > 0 && <div className="flex flex-col">{installments.map(({ slug }) => (<span>{slug}</span>))}</div>}
             {isService && <Wrench size={sizeIcons} />}
             {isCart && <ShoppingBasket size={sizeIcons} />}
             {isOrder && <ShoppingBag size={sizeIcons} />}
-            {hasClient && <Badge style={{ backgroundColor: getBgColorByWord_(name) }} className={cn("text-[0.65rem] truncate w-[80px] overflow-hidden whitespace-nowrap")}>{name}</Badge>}
+            {hasClient && <Badge style={{ backgroundColor: getBgColorByWord_(name) }} className={cn("text-[0.65rem] truncate w-[80px] overflow-hidden whitespace-nowrap")}>{name}</Badge>} */}
         </div>
     )
 }

@@ -89,7 +89,7 @@ const RowCell = ({ type, value }: { type: FieldsType, value: string }) => {
         case 'DateField':
             if (!value) break
             const date = new Date(value)
-            node = <Badge variant={"outline-solid"}>{format(date, "dd/MM/yyyy")}</Badge>
+            node = <Badge variant={"outline"}>{format(date, "dd/MM/yyyy")}</Badge>
             break
     }
     return (

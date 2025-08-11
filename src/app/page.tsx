@@ -1,6 +1,6 @@
-import { ViewRoot } from "@/components/root/view.root";
+import { ViewRoot } from "@/components/root/view.root"
 
-export default function Home() {
+export default function HomePage() {
 
   return (
     <main className="h-full">

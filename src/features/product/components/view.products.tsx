@@ -2,17 +2,18 @@
 
 import { KEYS } from "@/core/keys"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { getCoreRowModel, getPaginationRowModel, RowPinningState, useReactTable } from "@tanstack/react-table"
+import { getCoreRowModel, getFilteredRowModel, getPaginationRowModel, RowPinningState, useReactTable } from "@tanstack/react-table"
 import { getProducts, upsertProduct } from "../services/crud"
 import { UpsertProductDialog } from "./upsert.btn.product"
 import { Button } from "@/components/ui/button"
-import { RenderTable } from "@/components/global/table"
 import { columns } from "../services/columns"
 import { useEffect, useState } from "react"
-import { DEFAULT } from "../constants/new.product"
+import { DEFAULT_NEW_PRODUCT } from "../constants/new.product"
 import { RowSelectionState } from "@tanstack/react-table"
 import { rowSelectDefault } from "../services/utils"
 import { updateRow } from "../core/row.update"
+import { pinDefault } from "../core/utils"
+import { DataTable } from "@/features/table/components/table/render"
 
 interface ViewProductsProps {
     products: ProductWithOptionalOrder[]
@@ -52,6 +53,10 @@ export const ViewProducts = ({ products, enableQuery = true, onCallback, onSelec
     const [data, setData] = useState<ProductWithOptionalOrder[]>(productsQuery.products)
     const [rowSelection, setRowSelection] = useState<RowSelectionState>(rowSelectDefault(productsQuery.products))
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 })
+    const [rowPinning, setRowPinning] = useState<RowPinningState>({
+        top: pinDefault(products ?? []),
+        bottom: [],
+    })
 
     const table = useReactTable({
         data,
@@ -59,12 +64,18 @@ export const ViewProducts = ({ products, enableQuery = true, onCallback, onSelec
         getRowId: (row) => String(row.id),
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
         onRowSelectionChange: setRowSelection,
         onPaginationChange: setPagination,
+        onRowPinningChange: setRowPinning,
         state: {
             rowSelection,
             pagination,
+            rowPinning,
         },
+        autoResetExpanded: false,
+        autoResetPageIndex: false,
+        autoResetAll: false,
         meta: {
             updateData: (rowIndex, columnId, values) => {
                 const newData = updateRow(data, rowIndex, values, columnId as keyof ProductWithOptionalOrder)
@@ -79,7 +90,7 @@ export const ViewProducts = ({ products, enableQuery = true, onCallback, onSelec
                 onSelect?.(selectedRows)
             },
             addRow: () => {
-                upsertProductFn(DEFAULT)
+                upsertProductFn(DEFAULT_NEW_PRODUCT)
             }
         }
     })
@@ -93,7 +104,7 @@ export const ViewProducts = ({ products, enableQuery = true, onCallback, onSelec
             <UpsertProductDialog title="Produto">
                 <Button> Novo produto</Button>
             </UpsertProductDialog>
-            <RenderTable table={table} columns={columns} />
+            <DataTable table={table} columns={columns} />
         </>
     )
 }

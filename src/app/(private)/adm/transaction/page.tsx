@@ -1,18 +1,35 @@
-'use client'
-import { UpsertTransactions } from "@/components/transactions/upsert.transactions"
-import { ViewTransactions } from "@/components/transactions/view.transactions"
-import { QUERY_KEY } from "@/core/keys"
-import { getTransactions } from "@/functions/transactions"
-import { useQuery } from "@tanstack/react-query"
+import { KEYS } from "@/core/keys"
+import { dehydrate, HydrationBoundary, useQuery } from "@tanstack/react-query"
+import { ViewTransactions } from "@/features/adm/components/transactions/view.transactions"
+import { getQueryClient } from "@/core/ssr"
+import { getTransactions } from "@/features/adm/services/transaction.crud"
+import { getCompanies } from "@/features/adm/services/company.crud"
+import { getPeriods } from "@/features/adm/services/period.crud"
 
-export default function Page() {
+export default async function PageViewTransaction() {
 
-    // const { data } = useQuery({ queryKey: [QUERY_KEY.adm.getTransactions], queryFn: getTransactions })
+    const queryClient = getQueryClient()
+    await Promise.all([
+        queryClient.prefetchQuery({
+            queryKey: KEYS.transaction.getAll(),
+            queryFn: getTransactions
+        }),
+        queryClient.prefetchQuery({
+            queryKey: KEYS.period.getAll(),
+            queryFn: getPeriods
+        }),
+        queryClient.prefetchQuery({
+            queryKey: KEYS.company.getAll(),
+            queryFn: getCompanies
+        })
+    ])
 
     return (
-        <div className="p-6">
-            <ViewTransactions />
-            {/* {!!data && <ViewTransactions transactions={data?.transactions} />} */}
-        </div>
+        <HydrationBoundary state={dehydrate(queryClient)}>
+            <div className="p-4">
+                <ViewTransactions />
+            </div>
+        </HydrationBoundary>
     )
+
 }

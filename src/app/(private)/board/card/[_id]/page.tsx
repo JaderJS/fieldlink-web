@@ -1,5 +1,5 @@
 'use client'
-import { Editor } from "@/components/editor/editor";
+// import { Editor } from "@/components/editor/editor";
 
 export default function Card() {
 
@@ -8,7 +8,7 @@ export default function Card() {
         <div className="p-12">
 
             {/* <KanbanForms /> */}
-            <Editor onChange={console.log}/>
+            {/* <Editor onChange={console.log}/> */}
         </div>
         </>
     )

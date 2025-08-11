@@ -1,7 +1,5 @@
 import { api } from "@/core/api"
-import { Transaction } from "../../../functions/transactions"
 import { QueryFunctionContext } from "@tanstack/react-query"
-import { Products } from "../../../functions/productsv2"
 import { string } from "zod"
 
 
@@ -38,7 +36,6 @@ export interface Work {
             productId: number,
             price: number,
             quantity: number
-            products: Products[]
         }[]
     }
     otherValues?: {

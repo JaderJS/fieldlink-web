@@ -14,12 +14,10 @@ import { KEYS, QUERY_KEY } from "@/core/keys"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { formatToBRL, getColorBgByFirstLetter } from "@/components/utils"
 import { Badge } from "@/components/ui/badge"
-import { updateProduct } from "@/functions/productsv2"
-import { CurrencyInput } from "@/components/global/money.input"
 import { deleteProduct } from "../services/crud"
 import { UpsertProduct } from "./upsert.product"
 import { CheckedState } from "@radix-ui/react-checkbox"
-
+import { NumberField, Input as InputAria } from "react-aria-components"
 
 
 interface DefaultCellProps<T> {
@@ -79,22 +77,25 @@ const CellMoney = <T,>({ table, column, row, getValue }: DefaultCellProps<Produc
 
     return (
         <>
-            <div className="flex flex-col justify">
+            <div className="flex flex-col justify-center">
                 <div className="flex items-center">
-                    <CurrencyInput
-                        className="border-0 shadow-none w-[14ch] inline bg-transparent"
-                        readOnly={!isSelect}
-                        defaultValue={amount}
-                        onCallback={(value) => onChange(value)}
-                    />
+                    <NumberField
+                        value={amount}
+                        onChange={(value) => {
+                            onChange(value)
+                        }}
+                        formatOptions={{ currency: "BRL", style: "currency" }}
+                    >
+                        <InputAria className={"ml-1 border-0 outline-none text-sm text-yellow-600"} />
+                    </NumberField>
                 </div>
 
-                {isSelect && <div className="px-2 flex flex-wrap">
+                {isSelect && <div className="flex flex-wrap">
                     <div className="flex items-center px-1">
                         <DollarSign className="h-3 w-3 text-emerald-500" />
                         <span className="text-xs">{formatToBRL(product.price)}</span>
                     </div>
-                    <div className="flex items-center px-1">
+                    <div className="flex items-center">
                         <Coins className="h-3 w-3 text-yellow-500" />
                         <span className="text-xs">{formatToBRL(product.cost)}</span>
                     </div>
@@ -107,7 +108,7 @@ const CellMoney = <T,>({ table, column, row, getValue }: DefaultCellProps<Produc
 const CellOrder = <T,>({ table, column, row, getValue }: DefaultCellProps<ProductWithOptionalOrder>) => {
     const product = row.original
     const stock = product.stock
-    
+
     const [order, setOrder] = useState<number>(product.order && product.order?.quantity > 0 ? product.order?.quantity : product.stock)
 
     const isSelected = row.getIsSelected()

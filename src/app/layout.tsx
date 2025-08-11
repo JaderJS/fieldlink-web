@@ -17,7 +17,7 @@ import Provider from "@/providers/main";
 export const metadata: Metadata = {
   title: "Fieldlink",
   description: "Fieldlink solutions, soluções em telecomunicação",
-};
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
