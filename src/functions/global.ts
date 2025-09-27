@@ -2,7 +2,7 @@ import { api } from "@/core/api"
 import { getCookie } from "cookies-next"
 import axios, { AxiosResponse } from "axios"
 import { QueryFunctionContext } from "@tanstack/react-query"
-
+import { KEYS } from "@/core/keys"
 interface UploadImageProps {
     pathUrl: string
     path: string
@@ -59,12 +59,11 @@ interface ResponseGetCoordinateByCity {
     lon: string
     [key: string]: any
 }
-
-const getCoordinateByCity = async (ctx: QueryFunctionContext<[string, { cityName: string }]>) => {
-    const [_key, { cityName }] = ctx.queryKey
+const getCoordinateByCity = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.location.getByName>>) => {
+    const [_key, params] = ctx.queryKey
     const resp = await axios.get<ResponseGetCoordinateByCity[]>('https://nominatim.openstreetmap.org/search', {
         params: {
-            q: cityName,
+            q: params.cityName,
             format: 'json',
             addressDetails: 1,
             limit: 5

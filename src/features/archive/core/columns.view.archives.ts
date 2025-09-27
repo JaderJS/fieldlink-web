@@ -1,5 +1,6 @@
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table"
 import { CellActions, CellIndex, CellLastUpdatedAt, CellLinkTo } from "../components/assets/cells.view.archives"
+import { Archive } from "../types"
 
 const columnHelper = createColumnHelper<Archive>()
 

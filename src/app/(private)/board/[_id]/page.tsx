@@ -1,7 +1,6 @@
 
 import { ViewBoard } from "@/components/kanban/board/view.board"
 import { ViewColumn } from "@/components/kanban/column/view.column"
-import { QUERY_KEY } from "@/core/keys"
 import { getDatabase } from "@/functions/kanban"
 import { useQuery } from "@tanstack/react-query"
 

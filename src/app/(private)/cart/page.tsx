@@ -13,7 +13,7 @@ export default async function pageCart() {
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <div className="p-4">
+            <div className="h-full p-4">
                 <ViewCarts />
             </div>
         </HydrationBoundary>

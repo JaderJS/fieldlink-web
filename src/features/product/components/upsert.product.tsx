@@ -13,6 +13,9 @@ import { PreviewAndImageUploader } from "@/components/global/preview.uploader.im
 import { getCategories } from "../services/category.crud"
 import MultipleSelector from "@/components/ui/multiselect"
 import { DEFAULT_NEW_PRODUCT } from "../constants/new.product"
+import { NumberField, Input as InputAria } from "react-aria-components"
+import debounce from "lodash.debounce"
+import { toast } from "sonner"
 
 interface UpsertProductProps {
     product?: Product
@@ -22,16 +25,17 @@ export const UpsertProduct = ({ product }: UpsertProductProps) => {
     const queryClient = useQueryClient()
 
     const { data } = useQuery({
-        queryKey: KEYS.product.getById(product?.id ?? 0),
+        queryKey: KEYS.product.getById({ id: product?.id ?? 0 }),
         queryFn: () => getProductById(product?.id ?? 0),
         select: data => data.product,
         initialData: { product }
     })
 
-    const { mutateAsync } = useMutation({
+    const { mutateAsync: upsertProductFn } = useMutation({
         mutationFn: upsertProduct,
-        onSuccess: () => {
+        onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: KEYS.product.getAll() })
+            form.setValue("id", res.product.id)
         }
     })
 
@@ -44,19 +48,18 @@ export const UpsertProduct = ({ product }: UpsertProductProps) => {
     })
 
     const submit = (data: UpsertProductSchema) => {
-        mutateAsync(data).then((res) => {
-            form.setValue("id", res.product.id)
-        })
+        const promise = upsertProductFn(data)
+        toast.promise(promise, { loading: "Salvando..." })
     }
 
+    const submitWithDebounce = debounce(submit, 1000)
 
     return (
         <>
             <Form {...form}>
-                <span className="text-muted text-xs">{data?.id}</span>
                 <FormUpsertProduct
                     form={form}
-                    onAutoSave={(data) => { submit(data) }}
+                    onAutoSave={submitWithDebounce}
                 />
             </Form>
         </>
@@ -110,6 +113,7 @@ const FormUpsertProduct = ({ form, onAutoSave }: { form: UseFormReturn<UpsertPro
                                 }}
                             />
                         </FormControl>
+                        <FormMessage />
                     </FormItem>
                 )}
             />
@@ -125,7 +129,29 @@ const FormUpsertProduct = ({ form, onAutoSave }: { form: UseFormReturn<UpsertPro
                                 {...field}
                                 type="text"
                                 placeholder="Nome do produto"
-                                onBlur={() => form.handleSubmit(onAutoSave)()}
+                                onBlur={() => {
+                                    form.handleSubmit(onAutoSave)()
+                                }}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                name="description"
+                control={form.control}
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Descrição</FormLabel>
+                        <FormControl>
+                            <Input
+                                {...field}
+                                type="text"
+                                placeholder="Nome do produto"
+                                onBlur={() => {
+                                    form.handleSubmit(onAutoSave)()
+                                }}
                             />
                         </FormControl>
                         <FormMessage />
@@ -139,12 +165,16 @@ const FormUpsertProduct = ({ form, onAutoSave }: { form: UseFormReturn<UpsertPro
                     <FormItem>
                         <FormLabel>Preço de venda</FormLabel>
                         <FormControl>
-                            <Input
+                            <NumberField
                                 {...field}
-                                type="number"
-                                placeholder="R$ 00.00"
-                                onBlur={() => form.handleSubmit(onAutoSave)()}
-                            />
+                                onChange={(value) => {
+                                    field.onChange(value)
+                                    form.handleSubmit(onAutoSave)()
+                                }}
+                                formatOptions={{ currency: "BRL", style: "currency" }}
+                            >
+                                <InputAria className={"text-sm w-full p-2 border rounded-sm"} />
+                            </NumberField>
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -157,11 +187,16 @@ const FormUpsertProduct = ({ form, onAutoSave }: { form: UseFormReturn<UpsertPro
                     <FormItem>
                         <FormLabel>Preço de custo</FormLabel>
                         <FormControl>
-                            <Input
+                            <NumberField
                                 {...field}
-                                type="number"
-                                onBlur={() => form.handleSubmit(onAutoSave)()}
-                            />
+                                onChange={(value) => {
+                                    field.onChange(value)
+                                    form.handleSubmit(onAutoSave)()
+                                }}
+                                formatOptions={{ currency: "BRL", style: "currency" }}
+                            >
+                                <InputAria className={"text-sm w-full p-2 border rounded-md"} />
+                            </NumberField>
                         </FormControl>
                     </FormItem>
                 )}

@@ -30,14 +30,13 @@ export const Body = <T,>({ row, table, subComponent }: { row: Row<T>, table: Tab
                         >
                             {/* {console.log(cell.column.columnDef.meta?.enableDuplicateInGrouping)} */}
                             {cell.getIsGrouped() ? (
-                                <Button
-                                    variant="ghost"
+                                <div
+                                    className="flex items-center gap-x-1"
                                     onClick={row.getToggleExpandedHandler()}
                                 >
                                     <ChevronsUpDown />
                                     {flexRender(cell.column.columnDef.cell, cell.getContext())}{' '}
-                                    {/* ({row.subRows.length}) */}
-                                </Button>
+                                </div>
                             ) : cell.getIsAggregated() ? (
                                 <>
                                     {flexRender(

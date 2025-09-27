@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useQuery } from "@tanstack/react-query"
 import { KEYS } from "@/core/keys"
-import { getClients } from "@/features/client/service/crud"
+import { getClients } from "@/features/client/service/client.crud"
 import { getProducts } from "@/features/product/services/crud"
 
 const schema = z.object({

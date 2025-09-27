@@ -3,6 +3,7 @@ import logo from '@/../public/logo.png'
 import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { formatToBRL } from '@/components/utils'
 
 const styles = StyleSheet.create({
   page: {
@@ -102,11 +103,14 @@ export interface NfProps {
     percent: number
     value: number
   }
+  obs?: string
 }
 
-export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = "Orçamento" }: NfProps) => {
+export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = "Orçamento", obs }: NfProps) => {
 
-  const valorTotal = itens.reduce((acc, item) => acc + item.qtd * item.value, 0) + otherValues.reduce((acc, item) => acc + item.qtd * item.value, 0)
+  const valorTotal = itens.reduce((acc, item) => acc + item.qtd * item.value, 0) +
+    otherValues.reduce((acc, item) => acc + item.qtd * item.value, 0)
+
   //#009300 #f58611  #010d24
   return (
     <Document>
@@ -153,9 +157,9 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
         {itens.map((item, index) => (
           <View key={index} style={styles.tableRow}>
             <Text style={{ flex: 1 }}>{item.qtd} {item.und === 'und' ? "" : item.und}</Text>
-            <Text style={{ flex: 3 }}>{item.name}</Text>
-            <Text style={{ flex: 1 }}>R${item.value.toFixed(2)}</Text>
-            <Text style={{ flex: 1 }}>R${(item.qtd * item.value).toFixed(2)}</Text>
+            <Text style={{ flex: 3 }}> {item.name.length > 25 ? item.name.slice(0, 28) + '…' : item.name}</Text>
+            <Text style={{ flex: 1 }}>{formatToBRL(item.value.toFixed(2))}</Text>
+            <Text style={{ flex: 1 }}>{formatToBRL((item.qtd * item.value).toFixed(2))}</Text>
           </View>
         ))}
 
@@ -167,9 +171,11 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
           {formatTotalLine(`Desconto de ${discount.percent.toFixed(2)}%`, `${((valorTotal) * (discount.percent / 100)).toFixed(2)}`)}
         </Text>}
 
-        <Text style={{ ...styles.totalLine, fontWeight: "bold" }}>
-          {formatTotalLine('Valor total', `${valorTotal.toFixed(2)}`)}
+        <Text style={{ ...styles.totalLine, fontWeight: "bold", marginTop: 8 }}>
+          {formatTotalLine('Valor total', `${valorTotal}`)}
         </Text>
+
+        {obs && <Text style={{ marginTop: 6 }}>{obs}</Text>}
 
         <Text style={{ marginTop: 32 }}>{format(new Date(), "PPP", { locale: ptBR })}</Text>
 
@@ -185,9 +191,9 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
   )
 }
 
-const formatTotalLine = (label: string, value: string, totalChars = 60) => {
-  const line = `${label} ${value}`
+const formatTotalLine = (label: string, value: string, totalChars = 66) => {
+  const line = `${label} ${formatToBRL(value)}`
   const dotsNeeded = totalChars - line.length
   const dots = '.'.repeat(Math.max(0, dotsNeeded))
-  return `${label}${dots}R$ ${value}`
+  return `${label}${dots}${formatToBRL(value)}`
 }

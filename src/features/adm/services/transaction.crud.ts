@@ -1,5 +1,6 @@
 import { api } from "@/core/api"
 import { KEYS } from "@/core/keys"
+import { Transaction } from "@/features/transaction/types"
 import { QueryFunctionContext } from "@tanstack/react-query"
 
 const getTransactions = async () => {
@@ -18,8 +19,14 @@ const upsertTransaction = async (body: any) => {
     return resp.data
 }
 
+const deleteTransaction = async (id: number) => {
+    const resp = await api.delete(`/transaction/${id}`)
+    return resp.data
+}
+
 export {
     getTransactions,
     getTransactionById,
-    upsertTransaction
+    upsertTransaction,
+    deleteTransaction
 }

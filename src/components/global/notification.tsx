@@ -5,14 +5,14 @@ import { Bell, BellDot, DollarSign, Dot, Link as LinkIcon, SpellCheck, X } from 
 import { Button } from "@/components/ui/button";
 import { Action, Notification as NotificationComponent, NotificationDate, NotificationIcon, NotificationActions, NotificationContent } from "../notification/notification";
 import { useQuery } from "@tanstack/react-query";
-import { QUERY_KEY } from "@/core/keys";
+import { KEYS} from "@/core/keys";
 import { getNotification } from "@/functions/notification";
 import Link from "next/link";
 
 const Notification = () => {
 
     const { data } = useQuery({
-        queryKey: [QUERY_KEY.getNotifications],
+        queryKey: KEYS.notification.getAll(),
         queryFn: getNotification,
         select: data => data.notifications
     })

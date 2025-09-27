@@ -1,4 +1,5 @@
 import { Service, Work } from "@/features/transaction/routes/services"
+import { Transaction } from "@/features/transaction/types"
 import { UserProps } from "@/functions/user"
 
 type Role = "ADMIN" | "USER" | "ROOT"
@@ -20,7 +21,7 @@ type Permissions = {
         action: "view"
     },
     cart: {
-        dataType: Cart
+        dataType: any
         action: "view" | "create" | "update" | "delete"
     },
     // stations: {
@@ -44,7 +45,7 @@ type Permissions = {
         action: "view" | "create" | "update" | "delete"
     },
     order: {
-        dataType: Order,
+        dataType: any,
         action: "view" | "create" | "update" | "delete"
     }
     work: {

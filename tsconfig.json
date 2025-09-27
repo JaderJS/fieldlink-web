@@ -32,8 +32,10 @@
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".next/types/**/*.ts"
-, "kubb.config.js"  ],
+    ".next/types/**/*.ts",
+    "kubb.config.js",
+    "src/features/order/components/assets/upsert.order/date.upsert.order.work.tsx"
+  ],
   "exclude": [
     "node_modules"
   ]

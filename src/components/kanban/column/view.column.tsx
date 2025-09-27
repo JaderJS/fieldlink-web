@@ -7,12 +7,13 @@ import { Board } from '@/components/kanban/builder/types/board.types'
 import { useCallback, useRef } from "react"
 import { toast } from "sonner"
 import { useQuery } from "@tanstack/react-query"
-import { QUERY_KEY } from "@/core/keys"
 import { getDatabase } from "@/functions/kanban"
 
 const ViewColumn = ({ boardId }: { boardId: string }) => {
 
-    return (<></>)
+    return (
+        <>NOT IMPLEMENTED</>
+    )
 
     // const { data: board } = useQuery({ queryKey: [QUERY_KEY.getDatabase, { _id: boardId }], queryFn: getDatabase })
     // if (!board) return null

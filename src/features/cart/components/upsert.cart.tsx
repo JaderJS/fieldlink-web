@@ -1,41 +1,44 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { getCartById, upsertCart } from "../services/crud"
 import { KEYS } from "@/core/keys"
 import { useFieldArray, useForm, UseFormRegisterReturn, UseFormReturn } from "react-hook-form"
-import { DEFAULT_NEW_OTHER_VALUES, DEFAULT_NEW_TRANSACTION, upsertCartSchema, UpsertCartSchema } from "../schema/schema.cart"
+import { DEFAULT_NEW_OTHER_VALUES, upsertCartSchema, UpsertCartSchema } from "../schema/schema.cart"
 import { zodResolver } from "@hookform/resolvers/zod"
-import debounce from "lodash.debounce"
+import { debounce } from "lodash"
+import { throttle } from "lodash"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { ViewProducts } from "@/features/product/components/view.products"
-import React, { useCallback, useEffect } from "react"
+// import { ViewProducts } from "@/features/product/components/view.products"
+import React, { useCallback, useEffect, useMemo } from "react"
 import { getSuppliers } from "@/features/supplier/service/crud"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getPeriods } from "@/features/adm/services/period.crud"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { CalendarIcon, Trash } from "lucide-react"
-import { RiGatsbyLine, RiNextjsLine, RiReactjsLine } from "@remixicon/react"
+import { CalendarIcon, Check, Cog, DollarSign, Loader, MoreVertical, ShoppingBag, Trash, Wrench } from "lucide-react"
+import { RiGatsbyLine, RiNextjsLine, RiReactjsLine, RiRoadMapFill } from "@remixicon/react"
 import MultipleSelector, { Option } from "@/components/ui/multiselect"
 import { getBanks } from "@/features/adm/services/bank.crud"
 import { NumberField, Input as InputAria } from "react-aria-components"
 import { PopoverAnchor, PopoverContent, PopoverTrigger, Popover } from "@/components/ui/popover"
-import { cn } from "@/lib/utils"
-import { format } from "date-fns"
-import { Calendar } from "@/components/ui/calendar"
-import { ptBR } from "date-fns/locale"
+import Link from "next/link"
+import { Cart } from "../types"
+import { useCart } from "../hooks/use.cart"
+import { useUpsertCart } from "../hooks/use.upsert.cart"
+import { FormInstallments } from "@/features/installment/components/form/form.installments"
+import { ActionItem, MoreActions, Product, ProviderProducts, SelectedProduct, useProducts, ViewProducts } from "@/features/products"
+import { toast } from "sonner"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useRouter, useSearchParams } from "next/navigation"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Badge } from "@/components/ui/badge"
+import { FormProductsOnCart } from "./form/products.on.cart"
+import { FormConfig } from "./form/form.config"
 
 export const UpsertCart = ({ cart }: { cart: Pick<Cart, 'id'> }) => {
 
-    const queryClient = useQueryClient()
-
-    const { data } = useQuery({
-        queryKey: KEYS.cart.getById(cart.id),
-        queryFn: () => getCartById(cart.id),
-        select: data => data.cart
-    })
+    const { data } = useCart({ cart })
 
     const { data: suppliers } = useQuery({
         queryKey: KEYS.supplier.getAll(),
@@ -43,24 +46,7 @@ export const UpsertCart = ({ cart }: { cart: Pick<Cart, 'id'> }) => {
         select: data => data.suppliers
     })
 
-    const { data: banks } = useQuery({
-        queryKey: KEYS.bank.getAll(),
-        queryFn: getBanks,
-        select: data => data.banks
-    })
-
-    const { data: periods } = useQuery({
-        queryKey: KEYS.period.getAll(),
-        queryFn: getPeriods,
-        select: data => data.periods
-    })
-
-    const { mutate: upsertCartFn } = useMutation({
-        mutationFn: upsertCart,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: KEYS.cart.getById(cart.id) })
-        }
-    })
+    const { mutateAsync: upsertCartFn } = useUpsertCart()
 
     const form = useForm<UpsertCartSchema>({
         resolver: zodResolver(upsertCartSchema),
@@ -69,123 +55,182 @@ export const UpsertCart = ({ cart }: { cart: Pick<Cart, 'id'> }) => {
             id: data?.id,
             supplierId: data?.supplierId,
             total: data?.total,
+            title: data?.title,
             createdAt: data?.createdAt,
             productsOnCart: data?.productsOnCart,
-            transactions: data?.transactions.map((transaction) => ({
-                id: transaction.id,
-                amount: transaction.value,
-                fromAt: transaction.fromAt,
-                bankId: transaction.bankId,
-                periodId: transaction.periodId
-            })),
+            transaction: {
+                id: data?.transaction.id,
+                title: data?.transaction.title,
+                hasNfe: data?.transaction.hasNfe,
+                total: data?.transaction.total,
+                bankId: data?.transaction.bankId,
+                companyId: data?.transaction.companyId,
+                type: data?.transaction.type,
+                content: {},
+                installments: data?.transaction.installments.map(i => ({
+                    id: i.id,
+                    dueAt: new Date(i.dueAt),
+                    installmentsNumber: i.installmentsNumber,
+                    installmentsTotal: i.installmentsTotal,
+                    paidAt: i.paidAt ? new Date(i?.paidAt) : undefined,
+                    paymentMethod: i.paymentMethod,
+                    periodId: i.periodId,
+                    status: i.status,
+                    transactionId: i.transactionId,
+                    value: i.value,
+                    billed: i.billed,
+                })),
+            },
             otherValues: data?.otherValues
         }
     })
 
-    const { fields: fieldsProducts, replace: replaceProducts } = useFieldArray({ control: form.control, name: 'productsOnCart', keyName: 'key' })
+    const installmentsArray = useFieldArray({ control: form.control, name: 'transaction.installments', keyName: "key" })
 
-    const submit = (data: UpsertCartSchema) => {
-        upsertCartFn(data)
-    }
 
-    const handleSubmitWithDebounce = React.useMemo(() => debounce(submit, 1000), [])
+    const submit = useCallback((data: UpsertCartSchema) => {
+        const promise = upsertCartFn(data)
+        toast.promise(promise, { success: "Compra salva", loading: "Salvando compra...", error: (error) => String(error) })
+    }, [upsertCartFn])
 
-    const handleTotal = (form: UseFormReturn<UpsertCartSchema>) => {
-        const productsOnCartTotal = form.getValues('productsOnCart').reduce((acc, p) => acc + (p.price * p.quantity), 0)
-        const otherValuesTotal = form.getValues('otherValues').reduce((acc, o) => acc + o.price, 0)
-        const transactions = form.getValues('transactions')
-        const total = productsOnCartTotal + otherValuesTotal
-        form.setValue('transactions', transactions.map((t) => ({ ...t, amount: total / (transactions.length === 0 ? 1 : transactions.length) })))
-        form.setValue('total', total)
-    }
+    const handleSubmitWithDebounce = useMemo(() => debounce(submit, 10000, { maxWait: 5000 }), [])
+
+    useEffect(() => {
+        console.log(form.formState.errors)
+    }, [form.formState.errors])
 
     return (
         <Form {...form}>
-            <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:aspect-video bg-muted rounded flex justify-center items-center">
+            <section className="grid auto-rows-min gap-2 grid-cols-1 lg:grid-cols-3">
+                <div className="flex flex-col justify-center items-center p-6 lg:p-0 rounded-xl bg-muted relative h-full">
                     <ViewTotal form={form} onSave={handleSubmitWithDebounce} />
                 </div>
-                <div className="col-span-2  rounded">
-                    <ViewTransaction form={form} onSave={handleSubmitWithDebounce} />
+                <div className="lg:col-span-2 flex flex-col justify-center items-center rounded-xl bg-muted p-2">
+                    <FormInstallments
+                        arrayName="transaction.installments"
+                        form={form}
+                        formArray={installmentsArray}
+                        onSave={handleSubmitWithDebounce}
+                    />
+                </div>
+                <div className="col-span-full bg-muted p-2 rounded-xl">
+                    <FormField
+                        name="supplierId"
+                        control={form.control}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Fornecedor</FormLabel>
+                                <Select
+                                    value={String(field.value)}
+                                    onValueChange={(value) => {
+                                        field.onChange(value)
+                                        form.handleSubmit(handleSubmitWithDebounce)()
+                                    }}
+                                >
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Fornecedor" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        {suppliers?.map(({ id, name }) => (
+                                            <SelectItem value={String(id)} key={id}>{name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormDescription>Selecione o fornecedor</FormDescription>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                 </div>
             </section>
-            <section className="space-y-6">
-                <FormField
-                    name="supplierId"
-                    control={form.control}
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Fornecedor</FormLabel>
-                            <Select
-                                value={String(field.value)}
-                                onValueChange={(value) => {
-                                    field.onChange(value)
-                                    form.handleSubmit(handleSubmitWithDebounce)()
-                                }}
-                            >
-                                <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Fornecedor" />
-                                    </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                    {suppliers?.map(({ id, name }) => (
-                                        <SelectItem value={String(id)} key={id}>{name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </FormItem>
-                    )}
-                />
 
-                <FormField
-                    name="productsOnCart"
-                    control={form.control}
-                    render={({ field }) => (
-                        <FormItem>
-                            <ViewProducts
-                                products={field.value.map((p) => ({
-                                    cost: p.price,
-                                    id: p.product?.id!,
-                                    name: p.product?.name!,
-                                    price: p.product?.price!,
-                                    stock: p.product?.stock!,
-                                    pictureUrl: p.product?.pictureUrl!,
-                                    order: {
-                                        price: p.price,
-                                        quantity: p.quantity
-                                    }
-                                }))}
-                                onSelect={(products) => {
-                                    const dataProduct = products.map((p) => ({
-                                        quantity: p.order?.quantity ?? 0,
-                                        price: p.order?.price ?? 0,
-                                        cartId: cart.id,
-                                        productId: p.id
-                                    }))
-                                    // const total = products.reduce((acc, p) => {
-                                    //     if (!p.order) return acc
-                                    //     acc += p.order.quantity * p.order.price
-                                    //     return acc
-                                    // }, 0)
-                                    // const transactions = form.getValues('transactions')
-                                    // const dataTransactions = transactions.map((t) => ({ ...t, amount: total / transactions.length }))
-                                    // form.setValue('transactions', dataTransactions)
-                                    // form.setValue('total', total)
-                                    replaceProducts(dataProduct)
-                                    handleTotal(form)
-                                    form.handleSubmit(handleSubmitWithDebounce)()
-                                }}
-                            />
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <p className="py-4 text-2xl">Outros valores?</p>
-                <ViewOtherValues form={form} onSave={handleSubmitWithDebounce} />
-            </section>
+            <FormUpsertCart form={form} onSave={handleSubmitWithDebounce} />
 
         </Form>
+    )
+}
+
+const FormUpsertCart = ({ form, onSave }: { form: UseFormReturn<UpsertCartSchema>, onSave: (data: any) => void }) => {
+    const searchParams = useSearchParams()
+    const router = useRouter()
+
+    const tabs = searchParams.get('tab') || 'purchase'
+
+    const purchases = form.watch('productsOnCart')
+    const otherValues = form.watch('otherValues')
+
+    const handleTabChange = (newTab: string) => {
+        const params = new URLSearchParams(searchParams)
+        params.set('tab', newTab)
+        router.push(`?${params.toString()}`, { scroll: false })
+    }
+    return (
+        <section>
+            <Tabs defaultValue={tabs} onValueChange={handleTabChange} className="mt-2">
+                <ScrollArea>
+                    <TabsList className="text-foreground mb-3 h-auto gap-2 rounded-none border-b bg-transparent px-0 py-1">
+                        <TabsTrigger
+                            value="purchase"
+                            className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                        >
+                            <ShoppingBag
+                                className="-ms-0.5 me-1.5 opacity-60"
+                                size={16}
+                                aria-hidden="true"
+                            />
+                            Compras
+                            {Array.isArray(purchases) && purchases.length !== 0 && <Badge
+                                className="bg-primary/15 ms-1.5 min-w-5 px-1"
+                                variant="secondary"
+                            >
+                                {purchases?.length}
+                            </Badge>}
+                        </TabsTrigger>
+
+                        <TabsTrigger
+                            value="otherValues"
+                            className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                        >
+                            <MoreVertical
+                                className="-ms-0.5 me-1.5 opacity-60"
+                                size={16}
+                                aria-hidden="true"
+                            />
+                            Outros valores
+                            {Array.isArray(otherValues) && otherValues.length !== 0 && <Badge
+                                className="bg-primary/15 ms-1.5 min-w-5 px-1"
+                                variant="secondary"
+                            >
+                                {otherValues?.length}
+                            </Badge>}
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="config"
+                            className="hover:bg-accent hover:text-foreground data-[state=active]:after:bg-primary data-[state=active]:hover:bg-accent relative after:absolute after:inset-x-0 after:bottom-0 after:-mb-1 after:h-0.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                        >
+                            <Cog
+                                className="-ms-0.5 me-1.5 opacity-60"
+                                size={16}
+                                aria-hidden="true"
+                            />
+                            Configurações
+                        </TabsTrigger>
+                    </TabsList>
+                </ScrollArea>
+
+                <TabsContent value="purchase" className="h-full">
+                    <FormProductsOnCart form={form} onSave={onSave} />
+                </TabsContent>
+                <TabsContent value="otherValues" className="h-full">
+                    <ViewOtherValues form={form} onSave={onSave} />
+                </TabsContent>
+                <TabsContent value="config" className="h-full">
+                    <FormConfig form={form} onAutoSave={onSave} />
+                </TabsContent>
+            </Tabs>
+        </section>
     )
 }
 
@@ -207,7 +252,6 @@ const ViewTotal = ({ form, onSave }: { form: UseFormReturn<UpsertCartSchema>, on
                                 formatOptions={{
                                     style: "currency",
                                     currency: "BRL",
-                                    currencySign: "accounting"
                                 }}
                             >
                                 <InputAria className="font-bold text-amber-600 text-center text-2xl outline-none rounded-md flex-1 px-3 py-2" />
@@ -221,246 +265,6 @@ const ViewTotal = ({ form, onSave }: { form: UseFormReturn<UpsertCartSchema>, on
     )
 }
 
-const ViewTransaction = ({ form, onSave }: { form: UseFormReturn<UpsertCartSchema>, onSave: (data: any) => void }) => {
-
-    const { fields, append, update, remove, replace } = useFieldArray({ name: "transactions", control: form.control, keyName: 'key' })
-
-    const { data: banks } = useQuery({
-        queryKey: KEYS.bank.getAll(),
-        queryFn: getBanks,
-        select: data => data.banks
-    })
-
-    const { data: periods, isFetched: periodIsFetched } = useQuery({
-        queryKey: KEYS.period.getAll(),
-        queryFn: getPeriods,
-        select: data => data.periods
-    })
-
-    const header = ['#', 'Período', 'Valor', 'Data', 'Banco', 'Ação']
-
-    return (
-        <>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        {header.map((head) => (
-                            <TableHead key={head}>{head}</TableHead>
-                        ))}
-                    </TableRow>
-                </TableHeader>
-
-                <TableBody>
-                    {fields.map(({ amount, bankId, fromAt, periodId, key, id }, index) => (
-                        <TableRow key={key}>
-                            <TableCell>{index + 1}</TableCell>
-
-                            {/* Period */}
-                            <TableCell>
-                                <FormField
-                                    name={`transactions.${index}.periodId`}
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <Select
-                                                value={String(field.value)}
-                                                onValueChange={(value) => {
-                                                    field.onChange(value)
-                                                    form.handleSubmit(onSave)()
-                                                }}
-                                            >
-                                                <FormControl>
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Período" />
-                                                    </SelectTrigger>
-                                                </FormControl>
-                                                <SelectContent>
-                                                    {periods?.map(({ id, name }) => (
-                                                        <SelectItem key={id} value={String(id)}>{name}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </TableCell>
-
-                            {/* Amount */}
-                            <TableCell>
-                                <FormField
-                                    name={`transactions.${index}.amount`}
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <NumberField
-                                                ref={field.ref}
-                                                value={field.value}
-                                                onChange={(e) => {
-                                                    field.onChange(e)
-                                                    form.handleSubmit(onSave)()
-                                                }}
-                                                formatOptions={{
-                                                    style: "currency",
-                                                    currency: "BRL",
-                                                    currencySign: "accounting"
-                                                }}
-                                            >
-                                                <FormControl>
-                                                    <InputAria className="border rounded-md text-foreground flex-1 px-3 py-2" />
-                                                </FormControl>
-                                            </NumberField>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </TableCell>
-
-                            <TableCell>
-                                <FormField
-                                    control={form.control}
-                                    name={`transactions.${index}.fromAt`}
-                                    render={({ field }) => (
-                                        <FormItem className="flex flex-col">
-                                            <Popover>
-                                                <PopoverTrigger asChild>
-                                                    <FormControl>
-                                                        <Button
-                                                            variant={"outline"}
-                                                            className={cn(
-                                                                "w-[240px] pl-3 text-left font-normal",
-                                                                !field.value && "text-muted-foreground"
-                                                            )}
-                                                        >
-                                                            {field.value ? (
-                                                                format(field.value, "PPP", { locale: ptBR })
-                                                            ) : (
-                                                                <span>Pick a date</span>
-                                                            )}
-                                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                                        </Button>
-                                                    </FormControl>
-                                                </PopoverTrigger>
-                                                <PopoverContent className="w-auto p-0" align="start">
-                                                    <Calendar
-                                                        mode="single"
-                                                        selected={field.value}
-                                                        onSelect={(date) => {
-                                                            field.onChange(date)
-                                                            form.handleSubmit(onSave)()
-                                                        }}
-                                                        disabled={(date) =>
-                                                            date < new Date("1900-01-01")
-                                                        }
-                                                        captionLayout="dropdown"
-                                                    />
-                                                </PopoverContent>
-                                            </Popover>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </TableCell>
-
-                            {/* Bank */}
-                            <TableCell>
-                                <FormField
-                                    name={`transactions.${index}.bankId`}
-                                    control={form.control}
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <Select
-                                                value={String(field.value)}
-                                                onValueChange={(value) => {
-                                                    field.onChange(value)
-                                                }}
-                                            >
-                                                <FormControl>
-                                                    <SelectTrigger
-                                                        className="[&>span_svg]:text-muted-foreground/80 [&>span]:flex [&>span]:items-center [&>span]:gap-2 [&>span_svg]:shrink-0"
-                                                    >
-                                                        <SelectValue placeholder="Select framework" />
-                                                    </SelectTrigger>
-                                                </FormControl>
-
-                                                <SelectContent className="[&_*[role=option]>span>svg]:text-muted-foreground/80 [&_*[role=option]>span]:flex [&_*[role=option]>span]:gap-2 [&_*[role=option]>span>svg]:shrink-0">
-                                                    {banks?.map(({ id, name }) => (
-                                                        <SelectItem key={id} value={String(id)}>
-                                                            <RiReactjsLine size={16} aria-hidden="true" />
-                                                            <span className="truncate">{name}</span>
-                                                        </SelectItem>
-                                                    ))}
-
-                                                </SelectContent>
-                                            </Select>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                            </TableCell>
-
-                            {/* Actions */}
-                            <TableCell>
-                                <Button
-                                    onClick={() => {
-                                        remove(index)
-                                        const products = form.getValues('productsOnCart')
-                                        const total = products.reduce((acc, p) => {
-                                            acc += p.quantity * p.price
-                                            return acc
-                                        }, 0)
-                                        const transactions = form.getValues('transactions')
-                                        const dataTransactions = transactions.map(({ amount, ...t }) => ({ ...t, amount: total / fields.length }))
-                                        replace(dataTransactions)
-                                        form.handleSubmit(onSave)()
-                                    }}
-                                    size={"icon"}
-                                    variant={"ghost"}
-                                    className="text-muted-foreground"
-                                >
-                                    <Trash />
-                                </Button>
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-
-                <TableFooter>
-                    <TableRow>
-                        <TableCell colSpan={header.length}>
-                            <Button
-                                disabled={!periodIsFetched}
-                                onClick={() => {
-                                    append({
-                                        ...DEFAULT_NEW_TRANSACTION,
-                                        periodId: periods?.[0].id ?? 0,
-                                        bankId: banks?.[0].id ?? 0
-                                    })
-                                    const products = form.getValues('productsOnCart')
-                                    const total = products.reduce((acc, p) => {
-                                        acc += p.quantity * p.price
-                                        return acc
-                                    }, 0)
-                                    const transactions = form.getValues('transactions')
-                                    const dataTransactions = transactions.map((t) => ({ ...t, amount: total / transactions.length }))
-                                    console.log(dataTransactions)
-                                    form.setValue('transactions', dataTransactions)
-                                    form.handleSubmit(onSave)()
-                                }}
-                                variant={"link"}
-                                size={"sm"}
-                            >
-                                New
-                            </Button>
-                        </TableCell>
-                    </TableRow>
-                </TableFooter>
-            </Table>
-
-        </>
-    )
-}
-
 const ViewOtherValues = ({ form, onSave }: { form: UseFormReturn<UpsertCartSchema>, onSave: (data: any) => void }) => {
     const { fields, append, remove } = useFieldArray({ control: form.control, name: 'otherValues', keyName: 'key' })
     const header = ['#', "Nome", "Valor", "Ação"]
@@ -468,9 +272,9 @@ const ViewOtherValues = ({ form, onSave }: { form: UseFormReturn<UpsertCartSchem
     const handleTotal = (form: UseFormReturn<UpsertCartSchema>) => {
         const productsOnCartTotal = form.getValues('productsOnCart').reduce((acc, p) => acc + (p.price * p.quantity), 0)
         const otherValuesTotal = form.getValues('otherValues').reduce((acc, o) => acc + o.price, 0)
-        const transactions = form.getValues('transactions')
+        // const transactions = form.getValues('transactions')
         const total = productsOnCartTotal + otherValuesTotal
-        form.setValue('transactions', transactions.map((t) => ({ ...t, amount: total / (transactions.length === 0 ? 1 : transactions.length) })))
+        // form.setValue('transactions', transactions.map((t) => ({ ...t, amount: total / (transactions.length === 0 ? 1 : transactions.length) })))
         form.setValue('total', (productsOnCartTotal + otherValuesTotal))
     }
 

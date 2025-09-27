@@ -1,6 +1,6 @@
 'use client'
 
-import { KEYS, QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { useForm, UseFormReturn } from "react-hook-form"
@@ -24,9 +24,9 @@ import debounce from "lodash.debounce"
 import { getBanks } from "@/features/adm/services/bank.crud"
 import { getPeriods } from "@/features/adm/services/period.crud"
 import { upsertTransactionSchema, UpsertTransactionSchema } from "../../schemas/transaction.schema"
-import { DEFAULT_CONTENT_IN_TRANSACTION, DEFAULT_TRANSACTION } from "../../constants/transaction.default"
+import { DEFAULT_CONTENT_IN_TRANSACTION, DEFAULT_NEW_TRANSACTION } from "../../constants/transaction.default"
 import { getTransactionById, upsertTransaction } from "../../services/transaction.crud"
-import { getCompanies } from "../../services/company.crud"
+import { getCompanies } from "../../../company/services/company.crud"
 import { getArchives } from "@/features/archive/service/archive.service"
 import { NumberField } from "react-aria-components"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -35,6 +35,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { ptBR } from "date-fns/locale"
 import { ViewArchives } from "@/features/archive/components/view.archives"
 import { SelectLinkTransactions } from "./assets/select.link.transactions"
+import { Transaction } from "@/features/transaction/types"
 
 const UpsertTransactions = ({ transaction }: { transaction?: Pick<Transaction, "id"> }) => {
 
@@ -55,20 +56,21 @@ const UpsertTransactions = ({ transaction }: { transaction?: Pick<Transaction, "
 
     const form = useForm<UpsertTransactionSchema>({
         resolver: zodResolver(upsertTransactionSchema),
-        defaultValues: !!transaction ? {
-            id: data?.id,
-            title: data?.title,
-            description: data?.description || "",
-            hasNfe: data?.hasNfe,
-            bankId: data?.bank.id,
-            companyId: 1,
-            fromAt: data?.fromAt,
-            content: data?.content,
-            type: data?.type,
-            value: data?.value,
-            billed: data?.billed,
-            periodId: data?.period.id,
-        } : DEFAULT_TRANSACTION
+        // defaultValues: !!transaction ? {
+        //     id: data?.id,
+        //     title: data?.title,
+        //     description: data?.description || "",
+        //     hasNfe: data?.hasNfe,
+        //     bankId: data?.bank.id,
+        //     companyId: 1,
+        //     fromAt: data?.fromAt,
+        //     content: data?.content,
+        //     type: data?.type,
+        //     value: data?.value,
+        //     billed: data?.billed,
+        //     periodId: data?.period.id,
+        //     hasNotify: data?.hasNotify,
+        // } : DEFAULT_NEW_TRANSACTION
     })
 
     const submit = (data: UpsertTransactionSchema) => {
@@ -85,7 +87,8 @@ const UpsertTransactions = ({ transaction }: { transaction?: Pick<Transaction, "
     return (
         <div className="grid grid-cols-1 gap-3 ">
             <Form {...form}>
-                <UpsertFormTransactions transaction={data} form={form} onSave={handleSubmitWithDebounce} />
+                <></>
+                {/* <UpsertFormTransactions transaction={data} form={form} onSave={handleSubmitWithDebounce} /> */}
             </Form>
         </div>
 
@@ -324,6 +327,29 @@ const UpsertFormTransactions = ({ transaction, form, onSave }: { transaction: Tr
                         )}
                     />
                     <FormField
+                        name="hasNotify"
+                        control={form.control}
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-xs">
+                                <div className="space-y-0.5">
+                                    <FormLabel>Notificação</FormLabel>
+                                    <FormDescription>
+                                        Deseja marcar em sua agenda esse evento?
+                                    </FormDescription>
+                                </div>
+                                <FormControl>
+                                    <Switch
+                                        checked={field.value}
+                                        onCheckedChange={(value) => {
+                                            field.onChange(value)
+                                            form.handleSubmit(onSave)()
+                                        }}
+                                    />
+                                </FormControl>
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
                         name='fromAt'
                         control={form.control}
                         render={({ field }) => (
@@ -391,7 +417,7 @@ const UpsertFormTransactions = ({ transaction, form, onSave }: { transaction: Tr
                         )}
                     />
                     <div className="flex flex-col border rounded p-2 gap-1">
-                        {transaction && <ViewGroupTransactions transaction={transaction} />}
+                        {/* {transaction && <ViewGroupTransactions transaction={transaction} />} */}
                         <SelectLinkTransactions
                             transaction={transaction}
                             onSelect={console.log}
@@ -432,38 +458,35 @@ const UpsertFormTransactions = ({ transaction, form, onSave }: { transaction: Tr
     )
 }
 
-const ViewGroupTransactions = ({ transaction }: { transaction: Transaction }) => {
+// const ViewGroupTransactions = ({ transaction }: { transaction: Transaction }) => {
 
-    if (transaction.group.length === 0) {
-        return (
-            <></>
-        )
-    }
-    return (
-        <>
-            <div className="grid grid-cols-2 gap-1">
-                {transaction.group.map(({ id, value, billed, fromAt, period }, index) => (
-                    <Button
-                        key={id}
-                        className={cn("flex p-2", billed && "bg-emerald-300")}
-                        variant="outline"
-                        asChild
-                    >
-                        <Link href={`/adm/transaction/${id}`}>
-                            {billed ? <Check /> : <Coins />}
-                            <span>{formatToBRL(value)}</span>
-                            {!billed && <span>{period.name}</span>}
-                            {!billed && <span className="text-xs">{format(new Date(), "PP", { locale: ptBR })}</span>}
-                            <span>{transaction.group.length - (index)}/{transaction.group.length}</span>
-                        </Link>
-                    </Button>
-                ))}
-            </div>
-        </>
-    )
-}
-
-
-
+//     if (transaction.group.length === 0) {
+//         return (
+//             <></>
+//         )
+//     }
+//     return (
+//         <>
+//             <div className="grid grid-cols-2 gap-1">
+//                 {transaction.group.map(({ id, value, billed, fromAt, period }, index) => (
+//                     <Button
+//                         key={id}
+//                         className={cn("flex p-2", billed && "bg-emerald-300")}
+//                         variant="outline"
+//                         asChild
+//                     >
+//                         <Link href={`/adm/transaction/${id}`}>
+//                             {billed ? <Check /> : <Coins />}
+//                             <span>{formatToBRL(value)}</span>
+//                             {!billed && <span>{period.name}</span>}
+//                             {!billed && <span className="text-xs">{format(new Date(), "PP", { locale: ptBR })}</span>}
+//                             <span>{transaction.group.length - (index)}/{transaction.group.length}</span>
+//                         </Link>
+//                     </Button>
+//                 ))}
+//             </div>
+//         </>
+//     )
+// }
 
 export { UpsertTransactions }

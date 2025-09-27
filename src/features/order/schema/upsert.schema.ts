@@ -1,3 +1,5 @@
+import { upsertTransactionSchema } from "@/features/transaction/schemas/upsert.transaction.schema";
+import { upsertTransaction } from "@/features/transaction/services/transaction.crud";
 import { Transaction } from "@tiptap/pm/state";
 import { id } from "date-fns/locale";
 import { z } from "zod";
@@ -8,12 +10,16 @@ const ProductSchema = z.object({
     price: z.number().min(0, "Preço deve ser maior que 0"),
     cost: z.number().min(0, "Custo deve ser maior que 0"),
     stock: z.number(),
+    categories: z.array(z.object({
+        id: z.coerce.number(),
+        name: z.string()
+    }))
 })
 
-const saleSchema = z.object({
+export const saleSchema = z.object({
     id: z.number().optional(),
     total: z.coerce.number(),
-    content: z.string().default("<p>Descreva a venda aqui</p>"),
+    content: z.record(z.string(), z.any()),
     createdAt: z.coerce.date().optional(),
     productsOnSale: z.array(z.object({
         saleId: z.coerce.number().optional(),
@@ -24,13 +30,20 @@ const saleSchema = z.object({
     })).min(1),
 })
 
+export type SaleSchema = z.infer<typeof saleSchema>
+
 const otherValueSchema = z.object({
     id: z.number().optional(),
     name: z.string().min(1, "Nome é obrigatório"),
     price: z.coerce.number().min(0.001, "Valor deve ser maior que 0.001"),
 })
 
-export type SaleSchema = z.infer<typeof saleSchema>
+export const dateSchema = z.object({
+    finish: z.coerce.date(),
+    start: z.coerce.date(),
+    hours: z.coerce.number(),
+})
+
 
 export const upsertOrderSchema = z.object({
     id: z.number().optional(),
@@ -38,29 +51,40 @@ export const upsertOrderSchema = z.object({
     clientId: z.coerce.number(),
     discount: z.coerce.number(),
     total: z.coerce.number(),
+    flag: z.string(),
+    date: dateSchema.optional(),
     works: z.array(z.object({
         id: z.number().optional(),
+        title: z.string(),
         total: z.coerce.number(),
-        content: z.string().default("<p>Descreva o trabalho aqui</p>"),
+        content: z.record(z.string(), z.any()).optional(),
+        date: dateSchema.optional(),
         sales: z.array(saleSchema).optional(),
         otherValues: z.array(otherValueSchema).optional(),
+        archives: z.array(z.object({
+            title: z.string(),
+            path: z.string(),
+            type: z.string(),
+            pathUrl: z.string(),
+            description: z.string().optional()
+        })).optional()
     })).optional(),
-    transactions: z.array(z.object({
-        id: z.coerce.number().optional(),
-        price: z.coerce.number().min(0.001, "O valor deve ser maior que R$0.001"),
-        bankId: z.coerce.number(),
-        periodId: z.coerce.number(),
-        fromAt: z.coerce.date()
-    })).min(1),
+    transaction: upsertTransactionSchema,
     sales: z.array(saleSchema).optional(),
     otherValues: z.array(otherValueSchema).optional(),
 })
 
 export type UpsertOrderSchema = z.infer<typeof upsertOrderSchema>
 
-export const DEFAULT_NEW_TRANSACTION_IN_ORDER: UpsertOrderSchema['transactions'][number] = {
-    price: 0,
+export const DEFAULT_NEW_TRANSACTION_IN_ORDER: UpsertOrderSchema['transaction'] = {
+    companyId: 0,
+    hasNfe: false,
+    hasNotify: false,
+    isDelete: false,
+    content: {},
+    title: "Nova transação",
+    type: "INPUT",
+    total: 0,
+    installments: [],
     bankId: 0,
-    periodId: 0,
-    fromAt: new Date()
 }

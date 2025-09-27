@@ -1,6 +1,6 @@
 'use client'
 
-import { QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { getCoordinateByCity } from "@/functions/global"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
@@ -22,7 +22,12 @@ const Location = ({ onChange, ...props }: LocationProps) => {
     const [value, setValue] = useState("")
     const [input, setInput] = useState("")
     const [location, setLocation] = useState<[number, number]>([0, 0])
-    const { data: city, isFetching } = useQuery({ queryKey: [QUERY_KEY.getLocation, { cityName: input }], initialData: [], queryFn: getCoordinateByCity, enabled: input.length > 3 })
+    const { data: city, isFetching } = useQuery({
+        queryKey: KEYS.location.getByName({ cityName: input }),
+        initialData: [],
+        queryFn: getCoordinateByCity,
+        enabled: input.length > 3
+    })
 
     const getCurrentLocation = () => {
 

@@ -1,39 +1,31 @@
 'use client'
 import { Button } from "@/components/ui/button"
-import { useMutation, useQuery } from "@tanstack/react-query"
-import { upsertOrder } from "../services/crud"
 import { useRouter } from "next/navigation"
-import { DEFAULT } from "../constants/new.order"
-import { KEYS } from "@/core/keys"
-import { getBanks } from "@/features/adm/services/bank.crud"
-import { getPeriods } from "@/features/adm/services/period.crud"
+import { useUpsertOrder } from "../hooks/use.upsert.order"
+import { useBanks } from "@/features/bank/hooks/useBanks"
+import { usePeriods } from "@/features/period/hooks/usePeriods"
+import { defaultNewOrder } from "../constants/new.order"
+import { toast } from "sonner"
 
 export const CreateOrderBtn = () => {
     const { push } = useRouter()
 
-    const { data: banks } = useQuery({
-        queryKey: KEYS.bank.getAll(),
-        queryFn: getBanks,
-        select: data => data.banks
-    })
-    const { data: periods } = useQuery({
-        queryKey: KEYS.period.getAll(),
-        queryFn: getPeriods,
-        select: data => data.periods,
-    })
+    const { data: banks } = useBanks()
+    const { data: periods } = usePeriods()
 
-    const { mutateAsync: upsertOrderFn } = useMutation({
-        mutationFn: upsertOrder,
-        onSuccess: ({ order }) => {
-            push(`/order/${order.id}`)
-        }
-    })
+    const { mutateAsync: upsertOrderFn } = useUpsertOrder()
 
-    const handleCreate = async () => {
+    const handleCreate = () => {
         if (!banks?.length || !periods?.length) {
             return
         }
-        upsertOrderFn({ ...DEFAULT, transactions: [{ ...DEFAULT.transactions[0], bankId: banks?.[0]?.id ?? 0, periodId: periods?.[0]?.id ?? 0 }] })
+        const promise = upsertOrderFn({
+            ...defaultNewOrder({ bankId: banks?.[0].id, clientId: -1, companyId: -1 }),
+        }).then((resp) => {
+            push(`/order/${resp.order.id}`)
+        })
+
+        toast.promise(promise, { loading: "Criando nova ordem..." })
     }
 
     return (

@@ -1,6 +1,9 @@
-interface Cart {
+import { Transaction } from "../transaction/types"
+
+export interface Cart {
     id: number
     total: number
+    title: string
     supplierId: number
     createdAt: Date
     productsOnCart: {
@@ -12,7 +15,7 @@ interface Cart {
         product: Product
     }[]
     otherValues: OtherValue[]
-    transactions: Transaction[]
+    transaction: Transaction
     supplier: {
         id: number,
         name: string

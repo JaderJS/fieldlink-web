@@ -13,7 +13,7 @@ export default async function pageCartById({ params }: { params: Promise<{ id: s
     await Promise.all([
         queryClient.prefetchQuery({
             queryKey: KEYS.cart.getById(id),
-            queryFn: () => getCartById(id)
+            queryFn: getCartById
         }),
         queryClient.prefetchQuery({
             queryKey: KEYS.product.getAll(),

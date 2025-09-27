@@ -4,7 +4,7 @@ import { uploadArchive, type UpsertArchive, upsertArchive } from "../service/arc
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { KEYS, QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { Loader2 } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Button } from "@/components/ui/button"
@@ -27,7 +27,7 @@ const UpsertArchive = ({ connect, ...archive }: UpsertArchive) => {
     const { mutateAsync: upsertArchiveFn, isPending: isPendingUpsert } = useMutation({
         mutationFn: upsertArchive,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: KEYS.archive.getAll() })
+            queryClient.invalidateQueries({ queryKey: KEYS.archive.getAll({ transaction: { id: connect?.transaction?.id as number} }) })
         }
     })
 
@@ -53,21 +53,6 @@ const UpsertArchive = ({ connect, ...archive }: UpsertArchive) => {
                 })
             })
         }
-
-        upsertArchiveFn({
-            cuid: data.cuid,
-            title: data.title,
-            path: archive.path,
-            pathUrl: archive.pathUrl,
-            size: archive.size,
-            type: archive.type,
-            connect: {
-                transaction: {
-                    id: connect?.transaction?.id
-                }
-            }
-        })
-
 
     }
 

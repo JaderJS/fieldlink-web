@@ -2,6 +2,7 @@ import { api } from "@/core/api"
 import { KEYS } from "@/core/keys"
 import { QueryFunctionContext } from "@tanstack/react-query"
 import qs from 'qs'
+import { Archive } from "../types"
 
 const getArchives = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.archive.getAll>>) => {
     const [, filters] = ctx.queryKey
@@ -45,9 +46,15 @@ const uploadArchive = async (formData: FormData) => {
     return resp.data
 }
 
+const deleteArchive = async (cuid: string) => {
+    const resp = await api.delete(`/archive/${cuid}`)
+    return resp.data
+}
+
 export {
     getArchives,
     getArchiveById,
     upsertArchive,
-    uploadArchive
+    uploadArchive,
+    deleteArchive
 }

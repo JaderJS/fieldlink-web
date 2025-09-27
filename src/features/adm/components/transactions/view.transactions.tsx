@@ -1,5 +1,6 @@
 'use client'
-import { getCoreRowModel, getExpandedRowModel, getFilteredRowModel, getGroupedRowModel, useReactTable, RowSelectionState, GroupingState, RowPinningState, getPaginationRowModel } from "@tanstack/react-table"
+
+import { getCoreRowModel, getExpandedRowModel, getFilteredRowModel, getGroupedRowModel, useReactTable, RowSelectionState, GroupingState, RowPinningState, getPaginationRowModel, ExpandedRow, ExpandedState } from "@tanstack/react-table"
 import React from "react"
 import { z } from "zod"
 import { createColumnsWithZod, genDescribe } from "@/features/table/components/builder"
@@ -7,20 +8,21 @@ import { useFieldArray, UseFieldArrayReturn, useForm, UseFormReturn } from "reac
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form } from "@/components/ui/form"
 import { DataTable } from "@/features/table/components/table/render"
-import { createId } from "@paralleldrive/cuid2"
-import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
 import debounce from "lodash.debounce"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { KEYS } from "@/core/keys"
-import { getTransactions, upsertTransaction } from "@/features/adm/services/transaction.crud"
+import { deleteTransaction, getTransactions, upsertTransaction } from "@/features/adm/services/transaction.crud"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { getBgColorByWord } from "@/components/utils"
-import { getCompanies } from "../../services/company.crud"
+import { getCompanies } from "../../../company/services/company.crud"
 import Link from "next/link"
 import { DEFAULT_TRANSACTION_IN_VIEW } from "../../constants/transaction"
 import { getPeriods } from "../../services/period.crud"
+import { useLocalStorage } from 'usehooks-ts'
+import { getBanks } from "../../services/bank.crud"
+import { useTransactions } from "../../hooks/use.transactions"
 
 export const schema = z.object({
     rows: z.array(z.object({
@@ -50,17 +52,20 @@ export const schema = z.object({
 export type Schema = z.infer<typeof schema>
 
 export const ViewTransactions = () => {
+    const queryClient = useQueryClient()
 
-    const { data } = useQuery({
-        queryKey: KEYS.transaction.getAll(),
-        queryFn: getTransactions,
-        select: data => data.transactions
-    })
+    const { data: transactions } = useTransactions()
 
     const { data: periods } = useQuery({
         queryKey: KEYS.period.getAll(),
         queryFn: getPeriods,
         select: data => data.periods
+    })
+
+    const { data: banks } = useQuery({
+        queryKey: KEYS.bank.getAll(),
+        queryFn: getBanks,
+        select: data => data.banks
     })
 
     const { data: companies } = useQuery({
@@ -71,17 +76,20 @@ export const ViewTransactions = () => {
 
     const { mutate: upsertTransactionFn } = useMutation({
         mutationFn: upsertTransaction,
-        onSuccess: () => { }
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: KEYS.transaction.getAll() })
+        }
     })
 
     const form = useForm<Schema>({
         resolver: zodResolver(schema),
         mode: 'onBlur',
         defaultValues: {
-            rows: data
+            // rows: transactions
         }
     })
 
+    const [value, setValue, removeValue] = useLocalStorage<{ grouping?: Array<any>, expanded?: ExpandedState }>('view.transactions', {})
     const { fields, update, remove, append } = useFieldArray({ control: form.control, name: "rows", keyName: 'key' })
 
     const submitRow = (action: 'create' | 'update' | 'delete', data: z.infer<typeof schema>['rows'][number]) => {
@@ -89,16 +97,25 @@ export const ViewTransactions = () => {
         if (safe.error) {
             return
         }
-        if (['create', 'update'].includes(action)) {
+        if (['update'].includes(action)) {
             upsertTransactionFn(data)
+            return
+        } else if (['create'].includes(action)) {
+            const bankId = banks?.[0].id ?? 0
+            const periodId = periods?.[0].id ?? 0
+            const companyId = companies?.[0].id ?? 0
+            const res = { ...data, bankId, companyId }
+            upsertTransaction(res)
+        } else if (['delete'].includes(action)) {
+            upsertTransaction({ ...data, isDelete: true })
         }
-        console.log(action, data)
 
     }
 
     const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
-    const [grouping, setGrouping] = React.useState<GroupingState>([])
-    const [pagination, setPagination] = React.useState({ pageIndex: 0, pageSize: 5 })
+    const [expanded, setExpanded] = React.useState<ExpandedState>(value.expanded || {})
+    const [grouping, setGrouping] = React.useState<GroupingState>(value?.grouping || [])
+    const [pagination, setPagination] = React.useState({ pageIndex: 0, pageSize: 50 })
     const [rowPinning, setRowPinning] = React.useState<RowPinningState>({ top: [], bottom: [], })
 
     const submit = (data: Schema) => {
@@ -149,16 +166,16 @@ export const ViewTransactions = () => {
                     <Select
                         value={String(value)}
                     >
-                        <SelectTrigger>
+                        <SelectTrigger className="w-fit">
                             <SelectValue placeholder="Período" />
-                            <SelectContent>
-                                {periods?.map(({ id, name }) => (
-                                    <SelectItem key={id} value={String(id)}>{name}</SelectItem>
-                                ))}
-                            </SelectContent>
                         </SelectTrigger>
+                        <SelectContent>
+                            {periods?.map(({ id, name }) => (
+                                <SelectItem key={id} value={String(id)}>{name}</SelectItem>
+                            ))}
+                        </SelectContent>
                     </Select>
-                )
+                ),
             },
             bankId: {
                 header: () => <>Banco</>,
@@ -179,9 +196,9 @@ export const ViewTransactions = () => {
                     debounceRow('update', value as any)
                     form.handleSubmit(debounceSave)()
                 },
-                onRemove: (rowIndex) => {
+                onRemove: ({ rowIndex, row }) => {
                     remove(rowIndex)
-                    debounceRow('delete', { id: rowIndex } as any)
+                    submitRow('delete', row)
                     form.handleSubmit(debounceSave)()
                 },
             }
@@ -210,9 +227,9 @@ export const ViewTransactions = () => {
             grouping,
             pagination,
             rowPinning,
+            expanded,
         },
         getRowId: ({ id }) => String(id),
-        onGroupingChange: setGrouping,
         getCoreRowModel: getCoreRowModel(),
         getGroupedRowModel: getGroupedRowModel(),
         getExpandedRowModel: getExpandedRowModel(),
@@ -221,6 +238,20 @@ export const ViewTransactions = () => {
         onRowSelectionChange: setRowSelection,
         onPaginationChange: setPagination,
         onRowPinningChange: setRowPinning,
+        onExpandedChange: (updater) => {
+            setExpanded((prevExpanded) => {
+                const newExpanded = typeof updater === 'function' ? updater(prevExpanded) : updater
+                setValue((prev) => ({ ...prev, expanded: newExpanded }))
+                return newExpanded
+            })
+        },
+        onGroupingChange: (updater) => {
+            setGrouping((prevGrouping) => {
+                const newGrouping = typeof updater === 'function' ? updater(prevGrouping) : updater
+                setValue((prev) => ({ ...prev, grouping: newGrouping }))
+                return newGrouping
+            })
+        },
         autoResetPageIndex: false,
         autoResetExpanded: false,
         meta: {
@@ -242,10 +273,8 @@ export const ViewTransactions = () => {
     })
 
     return (
-        <>
-            <Form {...form}>
-                <DataTable table={table} columns={columns} />
-            </Form>
-        </>
+        <Form {...form}>
+            <DataTable table={table} columns={columns} />
+        </Form>
     )
 }

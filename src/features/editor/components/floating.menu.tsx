@@ -3,7 +3,8 @@
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
-import { BubbleMenu, Editor, FloatingMenu } from "@tiptap/react"
+import { Editor } from "@tiptap/react"
+import { FloatingMenu } from "@tiptap/react/menus"
 import { Bold, ChevronDown, Code, Dot, Heading1, Heading2, Heading3, Image, Italic, ListOrdered, Strikethrough, Text, Type } from "lucide-react"
 import { ReactNode, useCallback } from "react"
 

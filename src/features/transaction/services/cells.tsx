@@ -4,11 +4,11 @@ import { format, formatDistanceToNow } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { Column, Row, Table } from "@tanstack/react-table"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Badge, ChevronDown, ChevronsUpDown, ChevronUp, MoreHorizontal, ShoppingBag, ShoppingBasket, Trash, Wrench } from "lucide-react"
+import { CalendarIcon, ChevronDown, ChevronsUpDown, ChevronUp, MoreHorizontal, Package, ShoppingBag, ShoppingBasket, Trash, Wrench } from "lucide-react"
 import { ChangeEvent, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
-import { KEYS, QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { getBgColorByWord, getBgColorByWord_, getColorBgByFirstLetter } from "@/components/utils"
 import { toast } from "sonner"
 import { useAuth } from "@/providers/auth"
@@ -21,6 +21,15 @@ import { Editor } from "@/features/editor"
 import { upsertTransaction } from "@/features/adm/services/transaction.crud"
 import { getBanks } from "@/features/adm/services/bank.crud"
 import { getPeriods } from "@/features/adm/services/period.crud"
+import { Transaction } from "@/features/transaction/types"
+import { NumberField, Input as InputAria } from "react-aria-components"
+import { useUpsertTransaction } from "../hooks/useUpsertTransaction"
+import { RiMoneyCnyBoxLine, RiOrderPlayFill, RiShakeHandsLine } from "@remixicon/react"
+import { QuestionMarkIcon } from "@radix-ui/react-icons"
+import { Badge } from "@/components/ui/badge"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
 // import { Editor } from "../editor/editor"
 
 interface DefaultCellProps<T> {
@@ -43,7 +52,6 @@ const CellExpand = <T,>({ row }: DefaultCellProps<Transaction>) => {
 
 const CellIndex = <T,>({ getValue, row }: DefaultCellProps<Transaction>) => {
 
-    const transaction = row.original
     const id = getValue()
     const index = row.index
 
@@ -63,67 +71,44 @@ const CellIndex = <T,>({ getValue, row }: DefaultCellProps<Transaction>) => {
 
 const CellTitle = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
 
-    const queryClient = useQueryClient()
-
     const [value, setValue] = useState(getValue())
     const [isEditing, setIsEditing] = useState(false)
 
-    const transaction = row.original
-    const { mutateAsync: upsertTransactionFn } = useMutation({
-        mutationFn: upsertTransaction,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
-        }
-    })
+    const { mutate: upsertTransactionFn } = useUpsertTransaction()
 
-    const onBlur = (e: ChangeEvent<HTMLInputElement>) => {
-        const promise = upsertTransactionFn({ ...transaction, title: value })
-        toast.promise(promise, { loading: 'Carregando alterações...' })
+    const handleBlur = (e: ChangeEvent<HTMLInputElement>) => {
+        upsertTransactionFn({ ...row.original, title: value })
         setIsEditing(false)
     }
 
-    const onChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         setValue(e.target.value)
     }
 
     return (
-        <div className="cursor-pointer" onClick={() => setIsEditing(true)}>
-            {isEditing ? <Input
-                className="max-w-sm"
-                autoFocus
-                onBlur={onBlur}
-                onChange={onChange}
-                value={value}
-            /> :
-                <span>{value}</span>
-            }
-        </div>
+        <Input
+            value={value}
+            onBlur={handleBlur}
+            onChange={handleChange}
+            className="border-0 shadow-none focus:ring-0 outline-none"
+        />
     )
 }
 
 const CellSwitch = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
 
-    const queryClient = useQueryClient()
+    const { mutate: upsertTransactionFn } = useUpsertTransaction()
 
-    const [value, setValue] = useState<boolean>(getValue())
-
-    const transaction = row.original
-    const { mutateAsync: upsertTransactionFn } = useMutation({
-        mutationFn: upsertTransaction,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
-        }
-    })
-
-    const onCheckedChange = () => {
-        const promise = upsertTransactionFn({ ...transaction, billed: !value })
-        toast.promise(promise, { loading: 'Carregando alterações...' })
-
-        setValue((prev) => !prev)
+    const handleCheck = (value: boolean) => {
+        upsertTransactionFn({ ...row.original, billed: value })
     }
 
     return (
-        <Switch defaultChecked={value} onCheckedChange={onCheckedChange} checked={value} />
+        <Switch
+            className="data-[state=checked]:bg-emerald-600"
+            onCheckedChange={handleCheck}
+            checked={getValue()}
+        />
     )
 }
 
@@ -145,60 +130,38 @@ const CellLastUpdatedAt = <T,>({ getValue, row, table }: DefaultCellProps<T>) =>
 
 const CellMoney = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
 
-    const queryClient = useQueryClient()
-    const [value, setValue] = useState<number>(getValue())
-
-    const transaction = row.original
-    const { mutateAsync: upsertTransactionFn } = useMutation({
-        mutationFn: upsertTransaction,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
-        }
-    })
-
-    const onCallback = (value: number) => {
-        const promise = upsertTransactionFn({ ...transaction, value: value })
-        toast.promise(promise, { loading: 'Carregando alterações...' })
-    }
-
     return (
-        <div>
-            {/* <InputMoney
-                type="currency"
-                value={value}
-                onChange={(e: any) => setValue(Number(e.target.value))}
-                onCallback={onCallback}
-                className={cn("border-none shadow-none font-bold", transaction.type === 'INPUT' ? "text-emerald-500" : "text-red-400")}
-            /> */}
-        </div>
+        <NumberField
+            value={Math.abs(getValue())}
+            isReadOnly
+            formatOptions={{ currency: "BRL", style: "currency" }}
+        >
+            <InputAria />
+        </NumberField>
     )
 }
 
 const CellSelect = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
 
-    const queryClient = useQueryClient()
 
     const [value, setValue] = useState<'INPUT' | 'OUTPUT'>(getValue())
-    const transaction = row.original
 
-    const { mutateAsync: upsertTransactionFn } = useMutation({
-        mutationFn: upsertTransaction,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
-        }
-    })
+    const { mutate: upsertTransactionFn } = useUpsertTransaction()
 
     const onChange = (value: string) => {
         setValue(value as any)
-        const promise = upsertTransactionFn({ ...transaction, type: value })
-        toast.promise(promise, { loading: 'Carregando alterações...' })
+        upsertTransactionFn({ ...row.original, type: value })
     }
 
     const isGrouped = row.getIsGrouped()
 
+
     return (
         <>
-            {!isGrouped && <Select defaultValue={value} onValueChange={onChange}>
+            {!isGrouped && <Select
+                value={value}
+                onValueChange={onChange}
+            >
                 <SelectTrigger
                     className={cn('dark:text-black', value === 'INPUT' && "bg-emerald-300", value === 'OUTPUT' && "bg-red-300")}
                 >
@@ -220,36 +183,55 @@ const CellSelect = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>)
 
 const CellDate = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
 
-    const queryClient = useQueryClient()
+    const [date, setDate] = useState<Date>(getValue())
 
-    const [value, setValue] = useState<Date>(getValue())
-    const transaction = row.original
+    const { mutate: upsertTransactionFn } = useUpsertTransaction()
 
-    const { mutateAsync: upsertTransactionFn } = useMutation({
-        mutationFn: upsertTransaction,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
-        }
-    })
-
-    const onChange = (date: Date) => {
-        const promise = upsertTransactionFn({ ...transaction, fromAt: date })
-        toast.promise(promise, { loading: 'Carregando alterações...' })
-        setValue(date)
+    const handleChange = (date?: Date) => {
+        if (!date) return
+        upsertTransactionFn({ ...row.original, fromAt: date })
+        setDate(date)
     }
 
     return (
-        <InputCalendar value={value} onChange={onChange} />
+        <>
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Button
+                        variant={"outline"}
+                        className={cn(
+                            "w-fit pl-3 text-left font-normal",
+                            !date && "text-muted-foreground"
+                        )}
+                    >
+                        {date ? (
+                            format(date, "P", { locale: ptBR })
+                        ) : (
+                            <span>Selecione a data</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={handleChange}
+                        disabled={(date) =>
+                            date > new Date("2100-01-01") || date < new Date("1900-01-01")
+                        }
+                        captionLayout="dropdown"
+                    />
+                </PopoverContent>
+            </Popover>
+        </>
     )
 }
 
 const CellBank = <T,>({ getValue, column, row, table }: DefaultCellProps<Transaction>) => {
 
-    const queryClient = useQueryClient()
-
     const bank = getValue()
 
-    const transaction = row.original
     const { data: banks } = useQuery({
         queryKey: KEYS.bank.getAll(),
         queryFn: getBanks,
@@ -257,26 +239,18 @@ const CellBank = <T,>({ getValue, column, row, table }: DefaultCellProps<Transac
         initialData: { banks: [] }
     })
 
-    const { mutateAsync: upsertTransactionFn } = useMutation({
-        mutationFn: upsertTransaction,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
-        }
-    })
+    const { mutate: upsertTransactionFn } = useUpsertTransaction()
 
-    const onChange = (value: string) => {
-        const promise = upsertTransactionFn({ ...transaction, bankId: value })
-        toast.promise(promise, { loading: 'Carregando alterações...' })
+    const handleChange = (value: string) => {
+        upsertTransactionFn({ ...row.original, bankId: value })
     }
 
     return (
         <>
-            {/* <SelectCreatable
-                defaultValue={[`${bank.id}`]}
-                options={banks?.map(({ id, name }) => ({ value: `${id}`, label: name }))}
-                onValueChange={(values) => onChange(values[0])}
-            /> */}
-            <Select defaultValue={`${bank.id}`} onValueChange={(value) => onChange(value)}>
+            <Select
+                value={`${bank.id}`}
+                onValueChange={handleChange}
+            >
                 <SelectTrigger>
                     <SelectValue placeholder="Selecione o período" />
                 </SelectTrigger>
@@ -300,7 +274,7 @@ const CellActions = <T,>({ row }: DefaultCellProps<Transaction>) => {
     const { mutateAsync: upsertTransactionFn } = useMutation({
         mutationFn: upsertTransaction,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEY.adm.getTransactions] })
+            queryClient.invalidateQueries({ queryKey: KEYS.transaction.getAll() })
         }
     })
 
@@ -321,12 +295,13 @@ const CellActions = <T,>({ row }: DefaultCellProps<Transaction>) => {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                 <DropdownMenuItem
-                    disabled={!hasPermission(user, 'transactions', 'delete', transaction)}
+                    // disabled={!hasPermission(user, 'transactions', 'delete', transaction)}
                     onClick={handleDelete}
                 >
                     <Trash /> Deletar?
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled className="text-xs">há {formatDistanceToNow(transaction.updatedAt, { locale: ptBR })}</DropdownMenuItem>
+                <DropdownMenuItem disabled className="text-xs">editado há {formatDistanceToNow(transaction.updatedAt, { locale: ptBR })}</DropdownMenuItem>
+                <DropdownMenuItem disabled className="text-xs">criado há {formatDistanceToNow(transaction.createdAt, { locale: ptBR })}</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     )
@@ -334,41 +309,18 @@ const CellActions = <T,>({ row }: DefaultCellProps<Transaction>) => {
 
 const CellPeriod = <T,>({ getValue, column, row, table }: DefaultCellProps<Transaction>) => {
 
-    const queryClient = useQueryClient()
-
-    const [value, setValue] = useState<string>(getValue())
-    const { data: periods, isFetched } = useQuery({ queryKey: KEYS.period.getAll(), queryFn: getPeriods })
-
-    const { mutateAsync: upsertTransactionPeriodFn } = useMutation({
-        mutationFn: upsertTransaction,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: KEYS.transaction.getAll() })
-        }
-    })
-
-    const transaction = row.original as Transaction
-
-    const onChange = (value: string) => {
-        const promise = upsertTransactionPeriodFn({ transactionId: transaction.id, periodName: value })
-        toast.promise(promise, { loading: 'Carregando alterações...' })
-    }
-    const isGrouped = row.getIsGrouped()
+    const periods = getValue() as string[]
 
     return (
-        <>
-            {isFetched && !isGrouped && <Select defaultValue={value} onValueChange={(value) => onChange(value)}>
-                <SelectTrigger>
-                    <SelectValue placeholder="Selecione o período" />
-                </SelectTrigger>
-                <SelectContent>
-                    {periods?.periods.map(({ id, name }) => (
-                        <SelectItem key={id} value={name}>{name}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>}
-            {isFetched && isGrouped && <span>{value}</span>}
-        </>
+        <div className="flex flex-col gap-1 line-clamp-2">
+            {periods.map((p, idx) => (
+                <Badge key={idx} variant="outline" className="text-xs">
+                    {p}
+                </Badge>
+            ))}
+        </div>
     )
+
 }
 
 const CellClient = <T,>({ getValue, column, row, table }: DefaultCellProps<Transaction>) => {
@@ -409,37 +361,25 @@ const SubComponent = <T,>({ row }: { row: Row<Transaction> }) => {
 }
 
 const CellViewMore = <T,>({ row }: { row: Row<Transaction> }) => {
-    // const transaction = row.original
-    // const isService = !!transaction.service?.id
-    // const isCart = !!transaction.cart?.id
-    // const isOrder = !!transaction.order?.id
-    // const hasClient = (isService || isCart || isOrder) && (!!transaction.service?.client || !!transaction.cart?.supplier || !!transaction.order?.client)
-    // const installments = transaction.groupTransactions?.map((t, index) => ({
-    //     n: index + 1,
-    //     value: t.value,
-    //     slug: `${index + 1}/${transaction.groupTransactions?.length}`
-    // })) ?? []
 
-    // const order = transaction.order
-    // const service = transaction.service
-    // const cart = transaction.cart
-    // const client = order?.client.name || service?.client.name || cart?.supplier.name
-    // const name = client
-    //     ?.split(" ")
-    //     // .filter((_, index) => (index > 0 || !!cart))
-    //     .join(" ")
-    //     .toUpperCase() || "OUTRO"
+    const isMobile = useIsMobile
+    const hasOrder = row.original.orderId
+    const hasCart = row.original.cartId
 
-
-    const sizeIcons = 16
+    const client = row.original.order?.client.name
+    const supplier = row.original.cart?.supplier.name
 
     return (
         <div className="flex flex-row gap-y-2 gap-x-1 items-center">
-            {/* {installments.length > 0 && <div className="flex flex-col">{installments.map(({ slug }) => (<span>{slug}</span>))}</div>}
-            {isService && <Wrench size={sizeIcons} />}
-            {isCart && <ShoppingBasket size={sizeIcons} />}
-            {isOrder && <ShoppingBag size={sizeIcons} />}
-            {hasClient && <Badge style={{ backgroundColor: getBgColorByWord_(name) }} className={cn("text-[0.65rem] truncate w-[80px] overflow-hidden whitespace-nowrap")}>{name}</Badge>} */}
+            {!hasOrder && !hasCart && <QuestionMarkIcon />}
+            {hasOrder && <>
+                <RiShakeHandsLine />
+                {!isMobile && <Badge className="text-xs w-20 line-clamp-1">{String(client).slice(0, 12)}</Badge>}
+            </>}
+            {hasCart && <>
+                <Package />
+                {!isMobile && <Badge className="text-xs">{String(supplier).slice(0, 12)}</Badge>}
+            </>}
         </div>
     )
 }

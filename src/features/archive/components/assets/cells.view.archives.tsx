@@ -6,10 +6,11 @@ import { Column, Row, Table } from "@tanstack/react-table"
 import Link from "next/link"
 import { MoreHorizontal, Trash } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { KEYS, QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { upsertArchive } from "../../service/archive.service"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
+import { Archive } from "../../types"
 
 interface DefaultCellProps<T> {
     getValue: Function

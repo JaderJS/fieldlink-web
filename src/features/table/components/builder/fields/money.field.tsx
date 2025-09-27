@@ -15,13 +15,16 @@ const RenderField: React.FC<{ context: FormFieldInstance }> = ({ context: { path
                 <FormItem>
                     <FormControl>
                         <NumberField
+                            className={"w-fit"}
                             onChange={(value) => {
                                 field.onChange(value)
                                 const newData = getValues(rowPath)
                                 meta?.onUpdate?.({ rowIndex: String(rowIndex), columnId: columnId, value: newData })
                             }}
                             value={field.value}
-                            formatOptions={{}}>
+                            formatOptions={{
+                                currency: "BRL", style: "currency"
+                            }}>
                             <InputAria className={"border-0 shadow-none focus-visible:ring-0 outline-none"} />
                         </NumberField>
                     </FormControl>

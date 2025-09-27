@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { useMutation } from "@tanstack/react-query"
 import { upsertDoc } from "../services/crud"
 import { useRouter } from "next/navigation"
-import { DEFAULT } from "../constants/new.doc"
+import { DEFAULT_NEW_DOC } from "../constants/new.doc"
 
 export const CreateNewDoc = () => {
     const { push } = useRouter()
@@ -16,7 +16,8 @@ export const CreateNewDoc = () => {
 
 
     const handleCreateNewDoc = () => {
-        upsertDocFn(DEFAULT)
+        console.log(DEFAULT_NEW_DOC)
+        upsertDocFn(DEFAULT_NEW_DOC)
     }
 
     return (

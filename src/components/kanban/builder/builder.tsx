@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Plus } from "lucide-react"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { getDatabase, upsertKanbanForm } from "@/functions/kanban"
-import { QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { ChangeEvent, useEffect } from "react"
 import { Board } from "./types/board.types"
 import { Input } from "@/components/ui/input"
@@ -21,7 +21,11 @@ import { Input } from "@/components/ui/input"
 
 const KanbanBuilder = ({ boardId }: { boardId?: string }) => {
 
-    const { data } = useQuery({ queryKey: [QUERY_KEY.getDatabase, { _id: boardId }], enabled: !!boardId, queryFn: getDatabase })
+    const { data } = useQuery({
+        queryKey: KEYS.database.getById(boardId!),
+        enabled: !!boardId,
+        queryFn: getDatabase
+    })
     const { mutateAsync: upsertKanban } = useMutation({ mutationFn: upsertKanbanForm })
     const { board, setBoard, boardUpdate, addColumn, selectColumnFn } = useFormBuilder()
 
@@ -67,8 +71,8 @@ const KanbanBuilder = ({ boardId }: { boardId?: string }) => {
             columns: board.columns.map(({ _id, title, cards, ...column }) => ({
                 _id,
                 title,
-                cards: cards.map(({ _id, title, ...card }) => ({ _id, title, fields:column.fields })),
-                fields: column.fields   
+                cards: cards.map(({ _id, title, ...card }) => ({ _id, title, fields: column.fields })),
+                fields: column.fields
             })),
         }))
     }, [data])

@@ -1,13 +1,25 @@
+import { KEYS } from "@/core/keys"
+import { getQueryClient } from "@/core/ssr"
 import { ViewOrders } from "@/features/order/components/view.order"
 import { getOrders } from "@/features/order/services/crud"
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 
 export default async function ViewOrder() {
 
-    const data = await getOrders()
+    const queryClient = getQueryClient()
+
+    await Promise.all([
+        queryClient.fetchQuery({
+            queryKey: KEYS.order.getAll(),
+            queryFn: getOrders
+        }),
+    ])
 
     return (
         <>
-            <ViewOrders orders={data.orders} />
+            <HydrationBoundary state={dehydrate(queryClient)}>
+                <ViewOrders />
+            </HydrationBoundary>
         </>
     )
 }

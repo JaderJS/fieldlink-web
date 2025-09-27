@@ -95,7 +95,7 @@ export const ViewTable = () => {
                     debounceRow('update', value as any)
                     form.handleSubmit(debounceSave)()
                 },
-                onRemove: (rowIndex) => {
+                onRemove: ({ rowIndex }) => {
                     remove(rowIndex)
                     debounceRow('delete', { id: rowIndex } as any)
                     form.handleSubmit(debounceSave)()

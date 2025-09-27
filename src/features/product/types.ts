@@ -4,17 +4,13 @@ interface Product {
     pictureUrl?: string
     price: number
     cost: number
-    // discountType: "NONE" | "PERCENT" | "AMOUNT"
-    // discountValue: number
     stock: number
-    // categoryId: number
     unity: "und" | "m" | "l" | "g"
-    // createdAt: Date
-    // updatedAt: Date
-    // createCuid: string
-    // updatedCuid: string
+    createdAt: Date
+    updatedAt: Date
     histories: HistoryProduct[]
     categories: CategoryProduct[]
+    group: string
     salesOnProduct: {
         saleId: number
         productId: number
@@ -38,4 +34,4 @@ interface CategoryProduct {
     name: string
 }
 
-type ProductWithOptionalOrder = Omit<Product, 'salesOnProduct' | 'categories' | 'histories' | 'unity'> & Partial<{ order: { price: number, quantity: number } }>
+type ProductWithOptionalOrder = Omit<Product, 'salesOnProduct' | 'histories' | 'unity' | "createdAt" | "updatedAt"> & Partial<{ order: { price: number, quantity: number } }>

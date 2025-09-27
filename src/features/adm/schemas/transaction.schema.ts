@@ -16,6 +16,7 @@ export const upsertTransactionSchema = z.object({
     serviceId: z.coerce.number().optional(),
     companyId: z.coerce.number(),
     bankId: z.coerce.number(),
+    hasNotify: z.coerce.boolean(),
     content: z.string().default(DEFAULT_CONTENT_IN_TRANSACTION),
 })
 

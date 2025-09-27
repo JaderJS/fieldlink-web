@@ -1,5 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table"
-import { CellActions, CellCategory, CellImage, CellIndex, CellMoney, CellOrder, } from "../components/cell"
+import { CellActions, CellCategories, CellImage, CellIndex, CellMoney, CellOrder, } from "../components/cell"
 
 const columnHelper = createColumnHelper<ProductWithOptionalOrder>()
 
@@ -27,6 +27,10 @@ export const columns = [
         header: 'Valor',
         cell: CellMoney,
         enableGrouping: false
+    }),
+    columnHelper.accessor('categories.name', {
+        header: 'Categoria',
+        cell: CellCategories
     }),
     columnHelper.display({
         header: 'Ações',

@@ -1,6 +1,7 @@
 import { api } from "@/core/api"
 import { QueryFunctionContext } from "@tanstack/react-query"
 import { string } from "zod"
+import { Transaction } from "../types"
 
 
 export interface Service {

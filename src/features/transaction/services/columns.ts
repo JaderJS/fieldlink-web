@@ -1,6 +1,7 @@
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table"
 import { CellActions, CellBank, CellClient, CellDate, CellExpand, CellIndex, CellLastUpdatedAt, CellLastUpdatedBy, CellMoney, CellPeriod, CellSelect, CellSwitch, CellTitle, CellViewMore } from "./cells"
 import { formatToBRL } from "@/functions/utils"
+import { Transaction } from "@/features/transaction/types"
 // import { formatToBRL } from "../utils"
 
 const columnHelper = createColumnHelper<Transaction>()
@@ -14,14 +15,7 @@ export const columns = [
         header: "#",
         cell: CellIndex,
         enableGrouping: false,
-        aggregationFn: 'count'
-    }),
-    columnHelper.accessor('period.name', {
-        header: 'Período',
-        cell: CellPeriod,
-        meta: {
-            enableDuplicateInGrouping: true
-        },
+        aggregationFn: 'extent'
     }),
     columnHelper.accessor('title', {
         header: 'Titulo',
@@ -36,24 +30,19 @@ export const columns = [
         header: 'Banco',
         cell: CellBank
     }),
-    columnHelper.accessor('billed', {
-        header: 'Faturado?',
-        cell: CellSwitch
+    columnHelper.accessor((row) => {
+        const periods = row.installments.map(i => i.period.name)
+        return periods
+    }, {
+        id: 'period',
+        header: 'Período',
+        cell: CellPeriod,
     }),
-    columnHelper.accessor('fromAt', {
-        header: "Data",
-        cell: CellDate
-    }),
-    columnHelper.accessor('value', {
-        header: "Valor",
+    columnHelper.accessor('total', {
+        header: "Total",
         cell: CellMoney,
         enableGrouping: false,
-        aggregationFn: (columnValues, rows) => {
-            return rows
-                .filter(row => row.original?.billed)
-                .reduce((acc, row) => acc + row.original.value, 0)
-        },
-        aggregatedCell: ({ getValue, row }) => `Total parcial ${formatToBRL(getValue())}`
+        aggregatedCell: ({ getValue, row }) => `Balanço ${formatToBRL(getValue())}`
     }),
     columnHelper.display({
         header: 'Mais',

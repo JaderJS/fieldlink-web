@@ -2,6 +2,7 @@ import { api } from "@/core/api"
 import { UserProps } from "./user"
 import { QueryFunctionContext } from "@tanstack/react-query"
 import { FieldsType } from "@/components/kanban/builder/types/field.types"
+import { KEYS } from "@/core/keys"
 
 const upsertKanbanForm = async (body: any) => {
     const resp = await api.post(`/database/`, body)
@@ -50,7 +51,7 @@ export interface ResponseGetDatabase {
     database: Database
 }
 
-const getDatabase = async (ctx: QueryFunctionContext<[string, { _id?: string }]>) => {
+const getDatabase = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.database.getById>>) => {
     const [_key, { _id }] = ctx.queryKey
     const resp = await api.get<ResponseGetDatabase>(`/database/${_id}`)
     return resp.data

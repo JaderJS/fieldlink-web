@@ -14,6 +14,7 @@ import { rowSelectDefault } from "../services/utils"
 import { updateRow } from "../core/row.update"
 import { pinDefault } from "../core/utils"
 import { DataTable } from "@/features/table/components/table/render"
+import { useProducts } from "../hooks/use.products"
 
 interface ViewProductsProps {
     products: ProductWithOptionalOrder[]
@@ -25,23 +26,7 @@ interface ViewProductsProps {
 export const ViewProducts = ({ products, enableQuery = true, onCallback, onSelect }: ViewProductsProps) => {
     const queryClient = useQueryClient()
 
-    const { data: productsQuery } = useQuery<{ products: ProductWithOptionalOrder[] }>({
-        queryKey: KEYS.product.getAll(),
-        queryFn: getProducts,
-        initialData: { products },
-        select: data => {
-            const map = new Map(products.map(p => [p.id, { quantity: p.order?.quantity, price: p.order?.price }]))
-            return {
-                products: data.products.map(p => ({
-                    ...p,
-                    order: {
-                        quantity: map.get(p.id)?.quantity ?? 0,
-                        price: map.get(p.id)?.price ?? 0
-                    }
-                }))
-            }
-        }
-    })
+    const { data: productsQuery } = useProducts({ initialValues: products })
 
     const { mutateAsync: upsertProductFn } = useMutation({
         mutationFn: upsertProduct,
@@ -101,9 +86,6 @@ export const ViewProducts = ({ products, enableQuery = true, onCallback, onSelec
 
     return (
         <>
-            <UpsertProductDialog title="Produto">
-                <Button> Novo produto</Button>
-            </UpsertProductDialog>
             <DataTable table={table} columns={columns} />
         </>
     )

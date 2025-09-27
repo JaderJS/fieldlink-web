@@ -1,6 +1,8 @@
-interface Property {
+import { Client } from "../client/type"
+
+export interface Property {
     id: number
-    title: number
+    title: string
     clientId: number
     city: string
     updateAt: Date

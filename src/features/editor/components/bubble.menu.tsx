@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { BubbleMenu, Editor } from "@tiptap/react"
+import { Editor } from "@tiptap/react"
+import { BubbleMenu } from "@tiptap/react/menus"
 import { Bold, ChevronDown, Code, Italic, Strikethrough, Text } from "lucide-react"
 
 interface MenuProps {
@@ -36,7 +37,7 @@ export const Menu = ({ editor }: MenuProps) => {
                     onClick={() => editor.chain().focus().toggleBold().run()}
                     size={'icon'}
                 >
-                    <Bold strokeWidth={3}/>
+                    <Bold strokeWidth={3} />
                 </Button>
                 <Button className="" variant={"ghost"} onClick={() => editor.chain().focus().toggleItalic().run()} size={'icon'}><Italic /></Button>
                 <Button className="" variant={"ghost"} onClick={() => editor.chain().focus().setStrike().run()} size={'icon'}><Strikethrough /></Button>

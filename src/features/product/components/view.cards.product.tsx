@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import Image from "next/image"
 import Link from "next/link"
-import { getProductById, getProducts, upsertProduct } from "../services/crud"
+import { getProducts, upsertProduct } from "../services/crud"
 import { DEFAULT_NEW_PRODUCT } from "../constants/new.product"
 import { KEYS } from "@/core/keys"
+import { CardsProvider, ContainerCards, GroupBodyCards, GroupHeaderCards, HeaderContainer } from "@/features/card"
 
 export const ViewCardProducts = () => {
 
@@ -19,7 +20,7 @@ export const ViewCardProducts = () => {
     const { data: products } = useQuery({
         queryKey: KEYS.product.getAll(),
         queryFn: getProducts,
-        select: data => data.products
+        select: data => data.products.map((product) => ({ ...product, title: product.name }))
     })
 
     const { mutateAsync: upsertProductFn } = useMutation({
@@ -38,72 +39,108 @@ export const ViewCardProducts = () => {
         return ((latestPrice - oldestPrice) / (oldestPrice)) * 100
     }
 
+    type CardType = NonNullable<typeof products>[number]
+
     return (
         <>
             <section className="pb-2">
-                <Button
-                    className="w-full"
-                    onClick={() => upsertProductFn(DEFAULT_NEW_PRODUCT)}
-                >
-                    Novo produto
-                </Button>
+
             </section>
-            <section className="grid grid-cols-3 lg:grid-cols-6 gap-4">
-                {products?.map((product) => (
-                    <Link key={product.id} href={`/product/${product.id}`} >
-                        <Card className="hover:scale-101 transition-all h-full flex flex-col">
-                            <CardHeader>
-                                <CardTitle className="line-clamp-2">{product.name}</CardTitle>
-                                <CardDescription className="line-clamp-1">{product.name}</CardDescription>
-                                <div className="flex gap-1">
-                                    {product.categories?.slice(0, 2)?.map(({ name, id }) => (
-                                        <Badge key={id} className={cn("text-xs truncate", getBgColorByWord(name))}>
-                                            {name}
-                                        </Badge>
+            <section>
+                {products?.length && <CardsProvider
+                    initialCards={products}
+                >
+                    <HeaderContainer>
+                        <Button
+                            className="w-full"
+                            onClick={() => upsertProductFn(DEFAULT_NEW_PRODUCT)}
+                        >
+                            Novo produto
+                        </Button>
+                    </HeaderContainer>
+                    <ContainerCards<CardType>>
+                        {([group, products]) => (
+                            <div key={group}>
+                                <GroupHeaderCards
+                                    className="capitalize"
+                                    itemCount={products.length}
+                                    groupKey={group}
+                                >
+                                    {group}
+                                </GroupHeaderCards>
+                                <div className="grid grid-cols-4 gap-2">
+                                    {products.map((product) => (
+                                        <GroupBodyCards key={product.id} groupKey={group}>
+                                            <CardProduct product={product} />
+                                        </GroupBodyCards>
                                     ))}
                                 </div>
-                            </CardHeader>
-                            <CardContent className="relative aspect-square p-2 flex-1">
-                                {product.pictureUrl && (
-                                    <Image
-                                        alt={product.name}
-                                        src={product.pictureUrl}
-                                        fill
-                                        className="object-contain p-2"
-                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    />
-                                )}
-                            </CardContent>
-                            <CardFooter className="p-4 pt-2 flex flex-col gap-2">
-                                <div className="flex justify-between items-center w-full">
-                                    <span className="text-sm font-bold text-green-600">
-                                        {new Intl.NumberFormat('pt-BR', {
-                                            style: 'currency',
-                                            currency: 'BRL'
-                                        }).format(product.price)}
-                                    </span>
-                                    <span className="text-xs text-muted-foreground line-through">
-                                        {new Intl.NumberFormat('pt-BR', {
-                                            style: 'currency',
-                                            currency: 'BRL'
-                                        }).format(product.cost)}
-                                    </span>
-                                </div>
-
-                                <div className="flex justify-between items-center w-full">
-                                    <span className={`text-xs ${product.stock > 0 ? 'text-blue-600' : 'text-red-600'}`}>
-                                        {product.stock > 0 ? `${product.stock} em estoque` : 'Esgotado'}
-                                    </span>
-                                </div>
-
-                                <span className="text-xs text-muted-foreground truncate">
-                                    {`Unidade: ${product.stock}`}
-                                </span>
-                            </CardFooter>
-                        </Card>
-                    </Link>
-                ))}
+                            </div>
+                        )}
+                    </ContainerCards>
+                </CardsProvider>}
             </section>
         </>
+    )
+}
+
+const CardProduct = ({ product }: { product: Product }) => {
+    return (
+        <Card className="h-full flex flex-col">
+            <CardHeader>
+                <CardTitle className="line-clamp-2">{product.name}</CardTitle>
+                <CardDescription className="line-clamp-1">{product.name}</CardDescription>
+                <div className="flex gap-1">
+                    {product.categories?.slice(0, 2)?.map(({ name, id }) => (
+                        <Badge key={id} className={cn("text-xs truncate", getBgColorByWord(name))}>
+                            {name}
+                        </Badge>
+                    ))}
+                </div>
+            </CardHeader>
+            <CardContent className="relative aspect-square p-2 flex-1">
+                {product.pictureUrl && (
+                    <Image
+                        alt={product.name}
+                        src={product.pictureUrl}
+                        fill
+                        className="object-contain p-2"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                )}
+            </CardContent>
+            <CardFooter className="p-4 pt-2 flex flex-col gap-2">
+                <div className="flex justify-between items-center w-full">
+                    <span className="text-sm font-bold text-green-600">
+                        {new Intl.NumberFormat('pt-BR', {
+                            style: 'currency',
+                            currency: 'BRL'
+                        }).format(product.price)}
+                    </span>
+                    <span className="text-xs text-muted-foreground line-through">
+                        {new Intl.NumberFormat('pt-BR', {
+                            style: 'currency',
+                            currency: 'BRL'
+                        }).format(product.cost)}
+                    </span>
+                </div>
+
+                <div className="flex justify-between items-center w-full">
+                    <span className={`text-xs ${product.stock > 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                        {product.stock > 0 ? `${product.stock} em estoque` : 'Esgotado'}
+                    </span>
+                </div>
+
+                <span className="text-xs text-muted-foreground truncate">
+                    {`Unidade: ${product.stock}`}
+                </span>
+
+                <Button variant={"ghost"} className="w-full" asChild>
+                    <Link href={`/product/${product.id}`}>
+                        Ver mais
+                    </Link>
+                </Button>
+            </CardFooter>
+        </Card>
     )
 }

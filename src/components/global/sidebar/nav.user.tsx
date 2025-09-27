@@ -7,6 +7,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar, } from "@/
 import { useAuth } from "@/providers/auth"
 import { useTheme } from "next-themes"
 import { Moon, Sun } from "lucide-react"
+import { auth } from "@/core/better.auth"
 
 export function NavUser() {
     const { isMobile } = useSidebar()
@@ -66,7 +67,10 @@ export function NavUser() {
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                            onClick={() => logout()}
+                            onClick={() => {
+                                // logout()
+                                auth.signOut()
+                            }}
                         >
                             <IconLogout />
                             Log out

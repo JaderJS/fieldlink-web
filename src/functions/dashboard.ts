@@ -1,4 +1,5 @@
 import { api } from "@/core/api"
+import { Transaction } from "@/features/transaction/types"
 
 export interface Dashboard {
     totalBalance: number

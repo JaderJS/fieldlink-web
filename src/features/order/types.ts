@@ -1,4 +1,7 @@
-interface Order {
+import { Client } from "../client/type"
+import { Transaction } from "../transaction/types"
+
+export interface Order {
     id: number
     title: string
     clientId: number
@@ -8,26 +11,49 @@ interface Order {
     updatedByCuid: string
     updatedAt: Date
     createdAt: Date
-    transactions: Transaction[]
-    works: {
-        id: number
-        total: number
-        orderId: number
-        sales: Sale[]
-        otherValues: {
-            id: number
-            name: string
-            price: number
-        }[]
-        docCuid?: string
-        content?: string
-    }[],
+    transaction: Transaction
+    flag: string
+    client: Client
+    works: Work[],
     otherValues: {
         id: number
         name: string
         price: number
     }[]
     sales: Sale[]
+    date?: {
+        id?: number
+        start: Date
+        finish: Date
+        hours: number
+    }
+}
+
+interface Work {
+    id: number
+    total: number
+    orderId: number
+    sales: Sale[]
+    otherValues: {
+        id: number
+        name: string
+        price: number
+    }[]
+    archives: {
+        title: string
+        path: string,
+        pathUrl: string,
+        type: string,
+        description?: string
+    }[]
+    date?: {
+        id: number
+        start: Date
+        finish: Date
+        hours: number
+    }
+    docCuid?: string
+    content?: Object
 }
 
 interface Sale {

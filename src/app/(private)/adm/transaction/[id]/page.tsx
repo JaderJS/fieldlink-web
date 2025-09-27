@@ -1,11 +1,12 @@
-import { KEYS, QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { getQueryClient } from "@/core/ssr"
-import { UpsertTransactions } from "@/features/adm/components/transactions/upsert.transactions"
 import { getBanks } from "@/features/adm/services/bank.crud"
-import { getCompanies } from "@/features/adm/services/company.crud"
+import { getCompanies } from "@/features/company/services/company.crud"
 import { getTransactionById } from "@/features/adm/services/transaction.crud"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import { use } from "react"
+import { UpsertTransaction } from "@/features/transaction/components/upsert.transaction"
+import { getPeriods } from "@/features/adm/services/period.crud"
 
 export default async function Page({ params }: { params: Promise<{ id: number }> }) {
     const id = Number((await params).id)
@@ -16,6 +17,10 @@ export default async function Page({ params }: { params: Promise<{ id: number }>
         queryClient.prefetchQuery({
             queryKey: KEYS.transaction.getById(id),
             queryFn: getTransactionById
+        }),
+        queryClient.prefetchQuery({
+            queryKey: KEYS.period.getAll(),
+            queryFn: getPeriods
         }),
         queryClient.prefetchQuery({
             queryKey: KEYS.bank.getAll(),
@@ -29,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: number }>
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <UpsertTransactions transaction={{ id }} />
+            <UpsertTransaction transaction={{ id }} />
         </HydrationBoundary>
     )
 }

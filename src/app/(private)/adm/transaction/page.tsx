@@ -1,10 +1,11 @@
 import { KEYS } from "@/core/keys"
-import { dehydrate, HydrationBoundary, useQuery } from "@tanstack/react-query"
-import { ViewTransactions } from "@/features/adm/components/transactions/view.transactions"
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import { getQueryClient } from "@/core/ssr"
-import { getTransactions } from "@/features/adm/services/transaction.crud"
-import { getCompanies } from "@/features/adm/services/company.crud"
+import { getTransactions } from "@/features/transaction/services/transaction.crud"
+import { getCompanies } from "@/features/company/services/company.crud"
 import { getPeriods } from "@/features/adm/services/period.crud"
+import { getBanks } from "@/features/adm/services/bank.crud"
+import { ViewTransactions } from "@/features/transaction/components/view.transactions"
 
 export default async function PageViewTransaction() {
 
@@ -21,6 +22,10 @@ export default async function PageViewTransaction() {
         queryClient.prefetchQuery({
             queryKey: KEYS.company.getAll(),
             queryFn: getCompanies
+        }),
+        queryClient.prefetchQuery({
+            queryKey: KEYS.bank.getAll(),
+            queryFn: getBanks
         })
     ])
 

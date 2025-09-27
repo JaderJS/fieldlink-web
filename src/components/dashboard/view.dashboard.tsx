@@ -5,12 +5,12 @@ import { useQuery } from "@tanstack/react-query"
 import { formatToBRL } from "../utils"
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "../ui/chart"
 import { Bar, BarChart, Line, LineChart, XAxis, YAxis } from "recharts"
-import { QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { ViewBanksDashboard } from "./view.banks"
 
 const ViewDashboard = () => {
     const { data } = useQuery({
-        queryKey: [QUERY_KEY.adm.getDashBoard],
+        queryKey: KEYS.dashboard.getAll(),
         queryFn: getHealth
     })
 

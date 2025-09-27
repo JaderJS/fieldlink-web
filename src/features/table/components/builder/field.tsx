@@ -6,8 +6,9 @@ import { ColumnOptions } from "./index"
 import { DateField } from "./fields/date.field"
 import { CheckboxField } from "./fields/checkbox.field"
 import { MoneyField } from "./fields/money.field"
+import { SwitchField } from "./fields/switch.field"
 
-export type FieldsType = "text" | "number" | "checkbox" | "date" | "money" | "unknown"
+export type FieldsType = "text" | "number" | "checkbox" | "date" | "money" | "switch" | "unknown"
 
 export type CustomFieldElement = {
     type: FieldsType
@@ -39,8 +40,9 @@ export type FormFieldsType = {
 export const fieldElements: FormFieldsType = {
     text: TextField,
     number: NumberField,
-    money:MoneyField,
+    money: MoneyField,
     date: DateField,
     checkbox: CheckboxField,
+    switch: SwitchField,
     unknown: UnknownField
 }

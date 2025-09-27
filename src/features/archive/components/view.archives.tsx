@@ -1,6 +1,6 @@
 'use client'
 
-import { useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ColumnDef, getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { columns } from "../core/columns.view.archives"
 import { DataTable } from "@/features/table/components/table/render"
@@ -9,7 +9,11 @@ import { useState } from "react"
 import { UpsertArchive } from "./upsert.archive"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal } from "lucide-react"
+import { Edit, MoreHorizontal, Trash } from "lucide-react"
+import { deleteArchive } from "../service/archive.service"
+import { KEYS } from "@/core/keys"
+import { Transaction } from "@/features/transaction/types"
+import { Archive } from "../types"
 
 interface ViewArchiveProps {
     transaction?: Pick<Transaction, "id">
@@ -17,7 +21,6 @@ interface ViewArchiveProps {
 }
 
 const ViewArchives = ({ transaction, archives }: ViewArchiveProps) => {
-    const queryClient = useQueryClient()
 
     const [open, setOpen] = useState(false)
     const actionColumn: ColumnDef<Archive> = {
@@ -42,8 +45,8 @@ const ViewArchives = ({ transaction, archives }: ViewArchiveProps) => {
             <Dialog onOpenChange={setOpen} open={open}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle></DialogTitle>
-                        <DialogDescription></DialogDescription>
+                        <DialogTitle>Arquivo</DialogTitle>
+                        <DialogDescription>Informações do arquivo</DialogDescription>
                     </DialogHeader>
                     <UpsertArchive connect={{ transaction: { id: transaction?.id } }} />
                 </DialogContent>
@@ -60,28 +63,46 @@ interface MoreActionsProps {
 
 const MoreActions = ({ transaction, archive }: MoreActionsProps) => {
 
+    const queryClient = useQueryClient()
     const [openUpsertArchive, setOpenUpsertArchive] = useState(false)
+
+    const { mutate: deleteArchiveFn } = useMutation({
+        mutationFn: deleteArchive,
+        onSuccess: () => {
+            if (transaction?.id) {
+                queryClient.invalidateQueries({ queryKey: KEYS.archive.getAll({ transaction: { id: transaction?.id } }) })
+                return
+            }
+            queryClient.invalidateQueries({ queryKey: KEYS.archive.getAll() })
+
+        }
+    })
 
     return (
         <>
             <Dialog open={openUpsertArchive} onOpenChange={setOpenUpsertArchive}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle></DialogTitle>
-                        <DialogDescription></DialogDescription>
+                        <DialogTitle>Arquivo</DialogTitle>
+                        <DialogDescription>Informações do arquivo</DialogDescription>
                     </DialogHeader>
                     <UpsertArchive {...archive} connect={{ transaction: { id: transaction?.id } }} />
                 </DialogContent>
             </Dialog>
             <DropdownMenu>
-                <DropdownMenuTrigger>
-                    <MoreHorizontal />
+                <DropdownMenuTrigger asChild>
+                    <Button variant={"ghost"} size={"icon"}>
+                        <MoreHorizontal />
+                    </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="start">
                     <DropdownMenuLabel>Mais opções</DropdownMenuLabel>
                     <DropdownMenuGroup>
                         <DropdownMenuItem onClick={() => setOpenUpsertArchive(true)} onSelect={(e) => e.preventDefault()}>
-                            Editar
+                            <Edit /> Editar?
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => deleteArchiveFn(archive.cuid)}>
+                            <Trash /> Deletar?
                         </DropdownMenuItem>
                     </DropdownMenuGroup>
                 </DropdownMenuContent>

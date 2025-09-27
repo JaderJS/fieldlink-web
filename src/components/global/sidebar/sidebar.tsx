@@ -2,27 +2,21 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
     SidebarHeader,
-    SidebarInset,
     SidebarMenu,
-    SidebarMenuAction,
     SidebarMenuButton,
     SidebarMenuItem,
-    SidebarSeparator,
-    SidebarTrigger,
-    useSidebar,
 } from "@/components/ui/sidebar"
 import logo from '@/../public/logo.png'
 import Link from "next/link"
 import Image from "next/image"
 import { RiFilePdf2Fill } from "@remixicon/react"
-import { IconBrandProducthunt, IconDashboard, IconMenuOrder, IconMoneybagHeart, IconPdf, IconPlaystationSquare, IconShoppingBag, IconTower } from "@tabler/icons-react"
+import { IconBrandProducthunt, IconDashboard, IconMenuOrder, IconMoneybagHeart, IconPdf, IconPlaystationSquare, IconShoppingBag, IconTower, IconUserSquareRounded, IconWifi } from "@tabler/icons-react"
 import { NavMain } from "./nav.main"
 import { NavUser } from "./nav.user"
 import { NavSecondary } from "./nav.secondary"
+import { ViewSidebarDocs } from "@/features/doc/components/view.sidebar.docs"
+import { CircleUserRound } from "lucide-react"
 
 const sidebar = {
     navMain: [
@@ -31,14 +25,17 @@ const sidebar = {
         { title: "Produtos", url: "/product", icon: IconBrandProducthunt },
         { title: "Compras", url: "/cart", icon: IconShoppingBag },
         { title: "Vendas/Serviços", url: "/order", icon: IconMenuOrder },
-        { title: "PDF", url: "/pdf", icon: IconPdf },
     ],
     navSecondary: [
         { name: "Propriedades", url: "/properties", icon: IconTower },
+        { name: "Clientes", url: "/clients", icon: IconUserSquareRounded },
+        { name: "Sites", url: "/stations", icon: IconWifi },
     ]
 }
 
 const AppSideBar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
+
+
     return (
         <>
             <Sidebar collapsible="offcanvas" {...props}>
@@ -60,6 +57,8 @@ const AppSideBar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
                 <SidebarContent>
                     <NavMain items={sidebar.navMain} />
                     <NavSecondary items={sidebar.navSecondary} />
+                    <ViewSidebarDocs />
+                    {/* <NavSecondary items={sidebar.navSecondary} /> */}
                 </SidebarContent>
                 <SidebarFooter>
                     <NavUser />

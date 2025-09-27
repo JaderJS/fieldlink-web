@@ -1,6 +1,5 @@
 'use client'
 
-import { QUERY_KEY } from "@/core/keys"
 import { getBanksDashboard } from "@/functions/dashboard"
 import { useQuery } from "@tanstack/react-query"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs"

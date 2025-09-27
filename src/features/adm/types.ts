@@ -1,3 +1,6 @@
+import { Cart } from "../cart/types"
+import { Order } from "../order/types"
+
 interface Transaction {
     id: number
     title: string
@@ -10,6 +13,7 @@ interface Transaction {
     fileUrl?: string
     periodId: number
     bankId: number
+    hasNotify: boolean
     period: {
         id: number
         name: string
@@ -25,7 +29,7 @@ interface Transaction {
     eventId?: number
     cart?: Cart
     order?: Order
-    
+
     group: Transaction[]
 }
 
@@ -45,13 +49,3 @@ interface Period {
     name: string
 }
 
-interface Bank {
-    id: number
-    name: string
-    pix: string
-    isDefault: boolean
-    createdAt: Date
-    updatedAt: Date
-    limitBankingMovements: number
-    limitBankingMovementsMonth: number
-}

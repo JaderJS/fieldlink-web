@@ -1,21 +1,41 @@
 import { randomInt } from "node:crypto"
 import { SaleSchema, UpsertOrderSchema } from "../schema/upsert.schema"
+import { DEFAULT_NEW_INSTALLMENT } from "@/features/installment/constants/new.installment"
 
-export const DEFAULT: UpsertOrderSchema = {
-    title: "Nova ordem",
-    discount: 0,
-    transactions: [{
-        price: 0,
-        bankId: 0,
-        periodId: 0,
-        fromAt: new Date(),
-    }],
-    total: 0,
-    clientId: 0,
+export const defaultNewOrder = ({ bankId = -1, clientId = -1, companyId = -1 }: { bankId: number, clientId: number, companyId: number }): UpsertOrderSchema => {
+    return ({
+        title: "Nova ordem",
+        flag: "Desconhecido",
+        discount: 0,
+        transaction: {
+            bankId,
+            companyId,
+            hasNfe: false,
+            hasNotify: false,
+            isDelete: false,
+            type: "INPUT",
+            title: "Nova transação",
+            content: {},
+            total: 0,
+            installments: [DEFAULT_NEW_INSTALLMENT]
+        },
+        total: 0,
+        clientId: clientId,
+    })
 }
 
-export const DEFAULT_NEW_SALE: SaleSchema = {
-    total: 0,
-    content: "<p>Adicione uma ordem</p>",
-    productsOnSale: [],
+
+export const defaultNewWork = (): NonNullable<UpsertOrderSchema['works']>[number] => {
+    return ({
+        title:"Novo trabalho",
+        total:0,
+    })
+}
+
+export const defaultNewSale = (): SaleSchema => {
+    return ({
+        total: 0,
+        content: {},
+        productsOnSale: [],
+    })
 }

@@ -15,7 +15,7 @@ export type TableMeta = {
         columnId: string
         value: unknown
     }) => void
-    onRemove?: (rowIndex: number) => void
+    onRemove?: (params: { rowIndex: number, row: any }) => void
     onSubmit?: () => void
 }
 
@@ -31,6 +31,7 @@ type CustomRenderes<T extends ZodObject<any>> = {
         cell?: (value: z.infer<T['shape'][K]>, context: CustomRenderContext<T>) => React.ReactNode | string,
         header?: (props: { column: Column<any> }) => React.ReactNode;
         footer?: (props: { column: Column<any> }) => React.ReactNode;
+        label?: (props: { column: Column<any> }) => React.ReactNode
     }
 }
 export type ColumnOptions<T extends ZodObject<any>> = {
@@ -76,12 +77,19 @@ export const createColumnsWithZod = <
         const type = getColumnTypeFromZod(fieldSchema)
         const meta = options?.meta
 
+        const headerLabel = customRenderer?.header
+            ? customRenderer.header
+            : field.replace(/([A-Z])/g, " $1").replace(/^./, (str) =>
+                String(str).toUpperCase()
+            );
+
+
         const baseColumn = columnHelper.accessor(field as any, {
             id: field,
             header: customRenderer?.header ? customRenderer.header : field.replace(`/([A-Z])/g`, ' $1').replace(`/^./`, (str) => str.toUpperCase()),
             enableGrouping: isGrouped,
             // aggregatedCell:
-            // aggregationFn: '',
+            aggregationFn: 'auto',
             cell: (info) => {
                 const form = useFormContext()
                 const rowIndex = info.row.index
@@ -93,16 +101,26 @@ export const createColumnsWithZod = <
                 const Field = fieldElements[type].render
                 const path = `${String(name)}.${rowIndex}.${field}`
                 return (
-                    <Field context={{ path, row, meta, rowIndex, columnId }} />
+                    <Field
+                        context={{
+                            path, row, rowIndex, columnId,
+                            meta: {
+                                onUpdate: meta?.onUpdate,
+                                onSubmit: meta?.onSubmit,
+                                onRemove: meta?.onRemove ? (rowIndex: number) => meta.onRemove!({ rowIndex, row }) : undefined
+                            }
+                        }} />
                 )
-            }
+            },
         })
         return {
             ...baseColumn,
             meta: {
+                label: headerLabel,
                 ...baseColumn.meta,
                 zodType: columnType,
-                required: !fieldSchema.isOptional()
+                required: !fieldSchema.isOptional(),
+
             }
         }
     }),
@@ -114,7 +132,7 @@ export const createColumnsWithZod = <
                 className="text-muted-foreground"
                 variant="ghost"
                 size="icon"
-                onClick={() => options?.meta?.onRemove?.(info.row.index)}
+                onClick={() => options?.meta?.onRemove?.({ rowIndex: info.row.index, row: info.row.original })}
             >
                 <Trash />
             </Button>
@@ -139,7 +157,7 @@ const getColumnTypeFromZod = (schema_: ZodTypeAny): FieldsType => {
 
     if (schema._def.typeName === 'ZodString') return 'text'
     if (schema._def.typeName === 'ZodNumber') return 'number'
-    if (schema._def.typeName === 'ZodBoolean') return 'checkbox'
+    if (schema._def.typeName === 'ZodBoolean') return 'switch'
 
     if (schema._def.typeName === 'ZodDate') return 'date'
     return 'unknown'

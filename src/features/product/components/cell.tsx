@@ -10,14 +10,16 @@ import { ChangeEvent, useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { KEYS, QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { formatToBRL, getColorBgByFirstLetter } from "@/components/utils"
+import { formatToBRL, getBgColorByWord, getColorBgByFirstLetter } from "@/components/utils"
 import { Badge } from "@/components/ui/badge"
 import { deleteProduct } from "../services/crud"
 import { UpsertProduct } from "./upsert.product"
 import { CheckedState } from "@radix-ui/react-checkbox"
 import { NumberField, Input as InputAria } from "react-aria-components"
+import { Input } from "@/components/ui/input"
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 
 
 interface DefaultCellProps<T> {
@@ -114,41 +116,47 @@ const CellOrder = <T,>({ table, column, row, getValue }: DefaultCellProps<Produc
     const isSelected = row.getIsSelected()
 
     const handleUp = () => {
-        const newOrder = { quantity: order + 1, price: product.order && product.order?.quantity <= 0 ? product.price : product.order?.price }
+        const quantity = order <= 0 ? 1 : order + 1
+        const price = product.order && product.order.quantity <= 0 ? product.price : product.order?.price
+        const newOrder = { quantity, price }
         setOrder(newOrder.quantity)
         table.options.meta?.updateData?.(row.index, column.id, { ...product, order: newOrder })
     }
 
     const handleDown = () => {
-        const newOrder = { quantity: order <= 0 ? 0 : order - 1, price: product.order && product.order?.quantity <= 0 ? product.price : product.order?.price }
+        const quantity = order <= 0 ? 0 : order - 1
+        const price = !!product.order && product.order.quantity <= 0 ? product.price : product.order?.price
+        const newOrder = { quantity, price }
         setOrder(newOrder.quantity)
         table.options.meta?.updateData?.(row.index, column.id, { ...product, order: newOrder })
+    }
+
+    const handleOrder = (value: string | number) => {
+        if (typeof value !== 'number') return
+        if (value < 0) return
+        setOrder(value)
     }
 
     return (
         <>
             <div className="flex flex-nowrap items-center">
-                {isSelected && <Button size="icon" className="icon" variant="ghost" onClick={handleUp}>
+                {isSelected && <Button size="icon" variant="ghost" onClick={handleUp}>
                     <Plus />
                 </Button>}
-                {isSelected && <span className={cn(order > stock && 'text-red-500')}>{order}</span>}
+                {/* {isSelected && <span className={cn(order > stock && 'text-red-500')}>{order}</span>} */}
+                {isSelected && (
+                    <Input
+                        value={order}
+                        onChange={(e) => handleOrder(Number(e.target.value))}
+                        className={cn("w-8 p-0 border-0 ring-0 text-center", order > stock && 'text-red-500')}
+                    />
+                )}
                 {!isSelected && <span>{stock}</span>}
                 {isSelected && <Button disabled={order <= 0} size="icon" variant="ghost" onClick={handleDown}>
                     <Minus />
                 </Button>}
             </div>
 
-        </>
-    )
-}
-
-const CellCategory = <T,>({ getValue, row }: DefaultCellProps<T>) => {
-
-    const value = getValue() as string
-
-    return (
-        <>
-            <Badge className={getColorBgByFirstLetter(value)}>{value}</Badge>
         </>
     )
 }
@@ -163,43 +171,63 @@ const CellActions = <T,>({ row }: DefaultCellProps<ProductWithOptionalOrder>) =>
 
     const { mutateAsync: deleteProductFn } = useMutation({
         mutationFn: deleteProduct,
-        onSuccess: (res) => {
+        onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: KEYS.product.getAll() })
         }
     })
 
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0">
-                    <span className="sr-only">Open menu</span>
-                    <MoreHorizontal />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuItem
-                    onClick={() => deleteProductFn(product.id)}
-                >
-                    <Trash /> Deletar?
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                    <Dialog open={showModal} onOpenChange={setShowModal}>
-                        <DialogTrigger>
-                            <div className="flex gap-x-2">
-                                <Edit className="h-4 w-4" /> Editar?
-                            </div>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogTitle></DialogTitle>
-                            <DialogDescription></DialogDescription>
-                            <UpsertProduct product={product as Product} />
-                            {/* <UpsertProduct product={product} onSubmit={() => setShowModal(false)} /> */}
-                        </DialogContent>
-                    </Dialog>
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <>
+
+            <Dialog open={showModal} onOpenChange={setShowModal}>
+                <DialogContent>
+                    <DialogTitle>Produto</DialogTitle>
+                    <DialogDescription>Altere os dados do produto alterando cada campo em especifico</DialogDescription>
+                    <UpsertProduct product={product as Product} />
+                </DialogContent>
+            </Dialog>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="h-8 w-8 p-0">
+                        <span className="sr-only">Open menu</span>
+                        <MoreHorizontal />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                    <DropdownMenuItem
+                        onClick={() => deleteProductFn(product.id)}
+                    >
+                        <Trash /> Deletar?
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        onSelect={(e) => {
+                            e.stopPropagation()
+                            setTimeout(() => setShowModal(true), 100)
+                        }}
+                    >
+                        <Edit className="h-4 w-4" /> Editar?
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </>
+
+    )
+}
+
+const CellCategories = <T,>({ getValue, row }: DefaultCellProps<ProductWithOptionalOrder>) => {
+
+    const categories = row.original.categories
+
+    return (
+        <div className="flex gap-x-0.5">
+            {categories.length !== 0 ? categories.map((category) => (
+                <Badge key={category.id} className={getBgColorByWord(category.name)}>{category.name}</Badge>
+            )) :
+                <Badge>Desconhecido</Badge>
+            }
+        </div>
     )
 }
 
@@ -208,6 +236,6 @@ export {
     CellImage,
     CellOrder,
     CellMoney,
-    CellCategory,
-    CellActions
+    CellActions,
+    CellCategories
 }

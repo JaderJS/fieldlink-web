@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { KEYS } from "@/core/keys"
 import { getTransactions } from "@/features/adm/services/transaction.crud"
+import { Period } from "@/features/period/types"
+import { Transaction } from "@/features/transaction/types"
 import { cn } from "@/lib/utils"
 import { useQuery } from "@tanstack/react-query"
 import { format } from "date-fns"
@@ -27,17 +29,18 @@ export const SelectLinkTransactions = ({ transaction, onSelect }: SelectLinkTran
         select: data => data.transactions
     })
 
-    const [selectedIds, setSelectedIds] = useState<number[]>(transaction.group.map(g => g.id) ?? [])
+    const [selectedIds, setSelectedIds] = useState<number[]>([])
 
     const groupedTransactions = Object.values(transactionsQuery?.reduce<Record<number, { period: Period; transactions: Transaction[] }>>(
         (acc, transaction) => {
-            const periodId = transaction.period.id
-            if (!acc[periodId]) {
-                acc[periodId] = { period: transaction.period, transactions: [] }
-            }
-            acc[periodId].transactions.push(transaction)
+            // const periodId = transaction.period.id
+            // if (!acc[periodId]) {
+            //     acc[periodId] = { period: transaction.period, transactions: [] }
+            // }
+            // acc[periodId].transactions.push(transaction)
             return acc
-        }, {}
+        }
+        , {}
     ) ?? {}
     )
 
@@ -53,7 +56,7 @@ export const SelectLinkTransactions = ({ transaction, onSelect }: SelectLinkTran
         const selectedTransactions = transactionsQuery?.filter(t => selectedIds.includes(t.id))
         if (!selectedTransactions) return
 
-        onSelect?.(selectedTransactions)
+        // onSelect?.(selectedTransactions)
     }
 
 
@@ -78,12 +81,12 @@ export const SelectLinkTransactions = ({ transaction, onSelect }: SelectLinkTran
                                     checked={selectedIds.includes(t.id)}
                                     onCheckedChange={() => toggleSelection(t.id)}
                                 />
-                                <div className="flex flex-col text-sm">
+                                {/* <div className="flex flex-col text-sm">
                                     <span className="line-clamp-1">{t.title}</span>
                                     <Badge variant={"outline"} className="line-clamp-1 p-0.5">{t.period.name}</Badge>
                                     <span className="line-clamp-1 text-xs">{t.description}</span>
                                 </div>
-                                <span>R${Math.abs(t.value)}</span>
+                                <span>R${Math.abs(t.value)}</span> */}
                             </Card>
                         ))}
                         {selectedIds.length === 0 && (
@@ -111,13 +114,13 @@ export const SelectLinkTransactions = ({ transaction, onSelect }: SelectLinkTran
                                                     checked={selectedIds.includes(t.id)}
                                                     onCheckedChange={() => toggleSelection(t.id)}
                                                 />
-                                                <div className="flex flex-col text-sm">
+                                                {/* <div className="flex flex-col text-sm">
                                                     <span className="line-clamp-1">{t.title}</span>
                                                     <Badge variant={"secondary"} className="line-clamp-1 p-0.5">{t.period.name}</Badge>
                                                     <span className="line-clamp-1 text-xs">{t.description}</span>
-                                                </div>
+                                                </div> */}
                                             </div>
-                                            <span>R${Math.abs(t.value)}</span>
+                                            {/* <span>R${Math.abs(t.value)}</span> */}
                                         </Card>
                                     ))}
                                 </div>

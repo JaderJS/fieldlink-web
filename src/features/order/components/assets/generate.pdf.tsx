@@ -1,13 +1,17 @@
 'use client'
 
-import { FieldValues, UseFormReturn } from "react-hook-form"
+import { FieldValues, useForm, UseFormReturn } from "react-hook-form"
 import { UpsertOrderSchema } from "../../schema/upsert.schema"
 import { Nf, PDFDownloadLink } from "@/features/nf"
 import { Button } from "@/components/ui/button"
 import { useQuery } from "@tanstack/react-query"
 import { KEYS } from "@/core/keys"
-import { getClients } from "@/features/client/service/crud"
-import { getCompanies } from "@/features/adm/services/company.crud"
+import { getClients } from "@/features/client/service/client.crud"
+import { getCompanies } from "@/features/company/services/company.crud"
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { FormField, FormItem } from "@/components/ui/form"
 
 interface FormProps<T extends FieldValues> {
     form: UseFormReturn<T>
@@ -15,7 +19,15 @@ interface FormProps<T extends FieldValues> {
     className?: string
 }
 
+const nfeSchema = z.object({
+    type: z.enum(["Orçamento", "Manutenção", "Venda", "Manutenção/Venda"])
+})
+
+type NfeSchema = z.infer<typeof nfeSchema>
+
 const GeneratePDFInOrder = ({ form }: FormProps<UpsertOrderSchema>) => {
+
+    const { watch, control } = useForm<NfeSchema>({ resolver: zodResolver(nfeSchema), defaultValues: { type: "Orçamento" } })
 
     const { data: client } = useQuery({
         queryKey: KEYS.client.getAll(),
@@ -57,12 +69,36 @@ const GeneratePDFInOrder = ({ form }: FormProps<UpsertOrderSchema>) => {
     const itens = productsInWork.concat(sales)
     const otherValues = otherValuesInWork.concat(otherValuesInOrder)
     const discount = { value: (1 - data.discount) * data.total, percent: data.discount * 100 }
-    const fileName = client ? `${client.name} - ${data.title || "Ordem de Serviço at"}.pdf` : "Ordem de Serviço at.pdf"
+    const fileName = client ? `${data.title || "Ordem de serviço"} [${client.name}] at.pdf` : "Ordem de Serviço at.pdf"
 
     if (!client || !company) return null
 
     return (
-        <>
+        <div className="flex flex-col gap-1">
+            <FormField
+                name="type"
+                control={control}
+                render={({ field }) => (
+                    <FormItem>
+                        <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                        >
+                            <SelectTrigger>
+                                <SelectValue placeholder="Selecione o tipo" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Orçamento">Orçamento</SelectItem>
+                                <SelectItem value="Manutenção">Manutenção</SelectItem>
+                                <SelectItem value="Manutenção/Venda">Manutenção/Venda</SelectItem>
+                                <SelectItem value="Venda">Venda</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </FormItem>
+                )}
+            />
+
+
             <PDFDownloadLink
                 fileName={fileName}
                 document={
@@ -71,9 +107,9 @@ const GeneratePDFInOrder = ({ form }: FormProps<UpsertOrderSchema>) => {
                             id: client.id,
                             cnpj: "000.000.000-00",
                             name: client.name,
-                            property: client.name,
+                            property: client.property,
                             state: "MT",
-                            town: client.properties?.[0]?.city || "Unknown",
+                            town: client.properties.city || "Desconhecido",
                         }}
                         emitter={{
                             cnpj: company.cnpj,
@@ -82,7 +118,7 @@ const GeneratePDFInOrder = ({ form }: FormProps<UpsertOrderSchema>) => {
                         otherValues={otherValues}
                         itens={itens}
                         discount={discount}
-                        type="Orçamento"
+                        type={watch('type')}
                     />
                 }
             >
@@ -95,7 +131,7 @@ const GeneratePDFInOrder = ({ form }: FormProps<UpsertOrderSchema>) => {
                     </Button>
                 )}
             </PDFDownloadLink >
-        </>
+        </div>
     )
 }
 

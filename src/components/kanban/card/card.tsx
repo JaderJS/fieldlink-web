@@ -8,7 +8,7 @@ import { FieldsType, FormElements, FormFieldInstance } from "../builder/types/fi
 import debounce from "lodash.debounce"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { deleteCard, ResponseGetDatabase, upsertCard } from "@/functions/kanban"
-import { QUERY_KEY } from "@/core/keys"
+import { KEYS } from "@/core/keys"
 import { CardInstance } from "../builder/types/card.types"
 import { UserProps } from "@/functions/user"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -56,15 +56,14 @@ const CardComponent = ({ id, title, children, fields, card: cardContent, ...prop
         cardValues.current[key] = value
 
         upsertCardFn({ _id: id, column_id: props.columnId, board_id: props.boardId, content: cardValues.current }).then(({ card: newCard }) => {
-            const query = queryClient.getQueryData<ResponseGetDatabase>([QUERY_KEY.getDatabase, { _id: props.boardId }])
+            const query = queryClient.getQueryData<ResponseGetDatabase>(KEYS.database.getById(props.boardId))
             if (!query) return
 
             const board = query.database.columns.map((column) => (column._id === props.columnId ?
                 { ...column, cards: [...column.cards.filter(card => card._id !== newCard._id), newCard] } : column))
 
-            queryClient.setQueryData([QUERY_KEY, { _id: props.boardId }], board)
+            queryClient.setQueryData(KEYS.database.getById(props.boardId), board)
         })
-        // queryClient.invalidateQueries({ queryKey: [QUERY_KEY.getDatabase, { _id: props.boardId }] })
     }, [])
 
     return (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEditor, EditorContent, } from "@tiptap/react"
+import { useEditor, EditorContent, JSONContent, } from "@tiptap/react"
 import ListItem from '@tiptap/extension-list-item'
 import OrderedList from '@tiptap/extension-ordered-list'
 import BulletList from '@tiptap/extension-bullet-list'
@@ -18,7 +18,7 @@ import { ProductSection } from "./extensions/products.node"
 interface EditorProps {
     onCallback?: (data: string) => void
     onCallbackJSON?: (data: Object) => void
-    content?: string
+    content?: string | JSONContent
     disabled?: boolean
     className?: string
 }
@@ -38,7 +38,7 @@ export function Editor({ content, disabled, className, onCallback, onCallbackJSO
     }, 2000), [onCallback])
 
     const debouncedCallbackJSON = useMemo(() => debounce((json: Object) => {
-        onCallbackJSON?.(JSON.stringify(json))
+        onCallbackJSON?.(json)
     }, 2000), [onCallback])
 
     const editor = useEditor({
@@ -56,9 +56,15 @@ export function Editor({ content, disabled, className, onCallback, onCallbackJSO
         },
     })
     useEffect(() => {
-        if (editor && content !== editor.getHTML()) {
-            editor.commands.setContent(content || "", false)
+        if (!editor || !content) return
+
+        if (typeof content === 'object' && JSON.stringify(content) !== JSON.stringify(editor.getJSON())) {
+            editor.commands.setContent(content)
         }
+
+        //  if (editor && content !== editor.getHTML()) {
+        //             editor.commands.setContent(content || "", false)
+        //         }
     }, [editor, content])
 
     return (

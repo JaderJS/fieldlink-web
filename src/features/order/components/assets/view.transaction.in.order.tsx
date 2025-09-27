@@ -1,3 +1,5 @@
+import { Transaction } from "@/features/transaction/types"
+
 interface ViewTransactionInOrderProps {
     transactions: Transaction[]
 }

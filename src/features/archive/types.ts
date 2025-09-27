@@ -1,5 +1,6 @@
+import { Transaction } from "../transaction/types"
 
-interface Archive {
+export interface Archive {
     cuid: string
     title: string
     size: string
