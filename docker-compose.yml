@@ -1,10 +1,9 @@
 services:
  
   development:
-    # image: jaderjs/fieldlink-front
     build:
       context: .
-      dockerfile: Dockerfile.dev
+      dockerfile: Dockerfile.bun
     ports:
       - "3000:3000"
     environment:
