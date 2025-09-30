@@ -1,7 +1,11 @@
 import axios, { AxiosError } from "axios"
 import { toast } from "sonner"
 
-export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_URL_BACK_END ?? 'http://server:3333', withCredentials: true })
+const BASE_URL = typeof window !== 'undefined'
+    ? process.env.NEXT_PUBLIC_URL_BACK_END // browser
+    : process.env.NODE_ENV === 'production' ? 'http://back:3333' : 'http://server:3333';
+
+export const api = axios.create({ baseURL: BASE_URL, withCredentials: true })
 
 api.interceptors.request.use(async (config) => {
 
