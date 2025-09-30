@@ -14,7 +14,7 @@ export const KanbanBoard = ({ id, children, className }: KanbanBoardProps) => {
     return (
         <div
             className={cn(
-                'flex size-full min-h-40 flex-col divide-y overflow-hidden rounded-md bg-secondary text-xs shadow-sm border transition-all',
+                'flex size-full min-h-40 flex-col divide-y rounded-md bg-secondary text-xs shadow-sm border transition-all',
                 // isOver ? 'ring-primary' : 'ring-transparent',
                 className
             )}

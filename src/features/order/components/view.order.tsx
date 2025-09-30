@@ -40,7 +40,7 @@ export const ViewOrders = () => {
                                 </span>
                             </div>
                         </KanbanHeader>
-                        <KanbanColumn<Order> id={column.id} title={column.name} items={column.items}>
+                        <KanbanColumn<Order> id={column.id} title={column.name} items={column.items} className="overflow-x-auto">
                             {(order) => (
                                 <KanbanItem key={order.id} id={String(order.id)} name={order.title}>
                                     <div className="flex flex-col gap-3">
@@ -71,8 +71,7 @@ export const ViewOrders = () => {
 
                                         </div>
 
-                                        {/* Detalhes avançados */}
-                                        <div className="grid grid-cols-3 gap-2 pt-2">
+                                        <div className="flex gap-1">
                                             <div className="flex flex-col items-center p-2 bg-purple-50 rounded-xl">
                                                 <span className="text-xs text-muted-foreground">Trabalhos</span>
                                                 <span className="text-purple-600 font-bold">{order.works.length}</span>
@@ -83,7 +82,7 @@ export const ViewOrders = () => {
                                                 <span className="text-pink-600 font-bold">{order.sales.length}</span>
                                             </div>
 
-                                            <div className="flex flex-col items-center p-2 bg-amber-50 rounded-xl">
+                                            <div className="flex-1 flex flex-col items-center p-2 bg-amber-50 rounded-xl">
                                                 <span className="text-xs text-muted-foreground">Status</span>
                                                 <span className="text-amber-600 font-bold">{order.flag}</span>
                                             </div>

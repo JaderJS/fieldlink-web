@@ -126,8 +126,12 @@ export function KanbanProvider<
                 collisionDetection={closestCenter}
             // {...props}
             >
-                <div className={cn('grid auto-cols-fr grid-flow-col gap-4', className)}>
-                    {columns.map(column => children(column))}
+                <div className="flex gap-4 overflow-x-auto">
+                    {columns.map(column => (
+                        <div key={column.id} className="flex-1 min-w-full">
+                            {children(column)}
+                        </div>
+                    ))}
                 </div>
                 <DragOverlay>
                     {activeItem && (

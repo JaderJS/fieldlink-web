@@ -26,7 +26,7 @@ export const KanbanColumn = <T extends IKanbanItemBase = IKanbanItemBase>({
 
     return (
 
-        <ScrollArea className="overflow-hidden">
+        <ScrollArea className={cn("overflow-hidden", className)} >
             <SortableContext id={id} items={items.map(i => String(i.id))} >
                 <div
                     ref={setNodeRef}
