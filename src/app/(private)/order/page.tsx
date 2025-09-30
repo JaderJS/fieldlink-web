@@ -9,7 +9,7 @@ export default async function ViewOrder() {
     const queryClient = getQueryClient()
 
     await Promise.all([
-        queryClient.fetchQuery({
+        queryClient.prefetchQuery({
             queryKey: KEYS.order.getAll(),
             queryFn: getOrders
         }),
