@@ -1,4 +1,4 @@
-import { ViewProperties } from "@/features/property/components/view.properties";
+import { ViewProperties } from "@/features/properties/components/view.properties";
 
 export default function PageProperties() {
     return (

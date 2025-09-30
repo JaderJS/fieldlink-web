@@ -33,7 +33,7 @@ export const ViewProperties = () => {
                                             </CardHeader>
                                             <CardContent>
                                                 {property.client.name}
-                                                {property.station.length}
+                                                {property.stations.length}
                                             </CardContent>
                                         </Card>
                                     </GroupBodyCards>

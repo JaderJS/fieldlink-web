@@ -35,7 +35,7 @@ export const KanbanItem = <T extends IKanbanItemBase = IKanbanItemBase>({
                 isDragging && "opacity-30 cursor-grabbing"
             )}
         >
-            <div {...listeners} {...attributes} className="absolute top-5 right-3 cursor-grab p-0">
+            <div {...listeners} {...attributes} className="absolute top-5 right-3 cursor-grab p-0" suppressHydrationWarning>
                 <GripVertical className="h-4 w-4 text-muted-foreground" />
             </div>
 

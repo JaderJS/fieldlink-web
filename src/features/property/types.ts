@@ -9,5 +9,5 @@ export interface Property {
     createAt: Date
 
     client: Client
-    station: any
+    stations: any[]
 }
