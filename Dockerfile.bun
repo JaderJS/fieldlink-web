@@ -56,8 +56,9 @@ ARG ENV_VARIABLE
 ENV ENV_VARIABLE=${ENV_VARIABLE}
 ARG NEXT_PUBLIC_ENV_VARIABLE
 ENV NEXT_PUBLIC_ENV_VARIABLE=${NEXT_PUBLIC_ENV_VARIABLE}
-ENV HOST=0.0.0.0
+ENV HOSTNAME="0.0.0.0"
+ENV PORT=3000
 
-# Note: Don't expose ports here, Compose will handle that for us
+EXPOSE 3000
 
-CMD ["node", "--env-file=.env", "./server.js"]
+CMD ["bun", "./server.js"]
