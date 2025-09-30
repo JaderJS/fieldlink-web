@@ -62,4 +62,4 @@ ENV NEXT_PUBLIC_ENV_VARIABLE=${NEXT_PUBLIC_ENV_VARIABLE}
 
 EXPOSE 3000
 
-CMD ["node", "--env-file=.env", "./server.js"]
+CMD ["node", "--env-file=.env", "./server.js","-H", "0.0.0.0"]
