@@ -22,16 +22,11 @@ export default function PageSignIn() {
     const form = useForm<SignIpSchema>({ defaultValues: { email: "", password: "" } })
 
     const handleSignInWithGoogle = async () => {
-        const resp = await auth.signIn.social({ provider: "google", callbackURL: "http://localhost:3333/" })
-        console.log(resp)
-    }
-
-    const handleSession = async () => {
-        console.log(await auth.getSession())
+        await auth.signIn.social({ provider: "google", callbackURL: "http://server:3000/" })
     }
 
     const handleSignInWithEmail = async ({ email, password }: SignIpSchema) => {
-        await auth.signIn.email({ email, password, callbackURL: `/` })
+        await auth.signIn.email({ email, password })
     }
 
     return (
@@ -125,7 +120,7 @@ export default function PageSignIn() {
                         asChild
                         variant="link"
                         className="px-2">
-                        <Link href="#">Crie uma conta</Link>
+                        <Link href="/sign-up">Crie uma conta</Link>
                     </Button>
                 </p>
             </div>
