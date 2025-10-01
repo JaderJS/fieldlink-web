@@ -98,7 +98,11 @@ export const CardsProvider = <T extends Record<string, any>,>({
         toggleGroup,
         collapseAllGroups,
         expandAllGroups
-    }), [cards, search, activeGroupField, collapsedGroups])
+    }), [initialCards, cards, search, activeGroupField, collapsedGroups])
+
+    useEffect(()=>{
+        setCards(initialCards.map(c => ({ ...c, id: String((c as any).id) } as unknown as T)))
+    },[initialCards])
 
     return (
         <CardsContext.Provider value={value}>

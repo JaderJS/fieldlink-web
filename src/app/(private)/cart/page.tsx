@@ -6,6 +6,7 @@ import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
 export default async function pageCart() {
     const queryClient = getQueryClient()
+
     await queryClient.prefetchQuery({
         queryKey: KEYS.cart.getAll(),
         queryFn: getCarts

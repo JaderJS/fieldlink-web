@@ -82,7 +82,7 @@ export const FormOtherValues = <T extends FieldValues,>({ form, formArray, array
                                                     name={`${arrayName}.${index}.name` as Path<T>}
                                                     control={form.control}
                                                     render={({ field }) => (
-                                                        <FormItem>
+                                                        <FormItem className="">
                                                             <FormControl>
                                                                 <Input {...field} />
                                                             </FormControl>
@@ -96,7 +96,7 @@ export const FormOtherValues = <T extends FieldValues,>({ form, formArray, array
                                                     name={`${arrayName}.${index}.price` as Path<T>}
                                                     control={form.control}
                                                     render={({ field }) => (
-                                                        <FormItem>
+                                                        <FormItem className="max-w-14">
                                                             <FormControl>
                                                                 <NumberField
                                                                     {...field}

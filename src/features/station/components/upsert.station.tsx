@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
-import { AlertCircleIcon, AudioWaveform, Binary, Radio, Waves, WavesLadder } from "lucide-react"
+import { AlertCircleIcon, AudioWaveform, Binary, BoxIcon, HouseIcon, PanelsTopLeftIcon, Radio, Waves, WavesLadder } from "lucide-react"
 import { useStations } from "../hooks/use.stations"
 import { useEffect, useState } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -25,6 +25,12 @@ import { haversineDistance } from "../helpers/geo"
 import Link from "next/link"
 import { useUpsertStation } from "../hooks/use.upsert.station"
 import { toast } from "sonner"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
+import { Badge } from "@/components/ui/badge"
+import { ViewChannelsSchemas } from "@/features/channel.schema/components/view.channel.schemas"
+import { ViewGroups } from "@/features/group/components/view.groups"
+import { useGroups } from "@/features/group/hooks/use.groups"
 
 interface UpsertStationProps {
     station: Pick<Station, "id">
@@ -47,7 +53,7 @@ export const UpsertStation = ({ station, className }: UpsertStationProps) => {
 
     const submit = async (data: UpsertStationSchema) => {
         const promise = upsertStationFn(data)
-        toast.promise(promise, { loading: "Atualizando estação...", success: "Estacão atualizada", error: "Erro ao atualizar estacão" })
+        toast.promise(promise, { loading: "Atualizando estação...", success: "Estacão atualizada", error: (error) => `Erro ao atualizar estacão ${error}` })
     }
 
     useEffect(() => { console.log(form.formState.errors) }, [form.formState.errors])
@@ -55,8 +61,8 @@ export const UpsertStation = ({ station, className }: UpsertStationProps) => {
     return (
         <div className={cn(className)}>
             <Form {...form}>
-                <p className="text-xl font-semibold">{data?.property.title}</p>
-                <FormUpsertStation form={form} />
+                <p className="text-2xl font-semibold mb-2">{data?.property.title}</p>
+                <UpsertStationPanel form={form} station={station} />
                 <Button
                     className="w-full mt-2"
                     variant={"submit"}
@@ -66,6 +72,66 @@ export const UpsertStation = ({ station, className }: UpsertStationProps) => {
                 </Button>
             </Form>
         </div>
+    )
+}
+
+export const UpsertStationPanel = ({ form, station }: { form: UseFormReturn<UpsertStationSchema>, station: Pick<Station, "id"> }) => {
+
+    const { data: groups } = useGroups({ filters: { station: { id: station.id } } })
+
+    return (
+        <Tabs defaultValue="general">
+            <ScrollArea>
+                <TabsList className="mb-3">
+                    <TabsTrigger value="general">
+                        <HouseIcon
+                            className="-ms-0.5 me-1.5 opacity-60"
+                            size={16}
+                            aria-hidden="true"
+                        />
+                        Geral
+                    </TabsTrigger>
+                    <TabsTrigger value="schema" className="group">
+                        <PanelsTopLeftIcon
+                            className="-ms-0.5 me-1.5 opacity-60"
+                            size={16}
+                            aria-hidden="true"
+                        />
+                        Esquema de canais
+                        <Badge
+                            className="bg-primary/15 ms-1.5 min-w-5 px-1 transition-opacity group-data-[state=inactive]:opacity-50"
+                            variant="secondary"
+                        >
+                            1
+                        </Badge>
+                    </TabsTrigger>
+                    <TabsTrigger value="groups" className="group">
+                        <BoxIcon
+                            className="-ms-0.5 me-1.5 opacity-60"
+                            size={16}
+                            aria-hidden="true"
+                        />
+                        Grupos
+                        <Badge
+                            className="bg-primary/15 ms-1.5 min-w-5 px-1 transition-opacity group-data-[state=inactive]:opacity-50"
+                            variant="secondary"
+                        >
+                            {groups?.length}
+                        </Badge>
+                    </TabsTrigger>
+                </TabsList>
+                <ScrollBar orientation="horizontal" />
+            </ScrollArea>
+            <TabsContent value="general">
+                <FormUpsertStation form={form} />
+            </TabsContent>
+            <TabsContent value="schema">
+                <ViewChannelsSchemas station={station} />
+            </TabsContent>
+            <TabsContent value="groups">
+                <ViewGroups station={station} />
+            </TabsContent>
+        </Tabs>
     )
 }
 

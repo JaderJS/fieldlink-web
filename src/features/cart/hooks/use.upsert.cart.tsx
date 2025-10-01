@@ -9,8 +9,8 @@ export const useUpsertCart = () => {
 
     return useMutation({
         mutationFn: upsertCart,
-        onSuccess: (data, variables) => {
-            queryClient.invalidateQueries({ queryKey: KEYS.cart.getAll() })
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: KEYS.cart.getAll() })
         }
     })
 

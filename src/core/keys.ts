@@ -113,10 +113,27 @@ const KEYS = {
         getAll: () => [`get-orders`] as const,
         getById: (id: number, props: { headers?: any } = {}) => [...KEYS.order.getAll(), id, props] as const,
     } as const,
+
     docs: {
         getAll: () => [`get-docs`] as const,
         getByCuid: (params: { cuid: string }) => [...KEYS.docs.getAll(), params] as const,
-    } as const
+    } as const,
+
+    channelSchema: {
+        getAll: (params: { stationId?: number } = {}) => {
+            if (params && Object.keys(params).length) return [`get-channels-schemas`, params] as const
+            return [`get-channels-schemas`] as const
+        },
+        getById: (id: number) => [...KEYS.channelSchema.getAll(), id] as const
+    },
+
+    group: {
+        getAll: (params: { stationId?: number } = {}) => {
+            if (params && Object.keys(params).length) return [`get-groups`, params] as const
+            return [`get-groups`] as const
+        },
+        getById: (id: number) => [...KEYS.group.getAll(), id] as const
+    }
 } as const
 
 export { KEYS }

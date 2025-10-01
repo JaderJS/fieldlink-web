@@ -128,7 +128,7 @@ export function KanbanProvider<
             >
                 <div className="flex gap-4 overflow-x-auto">
                     {columns.map(column => (
-                        <div key={column.id} className="flex-1 min-w-full">
+                        <div key={column.id} className="flex-1">
                             {children(column)}
                         </div>
                     ))}

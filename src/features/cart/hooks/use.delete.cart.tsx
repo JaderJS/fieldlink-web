@@ -12,7 +12,7 @@ export const useDeleteCart = () => {
 
     return useMutation({
         mutationFn: deleteCart,
-        onSuccess: () => {
+        onSuccess: async () => {
             queryClient.invalidateQueries({ queryKey: KEYS.cart.getAll() })
             push(`/cart`)
         }

@@ -220,7 +220,6 @@ const FormUpsertOrder = ({ form, onAutoSave }: FormProps<UpsertOrderSchema>) => 
                                 </TabsTrigger>
                             </TabsList>
                         </ScrollArea>
-
                         <TabsContent value="work" className="h-full">
                             <FormWorks form={form} onAutoSave={onAutoSave} className="h-full" />
                         </TabsContent>
@@ -336,7 +335,7 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
                 <FormInstallments form={form} formArray={fieldInstallments} arrayName="transaction.installments" onSave={onAutoSave} />
             </div>
 
-            <div className="grid grid-cols-2 lg:col-span-3 lg:grid-cols-4 gap-2">
+            <div className="grid grid-cols-1 lg:col-span-3 lg:grid-cols-4 gap-2">
                 <div className="flex justify-center items-center rounded-xl bg-muted p-3">
                     <FormField
                         name="flag"
@@ -560,7 +559,6 @@ const FormOtherValuesInOrder = ({ form, onAutoSave }: FormProps<UpsertOrderSchem
         </>
     )
 }
-
 
 const PanelConfig = ({ form, onAutoSave }: FormProps<UpsertOrderSchema>) => {
     const { user, hasPermission } = useAuth()

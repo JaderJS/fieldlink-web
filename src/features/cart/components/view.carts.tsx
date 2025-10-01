@@ -23,23 +23,26 @@ import { useUpsertCart } from "../hooks/use.upsert.cart"
 import { useCarts } from "../hooks/use.carts"
 import { useBanks } from "@/features/bank/hooks/useBanks"
 import { usePeriods } from "@/features/period/hooks/usePeriods"
+import { Separator } from "@/components/ui/separator"
+import { toast } from "sonner"
 
 export const ViewCarts = () => {
 
     const { user, hasPermission } = useAuth()
 
     const { data: carts } = useCarts()
-    const { mutate: upsertCartFn } = useUpsertCart()
+    const { mutateAsync: upsertCartFn } = useUpsertCart()
 
     const handleNewCart = () => {
-        upsertCartFn({ ...defaultNewCart() })
+        const promise = upsertCartFn({ ...defaultNewCart() })
+        toast.promise(promise, { loading: "Adicionando nova compra...", success: "Compra adicionada", error: (error) => `Erro ao adicionar compra ${error}` })
     }
 
     const authorizedDeleteCart = !!user && hasPermission(user, 'cart', 'delete')
 
     type CardType = NonNullable<typeof carts>[number]
 
-    if (carts?.length === 0) {
+    if (!carts?.length) {
         return (
             <div className="flex-1 h-full flex flex-col justify-center items-center">
                 <p>Ainda não existe nenhuma compra... Deseja criar uma compra?</p>
@@ -49,77 +52,113 @@ export const ViewCarts = () => {
     }
 
     return (
-        <>
-            {carts?.length && <CardsProvider
-                initialCards={carts}
-            >
-                <HeaderContainer>
-                    <Button onClick={handleNewCart}>Nova compra</Button>
-                </HeaderContainer>
-                <ContainerCards<CardType>
-                    className="grid"
-                >
-                    {([group, cards]) => (
-                        <div key={group}>
-                            <GroupHeaderCards groupKey={group} itemCount={cards.length} showToggleButton>{group}</GroupHeaderCards>
-                            <div className="grid grid-cols-3 gap-2">
-                                {cards.map((card) => (
-                                    <GroupBodyCards
-                                        key={card.id}
-                                        groupKey={group}
-                                        className="h-full"
-                                    >
-                                        <Card className="h-full">
-                                            <CardHeader>
-                                                <CardTitle>{card.title}</CardTitle>
-                                            </CardHeader>
-                                            <CardContent className="flex flex-col justify-around">
+        <CardsProvider
+            initialCards={carts}
+        >
+            <HeaderContainer>
+                <Button onClick={handleNewCart}>Nova compra</Button>
+            </HeaderContainer>
+
+            <ContainerCards<CardType> className="grid">
+                {([group, cards]) => (
+                    <div key={group} className="space-y-3">
+                        <GroupHeaderCards groupKey={group} itemCount={cards.length} showToggleButton>
+                            {group}
+                        </GroupHeaderCards>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            {cards.map((cart) => (
+                                <GroupBodyCards
+                                    key={cart.id}
+                                    groupKey={group}
+                                    className="h-full rounded-xl"
+                                >
+                                    <Card className="h-full flex flex-col">
+                                        <CardHeader>
+                                            <CardTitle className="line-clamp-1">{cart.title}</CardTitle>
+                                        </CardHeader>
+
+                                        <CardContent className="flex flex-col gap-4 flex-1">
+                                            {/* Produtos no carrinho */}
+                                            <div className="flex justify-between items-center">
                                                 <AvatarStack>
-                                                    {card.productsOnCart.slice(0, 5).map((productOnCart) => (
-                                                        <Avatar>
-                                                            <AvatarImage src={productOnCart.product.pictureUrl} />
-                                                            <AvatarFallback>{productOnCart.product.name}</AvatarFallback>
+                                                    {cart.productsOnCart.slice(0, 5).map((p) => (
+                                                        <Avatar key={p.productId}>
+                                                            <AvatarImage src={p.product.pictureUrl} />
+                                                            <AvatarFallback>{p.product.name[0]}</AvatarFallback>
                                                         </Avatar>
                                                     ))}
                                                 </AvatarStack>
-                                                <div>
-                                                    {card.transaction.installments.map(({ id, value, billed, dueAt }, index) => (
-                                                        <Button key={id} variant={"ghost"} className="w-full" asChild>
+                                                {cart.productsOnCart.length > 5 && (
+                                                    <span className="text-muted-foreground text-xs">
+                                                        + {cart.productsOnCart.length - 5} itens
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <Separator />
+
+                                            {/* Parcelas */}
+                                            <div className="space-y-1">
+                                                {cart.transaction.installments.map(
+                                                    ({ id, value, billed, dueAt }, idx) => (
+                                                        <Button
+                                                            key={id}
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="w-full justify-start"
+                                                            asChild
+                                                        >
                                                             <Link href={`/installments/${id}`}>
-                                                                <p
-                                                                    key={id}
-                                                                    className={cn("flex gap-0.5 text-xs", billed && 'text-emerald-700')}
+                                                                <span
+                                                                    className={cn(
+                                                                        "flex items-center gap-1 text-xs",
+                                                                        billed && "text-emerald-700"
+                                                                    )}
                                                                 >
-                                                                    {billed && <Check className="mx-1 inline-flex w-4 h-4" />}
-                                                                    {index + 1} x
-                                                                    <span>{formatToBRL(value)}</span>
-                                                                    {!billed && <span className={cn(isPast(dueAt) && "text-red-600")}> {isPast(dueAt) ? "há" : "em"} {formatDistanceToNow(dueAt, { locale: ptBR })}</span>}
-                                                                </p>
+                                                                    {billed && (
+                                                                        <Check className="w-4 h-4 shrink-0" />
+                                                                    )}
+                                                                    {idx + 1} x {formatToBRL(value)}
+                                                                    {!billed && (
+                                                                        <span
+                                                                            className={cn(
+                                                                                isPast(dueAt) && "text-red-600"
+                                                                            )}
+                                                                        >
+                                                                            {" "}
+                                                                            {isPast(dueAt) ? "há" : "em"}{" "}
+                                                                            {formatDistanceToNow(dueAt, { locale: ptBR })}
+                                                                        </span>
+                                                                    )}
+                                                                </span>
                                                             </Link>
                                                         </Button>
+                                                    )
+                                                )}
+                                            </div>
+                                        </CardContent>
 
+                                        <CardFooter className="flex flex-col gap-2 p-3 border-t">
+                                            <Button className="w-full" variant="outline" asChild>
+                                                <Link href={`/cart/${cart.id}`}>Ver detalhes</Link>
+                                            </Button>
 
-                                                    ))}
-                                                </div>
-                                                <Button className="w-full" variant={"ghost"} asChild>
-                                                    <Link href={`/cart/${card.id}`} key={card.id}>
-                                                        Ver mais
-                                                    </Link>
-                                                </Button>
-                                            </CardContent>
-                                            <CardFooter className="flex justify-between gap-x-1">
-                                                {user?.role === 'ROOT' && <span className="text-muted-foreground text-xs">#{card.id}</span>}
-                                                <span className="text-muted-foreground text-xs">{formatDistanceToNow(card.createdAt, { locale: ptBR })}</span>
-                                            </CardFooter>
-                                        </Card>
-                                    </GroupBodyCards>
-                                ))}
-                            </div>
+                                            <div className="flex justify-between items-center w-full text-xs text-muted-foreground">
+                                                {user?.role === "ROOT" && <span>#{cart.id}</span>}
+                                                <span>
+                                                    {formatDistanceToNow(cart.createdAt, { locale: ptBR })}
+                                                </span>
+                                            </div>
+                                        </CardFooter>
+                                    </Card>
+                                </GroupBodyCards>
+                            ))}
                         </div>
-                    )}
-                </ContainerCards>
-            </CardsProvider>}
-        </>
+                    </div>
+                )}
+            </ContainerCards>
+        </CardsProvider>
     )
 
 }

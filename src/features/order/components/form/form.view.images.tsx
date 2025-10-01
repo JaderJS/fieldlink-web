@@ -53,7 +53,7 @@ export const FormViewImagesInOrder = ({ form, workIndex, onAutoSave }: FormViewA
         <>
 
             {archives.fields.length !== 0 ?
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
                     {archives.fields.map((archive, index) => (
                         <Card key={archive.key} className="relative flex flex-col gap-0.5">
                             <Button

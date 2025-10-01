@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useCards } from "@/features/card/hooks/hook.cards"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { ChevronsDown, ChevronsUp, Search } from "lucide-react"
 import { useMemo, HTMLAttributes } from "react"
 
@@ -14,7 +15,7 @@ export interface HeaderContainerProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const HeaderContainer = <T,>({ availableGroups, children, ...props }: HeaderContainerProps) => {
-
+    const isMobile = useIsMobile()
     const { cards, setActiveGroupField, sample, search, setSearch, collapseAllGroups, expandAllGroups } = useCards()
 
     const groups = useMemo(() => {
@@ -42,13 +43,13 @@ export const HeaderContainer = <T,>({ availableGroups, children, ...props }: Hea
                 />
             </div>
 
-            <div className="flex gap-2 justify-end">
+            <div className="flex flex-wrap gap-2 justify-end">
                 <Select
                     onValueChange={(value) => {
                         setActiveGroupField?.(value)
                     }}
                 >
-                    <SelectTrigger>
+                    <SelectTrigger className="flex-1">
                         <SelectValue placeholder="Agrupar por?" />
                     </SelectTrigger>
                     <SelectContent>
@@ -59,21 +60,19 @@ export const HeaderContainer = <T,>({ availableGroups, children, ...props }: Hea
                 </Select>
                 <Button
                     variant="outline"
-                    size="sm"
                     onClick={expandAllGroups}
-                    className="flex items-center gap-1"
+                    className="flex items-center gap-x-1"
                 >
                     <ChevronsDown className="h-4 w-4" />
-                    Expandir Tudo
+                    Expandir
                 </Button>
                 <Button
                     variant="outline"
-                    size="sm"
                     onClick={collapseAllGroups}
-                    className="flex items-center gap-1"
+                    className="flex items-center gap-x-1"
                 >
                     <ChevronsUp className="h-4 w-4" />
-                    Recolher Tudo
+                    Recolher
                 </Button>
             </div>
             {children}
