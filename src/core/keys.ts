@@ -33,8 +33,9 @@ const KEYS = {
     } as const,
 
     dashboard: {
-        getAll: () => [`dashboards`],
-    },
+        getAll: () => [`get-dashboards`] as const,
+    } as const,
+    
     archive: createKeysWithFilters<ArchiveFilters>('get-archive'),
     bank: {
         getAll: () => [`get-bank`],

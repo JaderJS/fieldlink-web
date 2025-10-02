@@ -26,18 +26,17 @@ export const ViewBanksDashboard = () => {
         queryKey: ['get-dashboard-banks'],
         queryFn: getBanksDashboard,
         select: data => data.banks,
-        initialData: { banks: [] }
     })
 
     return (
         <>
-            {banks.length !== 0 && <Tabs className="w-full h-full" defaultValue={`${banks.find(({ isDefault }) => isDefault)?.id}`}>
+            {banks?.length !== 0 && <Tabs className="w-full h-full" defaultValue={`${banks?.find(({ isDefault }) => isDefault)?.id}`}>
                 <TabsList className={`w-full flex`}>
-                    {banks.map(({ id, name }) => (
+                    {banks?.map(({ id, name }) => (
                         <TabsTrigger key={id} value={String(id)}>{name}</TabsTrigger>
                     ))}
                 </TabsList>
-                {banks.map(({ id, name, out, in: input, maxIn, maxOut, minIn, minOut, balance, transactions, isDefault, ...b }) => (
+                {banks?.map(({ id, name, out, in: input, maxIn, maxOut, minIn, minOut, balance, transactions, isDefault, ...b }) => (
                     <TabsContent key={id} value={String(id)} className="flex flex-col space-y-2">
                         {Object.entries({ input, out, maxIn, maxOut, balance, ...b }).map(([key, value]) => (
                             <div key={key} className="flex justify-between px-12">
