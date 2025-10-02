@@ -6,7 +6,7 @@ import { useUploadArchive } from "@/features/archive/hooks/use.upload.archive"
 import { Button } from "@/components/ui/button"
 import { defaultNewArchive } from "../../constants/new.archive"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from "@/components/ui/kibo-ui/dropzone"
 import { Card } from "@/components/ui/card"
 import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
@@ -15,6 +15,7 @@ import Image from "next/image"
 import { Archive, Trash } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
+import { useClipboardImages } from "../../hooks/use.clipboard"
 
 interface FormViewArchivesInOrderProps<T extends FieldValues> {
     form: UseFormReturn<T>
@@ -48,6 +49,14 @@ export const FormViewImagesInOrder = ({ form, workIndex, onAutoSave }: FormViewA
     const isImage = (type: string) => {
         return type.startsWith("image") || /\.(jpe?g|png|gif|webp)$/i.test(type)
     }
+
+    const pastedImages = useClipboardImages()
+
+    useEffect(() => {
+        if (pastedImages.length > 0) {
+            handleDrop(pastedImages)
+        }
+    }, [pastedImages])
 
     return (
         <>

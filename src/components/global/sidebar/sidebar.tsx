@@ -11,7 +11,7 @@ import logo from '@/../public/logo.png'
 import Link from "next/link"
 import Image from "next/image"
 import { RiFilePdf2Fill } from "@remixicon/react"
-import { IconBrandProducthunt, IconDashboard, IconMenuOrder, IconMoneybagHeart, IconPdf, IconPlaystationSquare, IconShoppingBag, IconTower, IconUserSquareRounded, IconWifi } from "@tabler/icons-react"
+import { IconBrandProducthunt, IconBriefcase, IconBriefcaseFilled, IconDashboard, IconMenuOrder, IconMoneybagHeart, IconPdf, IconPlaystationSquare, IconShoppingBag, IconTower, IconUserSquareRounded, IconWifi } from "@tabler/icons-react"
 import { NavMain } from "./nav.main"
 import { NavUser } from "./nav.user"
 import { NavSecondary } from "./nav.secondary"
@@ -24,7 +24,7 @@ const sidebar = {
         { title: "Financeiro", url: "/adm/transaction", icon: IconMoneybagHeart },
         { title: "Produtos", url: "/product", icon: IconBrandProducthunt },
         { title: "Compras", url: "/cart", icon: IconShoppingBag },
-        { title: "Vendas/Serviços", url: "/order", icon: IconMenuOrder },
+        { title: "Vendas/Serviços", url: "/order", icon: IconBriefcase },
     ],
     navSecondary: [
         { name: "Propriedades", url: "/properties", icon: IconTower },
