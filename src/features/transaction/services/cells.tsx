@@ -5,7 +5,7 @@ import { ptBR } from "date-fns/locale"
 import { Column, Row, Table } from "@tanstack/react-table"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { CalendarIcon, ChevronDown, ChevronsUpDown, ChevronUp, MoreHorizontal, Package, ShoppingBag, ShoppingBasket, Trash, Wrench } from "lucide-react"
-import { ChangeEvent, useState } from "react"
+import { ChangeEvent, useCallback, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
 import { KEYS } from "@/core/keys"
@@ -23,14 +23,14 @@ import { getBanks } from "@/features/adm/services/bank.crud"
 import { getPeriods } from "@/features/adm/services/period.crud"
 import { Transaction } from "@/features/transaction/types"
 import { NumberField, Input as InputAria } from "react-aria-components"
-import { useUpsertTransaction } from "../hooks/useUpsertTransaction"
+import { useUpsertTransaction } from "../hooks/use.upsert.transaction"
 import { RiMoneyCnyBoxLine, RiOrderPlayFill, RiShakeHandsLine } from "@remixicon/react"
 import { QuestionMarkIcon } from "@radix-ui/react-icons"
 import { Badge } from "@/components/ui/badge"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
-// import { Editor } from "../editor/editor"
+import { useBanks } from "@/features/bank/hooks/useBanks"
 
 interface DefaultCellProps<T> {
     getValue: Function
@@ -95,39 +95,6 @@ const CellTitle = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) 
     )
 }
 
-const CellSwitch = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
-
-    const { mutate: upsertTransactionFn } = useUpsertTransaction()
-
-    const handleCheck = (value: boolean) => {
-        upsertTransactionFn({ ...row.original, billed: value })
-    }
-
-    return (
-        <Switch
-            className="data-[state=checked]:bg-emerald-600"
-            onCheckedChange={handleCheck}
-            checked={getValue()}
-        />
-    )
-}
-
-const CellLastUpdatedBy = <T,>({ getValue, row, table }: DefaultCellProps<T>) => {
-    const value = getValue()
-    return (
-        <span>{value}</span>
-    )
-}
-
-const CellLastUpdatedAt = <T,>({ getValue, row, table }: DefaultCellProps<T>) => {
-    const value = getValue() as string
-    const formatted = formatDistanceToNow(value, { locale: ptBR })
-
-    return (
-        <span>{formatted}</span>
-    )
-}
-
 const CellMoney = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
 
     return (
@@ -181,63 +148,11 @@ const CellSelect = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>)
     )
 }
 
-const CellDate = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
-
-    const [date, setDate] = useState<Date>(getValue())
-
-    const { mutate: upsertTransactionFn } = useUpsertTransaction()
-
-    const handleChange = (date?: Date) => {
-        if (!date) return
-        upsertTransactionFn({ ...row.original, fromAt: date })
-        setDate(date)
-    }
-
-    return (
-        <>
-            <Popover>
-                <PopoverTrigger asChild>
-                    <Button
-                        variant={"outline"}
-                        className={cn(
-                            "w-fit pl-3 text-left font-normal",
-                            !date && "text-muted-foreground"
-                        )}
-                    >
-                        {date ? (
-                            format(date, "P", { locale: ptBR })
-                        ) : (
-                            <span>Selecione a data</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                        mode="single"
-                        selected={date}
-                        onSelect={handleChange}
-                        disabled={(date) =>
-                            date > new Date("2100-01-01") || date < new Date("1900-01-01")
-                        }
-                        captionLayout="dropdown"
-                    />
-                </PopoverContent>
-            </Popover>
-        </>
-    )
-}
-
 const CellBank = <T,>({ getValue, column, row, table }: DefaultCellProps<Transaction>) => {
 
     const bank = getValue()
 
-    const { data: banks } = useQuery({
-        queryKey: KEYS.bank.getAll(),
-        queryFn: getBanks,
-        select: data => data.banks,
-        initialData: { banks: [] }
-    })
+    const { data: banks } = useBanks()
 
     const { mutate: upsertTransactionFn } = useUpsertTransaction()
 
@@ -268,15 +183,9 @@ const CellBank = <T,>({ getValue, column, row, table }: DefaultCellProps<Transac
 const CellActions = <T,>({ row }: DefaultCellProps<Transaction>) => {
 
     const { hasPermission, user } = useAuth()
-    const queryClient = useQueryClient()
 
     const transaction = row.original
-    const { mutateAsync: upsertTransactionFn } = useMutation({
-        mutationFn: upsertTransaction,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: KEYS.transaction.getAll() })
-        }
-    })
+    const { mutateAsync: upsertTransactionFn } = useUpsertTransaction()
 
     const handleDelete = () => {
         const promise = upsertTransactionFn({ ...transaction, isDelete: true })
@@ -323,25 +232,6 @@ const CellPeriod = <T,>({ getValue, column, row, table }: DefaultCellProps<Trans
 
 }
 
-const CellClient = <T,>({ getValue, column, row, table }: DefaultCellProps<Transaction>) => {
-
-    const order = row.original.order
-    // const service = row.original.service
-    const cart = row.original.cart
-    // const slug = order?.client.name || service?.client.name || cart?.supplier.name
-
-    const name = ""
-    //  slug
-    // ?.split(" ")
-    // .filter((_, index) => (index > 0 || !!cart))
-    // .join(" ")
-    // .toUpperCase() || "OUTRO"
-
-    return (
-        <Badge className={cn("text-xs", getBgColorByWord(name))}>{name}</Badge>
-    )
-}
-
 const SubComponent = <T,>({ row }: { row: Row<Transaction> }) => {
     const transaction = row.original
 
@@ -363,24 +253,43 @@ const SubComponent = <T,>({ row }: { row: Row<Transaction> }) => {
 const CellViewMore = <T,>({ row }: { row: Row<Transaction> }) => {
 
     const isMobile = useIsMobile
-    const hasOrder = row.original.orderId
-    const hasCart = row.original.cartId
-
+    const order = row.original.order
+    const cart = row.original.cart
     const client = row.original.order?.client.name
     const supplier = row.original.cart?.supplier.name
 
     return (
         <div className="flex flex-row gap-y-2 gap-x-1 items-center">
-            {!hasOrder && !hasCart && <QuestionMarkIcon />}
-            {hasOrder && <>
-                <RiShakeHandsLine />
-                {!isMobile && <Badge className="text-xs w-20 line-clamp-1">{String(client).slice(0, 12)}</Badge>}
+            {!order && !cart && <QuestionMarkIcon />}
+            {!!order && <>
+                <Link href={`/order/${order.id}`}>
+                    <RiShakeHandsLine />
+                    {!isMobile && <Badge className="text-xs w-20 line-clamp-1">{String(client).slice(0, 12)}</Badge>}
+                </Link>
             </>}
-            {hasCart && <>
-                <Package />
-                {!isMobile && <Badge className="text-xs">{String(supplier).slice(0, 12)}</Badge>}
+            {!!cart && <>
+                <Link href={`/order/${cart.id}`}>
+                    <Package />
+                    {!isMobile && <Badge className="text-xs">{String(supplier).slice(0, 12)}</Badge>}
+                </Link>
             </>}
         </div>
+    )
+}
+
+const CellBilled = <T,>({ getValue, row, column }: DefaultCellProps<Transaction>) => {
+
+    const isBilled = row.original.installments.filter(i => !i.billed).length === 0
+
+    const isGrouped = column.getIsGrouped()
+
+    return (
+        <>
+            {!isGrouped && <Switch
+                checked={isBilled}
+            />}
+            {isGrouped && <span>{isBilled ? "Faturado" : "A faturar"}</span>}
+        </>
     )
 }
 
@@ -389,16 +298,12 @@ export {
     CellExpand,
     CellIndex,
     CellTitle,
-    CellSwitch,
     CellMoney,
     CellSelect,
-    CellLastUpdatedBy,
-    CellLastUpdatedAt,
-    CellDate,
     CellActions,
     CellBank,
     CellPeriod,
-    CellClient,
     SubComponent,
-    CellViewMore
+    CellViewMore,
+    CellBilled
 }

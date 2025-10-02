@@ -1,12 +1,11 @@
 import { KEYS } from "@/core/keys"
 import { getQueryClient } from "@/core/ssr"
-import { getBanks } from "@/features/adm/services/bank.crud"
 import { getCompanies } from "@/features/company/services/company.crud"
-import { getTransactionById } from "@/features/adm/services/transaction.crud"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
-import { use } from "react"
 import { UpsertTransaction } from "@/features/transaction/components/upsert.transaction"
-import { getPeriods } from "@/features/adm/services/period.crud"
+import { getTransactionById } from "@/features/transaction/services/transaction.crud"
+import { getPeriods } from "@/features/period/services/periods.crud"
+import { getBanks } from "@/features/bank/services/bank.crud"
 
 export default async function Page({ params }: { params: Promise<{ id: number }> }) {
     const id = Number((await params).id)
@@ -14,7 +13,7 @@ export default async function Page({ params }: { params: Promise<{ id: number }>
     const queryClient = getQueryClient()
 
     await Promise.all([
-        queryClient.prefetchQuery({
+        queryClient.fetchQuery({
             queryKey: KEYS.transaction.getById(id),
             queryFn: getTransactionById
         }),

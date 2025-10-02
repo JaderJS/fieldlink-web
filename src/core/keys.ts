@@ -35,7 +35,7 @@ const KEYS = {
     dashboard: {
         getAll: () => [`get-dashboards`] as const,
     } as const,
-    
+
     archive: createKeysWithFilters<ArchiveFilters>('get-archive'),
     bank: {
         getAll: () => [`get-bank`],
@@ -49,7 +49,16 @@ const KEYS = {
         getAll: () => [`get-company`],
         getById: (id: number) => [`get-company`, id]
     },
-    transaction: createKeysWithFilters<Partial<Transaction>>('get-transaction'),
+
+    transaction: {
+        getAll: (params: { stationId?: number, clientId?: number } = {}) => {
+            if (params && Object.keys(params).length) return ['get-transactions', params] as const
+            return ['get-transactions'] as const
+        },
+        getById: (id: number) => [...KEYS.property.getAll(), id] as const,
+    } as const,
+    // transaction: createKeysWithFilters<Partial<Transaction>>('get-transaction'),
+
     supplier: {
         getAll: () => [`get-carts`],
         getById: (id: number) => [`get-carts`, id]

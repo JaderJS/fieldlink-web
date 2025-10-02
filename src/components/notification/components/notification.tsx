@@ -3,19 +3,13 @@
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { Bell, BellDot, DollarSign, Dot, Link as LinkIcon, SpellCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Action, Notification as NotificationComponent, NotificationDate, NotificationIcon, NotificationActions, NotificationContent } from "../notification/notification";
-import { useQuery } from "@tanstack/react-query";
-import { KEYS} from "@/core/keys";
-import { getNotification } from "@/functions/notification";
+import { Action, Notification as NotificationComponent, NotificationDate, NotificationIcon, NotificationActions, NotificationContent } from "../notification";
 import Link from "next/link";
+import { useNotifications } from "../hooks/use.notifications";
 
 const Notification = () => {
 
-    const { data } = useQuery({
-        queryKey: KEYS.notification.getAll(),
-        queryFn: getNotification,
-        select: data => data.notifications
-    })
+    const { data } = useNotifications()
 
 
     return (
@@ -29,21 +23,21 @@ const Notification = () => {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="p-6">
-                <DropdownMenuLabel >Notificações</DropdownMenuLabel>
+                <DropdownMenuLabel>Notificações</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {data?.map(({ title, fromAt, description, link }, index) => (
+                {data?.map(({ title, dueAt, link, kind, transactionId }, index) => (
                     <NotificationComponent key={index}>
                         <NotificationContent>
                             <NotificationIcon icon={DollarSign} />
                             <div className="flex flex-col">
                                 <span className="truncate text-sm w-40">{title}</span>
-                                <span className="truncate text-xs w-40">{description}</span>
+                                <span className="truncate text-xs w-40">{kind}</span>
                             </div>
                             <NotificationActions>
-                                {link && <Link href={link}><Action icon={LinkIcon} /></Link>}
+                                {link && <Link href={`/adm/transaction/${transactionId}`}><Action icon={LinkIcon} /></Link>}
                             </NotificationActions>
                         </NotificationContent>
-                        <NotificationDate date={fromAt} />
+                        <NotificationDate date={dueAt} />
                     </NotificationComponent>
                 ))}
                 <Button variant="link" className="self-center">Ver mais</Button>

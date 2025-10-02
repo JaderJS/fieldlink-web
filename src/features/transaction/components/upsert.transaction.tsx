@@ -7,31 +7,20 @@ import { useFieldArray, useForm, UseFormReturn } from "react-hook-form"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { InputCalendar } from "@/components/global/calendar"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { useAuth } from "@/providers/auth"
-import Link from "next/link"
-import { ArrowLeft, ArrowRight, Pyramid, Trash } from "lucide-react"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { formatToBRL } from "@/functions/utils"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import debounce from "lodash.debounce"
 import { getBanks } from "@/features/adm/services/bank.crud"
 import { getPeriods } from "@/features/adm/services/period.crud"
 import { upsertTransactionSchema, UpsertTransactionSchema } from "@/features/transaction/schemas/upsert.transaction.schema"
 import { NumberField, Input as InputAria } from "react-aria-components"
 import { getCompanies } from "@/features/company/services/company.crud"
-import { getTransactions, upsertTransaction } from "@/features/adm/services/transaction.crud"
-import { useTransaction } from "@/features/transaction/hooks/useTransaction"
-import { useUpsertTransaction } from "@/features/transaction/hooks/useUpsertTransaction"
+import { useTransaction } from "@/features/transaction/hooks/use.transaction"
+import { useUpsertTransaction } from "@/features/transaction/hooks/use.upsert.transaction"
 import { DEFAULT_NEW_TRANSACTION } from "../constants/new.transaction"
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { DEFAULT_NEW_INSTALLMENT } from "@/features/installment/constants/new.installment"
 import { FormInstallments } from "@/features/installment/components/form/form.installments"
 import { EditorProvider } from "@/features/newEditor/providers/editor.provider"
 import { EditorFloatingMenu, EditorFormatBold, EditorLinkSelector, EditorNodeHeading1, EditorNodeTable, } from "@/features/newEditor/components/floating.menu"
@@ -87,12 +76,13 @@ export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transact
         console.log(form.formState.errors)
     }, [form.formState.errors])
 
-    const handleSubmitWithDebounce = useMemo(() => debounce(submit, 1000), [])
+    // const handleSubmitWithDebounce = useMemo(() => debounce(submit, 1000), [])
+    const handleSubmit = useRef(debounce(submit, 3000))
 
     return (
         <div className="grid grid-cols-1 gap-3 ">
             <Form {...form}>
-                <UpsertFormTransactions form={form} onSave={handleSubmitWithDebounce} />
+                <UpsertFormTransactions form={form} onSave={handleSubmit.current} />
             </Form>
         </div>
 
@@ -307,6 +297,7 @@ const UpsertFormTransactions = ({ form, onSave }: { form: UseFormReturn<UpsertTr
                     <FormInstallments form={form} onSave={onSave} formArray={formArray} arrayName="installments" />
                     <ViewArchives archives={archives ?? []} transaction={{ id: form.getValues("id") || -1 }} />
                 </div>
+
                 <div className="flex w-full h-32 p-2">
                     <EditorProvider
                         className="h-full w-full overflow-y-auto rounded-lg border bg-background p-4 text-muted-foreground"

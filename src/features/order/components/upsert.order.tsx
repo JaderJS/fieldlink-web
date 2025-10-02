@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import debounce from "lodash.debounce"
 import { ViewProducts } from "@/features/product/components/view.products"
-import { memo, useCallback, useEffect, useMemo } from "react"
+import { memo, useCallback, useEffect, useMemo, useRef } from "react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { CalendarIcon, Check, Cog, DollarSign, Loader, MoreVertical, Newspaper, PanelsTopLeftIcon, RefreshCcw, Trash, Wrench } from "lucide-react"
 import { useAuth } from "@/providers/auth"
@@ -104,8 +104,8 @@ export const UpsertOrder = ({ id }: { id: number }) => {
         const promise = upsertOrderFn(data)
         toast.promise(promise, { loading: "Salvando...", success: "Ordem de serviço salva com sucesso!", error: "Erro ao salvar a ordem de serviço" })
     }
-
-    const handleSubmitWithDebounce = useCallback(debounce(submit, 5000, { maxWait: 3000 }), [])
+    const handleSubmit = useRef(debounce(submit, 5000))
+    // const handleSubmitWithDebounce = useCallback(debounce(submit, 5000, { maxWait: 3000 }), [])
 
     useEffect(() => { console.log(form.formState.errors) }, [form.formState])
 
@@ -114,7 +114,7 @@ export const UpsertOrder = ({ id }: { id: number }) => {
             <Form {...form}>
                 <FormUpsertOrder
                     form={form}
-                    onAutoSave={handleSubmitWithDebounce}
+                    onAutoSave={handleSubmit.current}
                 />
             </Form>
         </div>

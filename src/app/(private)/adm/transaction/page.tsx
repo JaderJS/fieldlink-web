@@ -1,11 +1,11 @@
 import { KEYS } from "@/core/keys"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import { getQueryClient } from "@/core/ssr"
-import { getTransactions } from "@/features/transaction/services/transaction.crud"
-import { getCompanies } from "@/features/company/services/company.crud"
-import { getPeriods } from "@/features/adm/services/period.crud"
-import { getBanks } from "@/features/adm/services/bank.crud"
 import { ViewTransactions } from "@/features/transaction/components/view.transactions"
+import { getTransactions } from "@/features/transaction/services/transaction.crud"
+import { getPeriods } from "@/features/period/services/periods.crud"
+import { getCompanies } from "@/features/company/services/company.crud"
+import { getBanks } from "@/features/bank/services/bank.crud"
 
 export default async function PageViewTransaction() {
 

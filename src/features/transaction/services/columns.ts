@@ -1,5 +1,5 @@
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table"
-import { CellActions, CellBank, CellClient, CellDate, CellExpand, CellIndex, CellLastUpdatedAt, CellLastUpdatedBy, CellMoney, CellPeriod, CellSelect, CellSwitch, CellTitle, CellViewMore } from "./cells"
+import { CellActions, CellBank, CellBilled, CellExpand, CellIndex, CellMoney, CellPeriod, CellSelect, CellTitle, CellViewMore } from "./cells"
 import { formatToBRL } from "@/functions/utils"
 import { Transaction } from "@/features/transaction/types"
 // import { formatToBRL } from "../utils"
@@ -43,6 +43,10 @@ export const columns = [
         cell: CellMoney,
         enableGrouping: false,
         aggregatedCell: ({ getValue, row }) => `Balanço ${formatToBRL(getValue())}`
+    }),
+    columnHelper.display({
+        header: "Pago?",
+        cell: CellBilled
     }),
     columnHelper.display({
         header: 'Mais',
