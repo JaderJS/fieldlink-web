@@ -1,7 +1,7 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { deleteOrder, getOrderById, upsertOrder } from "../services/crud"
+import { deleteOrder, getOrderById, sendOrderOfEmail, upsertOrder } from "../services/crud"
 import { Controller, FieldValues, useFieldArray, useForm, UseFormReturn } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { DEFAULT_NEW_TRANSACTION_IN_ORDER, upsertOrderSchema, UpsertOrderSchema } from "../schema/upsert.schema"
@@ -243,6 +243,10 @@ const FormUpsertOrder = ({ form, onAutoSave }: FormProps<UpsertOrderSchema>) => 
 const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchema>, onAutoSave: (data: UpsertOrderSchema) => void }) => {
 
 
+    const { mutate: sendOrderOfEmailFn } = useMutation({
+        mutationFn: sendOrderOfEmail
+    })
+
     const { data: clients } = useClients()
     const data = form.watch()
     const totalWithDiscount = data.total
@@ -406,6 +410,14 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
                 </div>
                 <div className="flex flex-col gap-1 justify-center items-center rounded-xl bg-muted">
                     <Label>Gerar demonstrativo</Label>
+                    <Button onClick={() => sendOrderOfEmail({
+                        id: form.getValues('id') as number,
+                        subject:"Ordem de serviço",
+                        to:  'jader.jader55@gmail.com'
+                    })}
+                    >
+                        Gerar relatório
+                    </Button>
                     <UpsertInvoiceSheet form={form} />
                     <span className="text-xs text-muted-foreground">Gere um PDF da nota e emita ao cliente</span>
                 </div>

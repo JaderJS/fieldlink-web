@@ -15,6 +15,11 @@ const getOrderById = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.ord
     return data
 }
 
+const sendOrderOfEmail = async ({ id, ...body }: { id: number, [key: string]: any }) => {
+    const { data } = await api.post<{ order: Order }>(`/order/${id}/send/email`, body)
+    return data
+}
+
 const upsertOrder = async (body: Partial<Pick<Order, "id">> & any) => {
     // const upsertOrder = async (body: Partial<Pick<Order, "id">> & Partial<Order>) => {
     const resp = await api.post<{ order: Order }>('/order', body)
@@ -30,5 +35,6 @@ export {
     getOrders,
     upsertOrder,
     getOrderById,
-    deleteOrder
+    deleteOrder,
+    sendOrderOfEmail
 }
