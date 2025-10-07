@@ -44,7 +44,8 @@ export const summaryFn = (client: Client): ClientSummary => {
     const total = orders.reduce((acc, order) => acc + computeOrderTotal(order), 0)
     const openOrders = orders.filter((order) => order.flag !== "Finalizado").length
 
-    const lastOrder = [...orders].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]
+    // const lastOrder = [...orders].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0] PROBLEM
+    const lastOrder = [...orders][0]
 
     const allTransactions: string | any[] = [] //orders.flatMap((order) => Array.isArray(order.transactions) ? order.transactions : []) 
 

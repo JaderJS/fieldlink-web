@@ -108,9 +108,14 @@ export interface NfProps {
 
 export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = "Orçamento", obs }: NfProps) => {
 
-  const valorTotal = itens.reduce((acc, item) => acc + item.qtd * item.value, 0) +
-    otherValues.reduce((acc, item) => acc + item.qtd * item.value, 0)
 
+  const groupedItens = groupItems(itens)
+  const groupedOtherValues = groupItems(otherValues)
+
+  // const valorTotal = itens.reduce((acc, item) => acc + item.qtd * item.value, 0) +
+  //   otherValues.reduce((acc, item) => acc + item.qtd * item.value, 0)
+  const valorTotal = groupedItens.reduce((acc, item) => acc + item.qtd * item.value, 0) +
+    groupedOtherValues.reduce((acc, item) => acc + item.qtd * item.value, 0)
   //#009300 #f58611  #010d24
   return (
     <Document>
@@ -154,7 +159,7 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
           <Text style={{ flex: 1 }}>Parcial</Text>
         </View>
 
-        {itens.map((item, index) => (
+        {groupedItens.map((item, index) => (
           <View key={index} style={styles.tableRow}>
             <Text style={{ flex: 1 }}>{item.qtd} {item.und === 'und' ? "" : item.und}</Text>
             <Text style={{ flex: 3 }}> {item.name.length > 25 ? item.name.slice(0, 28) + '…' : item.name}</Text>
@@ -163,16 +168,16 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
           </View>
         ))}
 
-        {otherValues?.map((item, index) => (
+        {groupedOtherValues?.map((item, index) => (
           <Text key={index} style={{ ...styles.totalLine, marginTop: index === 0 ? 6 : 0, }}>{formatTotalLine(item.name, item.value.toFixed(2))}</Text>
         ))}
 
-        {!!discount && discount.percent !== 0 && <Text style={{ ...styles.totalLine, color: "#009300" }}>
+        {!!discount && discount.percent !== 0 && <Text style={{ ...styles.totalLine, color: "#009300", marginTop: 2 }}>
           {formatTotalLine(`Desconto de ${discount.percent.toFixed(2)}%`, `${((valorTotal) * (discount.percent / 100)).toFixed(2)}`)}
         </Text>}
 
         <Text style={{ ...styles.totalLine, fontWeight: "bold", marginTop: 8 }}>
-          {formatTotalLine('Valor total', `${valorTotal}`)}
+          {formatTotalLine('Valor total', `${discount?.percent === 0 ? valorTotal : valorTotal * (1 - (discount?.percent ?? 0) / 100)}`)}
         </Text>
 
         {obs && <Text style={{ marginTop: 6 }}>{obs}</Text>}
@@ -196,4 +201,31 @@ const formatTotalLine = (label: string, value: string, totalChars = 66) => {
   const dotsNeeded = totalChars - line.length
   const dots = '.'.repeat(Math.max(0, dotsNeeded))
   return `${label}${dots}${formatToBRL(value)}`
+}
+
+const groupItems = (items: Item[]) => {
+  const map = new Map<string, Item>()
+  for (const it of items || []) {
+    const key = `${normalizeString(it.name)}|${Number(it.value).toFixed(2)}`
+    if (!map.has(key)) {
+      map.set(key, { ...it })
+    } else {
+      const existing = map.get(key)!
+      existing.qtd = Number(existing.qtd) + Number(it.qtd)
+    }
+  }
+  return Array.from(map.values())
+}
+
+const normalizeString = (str: string) => {
+  if (!str) return ""
+  const separated = str.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+
+  return separated
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
 }

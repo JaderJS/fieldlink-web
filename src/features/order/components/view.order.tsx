@@ -1,8 +1,5 @@
 'use client'
 
-import { KEYS } from "@/core/keys"
-import { useQuery } from "@tanstack/react-query"
-import { getOrders } from "../services/crud"
 import { CreateOrderBtn } from "./create.order"
 import { KanbanProvider } from "@/features/kanban/providers/kanban.provider"
 import { KanbanColumn } from "@/features/kanban/components/comp/column/kanban.column"
@@ -14,7 +11,6 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { Order } from "../types"
 import { useOrders } from "../hooks/use.orders"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 
 export const ViewOrders = () => {
 
@@ -64,7 +60,7 @@ export const ViewOrders = () => {
                                             <div className="flex flex-col items-center p-2 bg-blue-50 rounded-xl">
                                                 <span className="text-xs text-muted-foreground">Desconto</span>
                                                 <span className="text-blue-600 font-bold">
-                                                    {formatToBRL(order.discount)}
+                                                    {order.discount * 100}%
                                                 </span>
                                             </div>
 

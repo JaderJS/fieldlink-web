@@ -9,10 +9,8 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import debounce from "lodash.debounce"
-import { ViewProducts } from "@/features/product/components/view.products"
 import { memo, useCallback, useEffect, useMemo, useRef } from "react"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { CalendarIcon, Check, Cog, DollarSign, Loader, MoreVertical, Newspaper, PanelsTopLeftIcon, RefreshCcw, Trash, Wrench } from "lucide-react"
+import { CalendarIcon, Check, Cog, DollarSign, Loader, MoreVertical, Newspaper, PanelsTopLeftIcon, RefreshCcw, Send, Trash, Wrench } from "lucide-react"
 import { useAuth } from "@/providers/auth"
 import {
     Combobox,
@@ -25,7 +23,6 @@ import {
     ComboboxTrigger,
 } from '@/components/ui/kibo-ui/combobox'
 import { cn } from "@/lib/utils"
-import { Editor } from "@/features/editor"
 import { NumberField, Input as InputAria } from "react-aria-components"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -45,8 +42,6 @@ import { toast } from "sonner"
 import { defaultNewSale, defaultNewWork } from "../constants/new.order"
 import { recalculateTotalFn } from "../helpers/calc"
 import { FormSeals } from "./form/form.sales"
-// import { recalculateTotalWithTotalFn } from "../services/utils"
-// import { FormInstallments } from "./form/form.installments"
 
 export const UpsertOrder = ({ id }: { id: number }) => {
 
@@ -55,6 +50,8 @@ export const UpsertOrder = ({ id }: { id: number }) => {
     const { mutateAsync: upsertOrderFn } = useUpsertOrder()
 
     const form = useForm<UpsertOrderSchema>({
+        mode: "onChange",
+        reValidateMode: 'onChange',
         resolver: zodResolver(upsertOrderSchema),
         defaultValues: {
             id: data?.id,
@@ -102,10 +99,9 @@ export const UpsertOrder = ({ id }: { id: number }) => {
 
     const submit = (data: UpsertOrderSchema) => {
         const promise = upsertOrderFn(data)
-        toast.promise(promise, { loading: "Salvando...", success: "Ordem de serviço salva com sucesso!", error: "Erro ao salvar a ordem de serviço" })
+        toast.promise(promise, { loading: "Salvando ordem de serviço...", success: "Ordem de serviço salva com sucesso!", error: "Erro ao salvar a ordem de serviço" })
     }
     const handleSubmit = useRef(debounce(submit, 5000))
-    // const handleSubmitWithDebounce = useCallback(debounce(submit, 5000, { maxWait: 3000 }), [])
 
     useEffect(() => { console.log(form.formState.errors) }, [form.formState])
 
@@ -142,8 +138,6 @@ const FormUpsertOrder = ({ form, onAutoSave }: FormProps<UpsertOrderSchema>) => 
         params.set('tab', newTab)
         router.push(`?${params.toString()}`, { scroll: false })
     }
-
-    const formOtherValues = useFieldArray({ control: form.control, name: "otherValues", keyName: "key" })
 
     return (
         <>
@@ -248,9 +242,13 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
     })
 
     const { data: clients } = useClients()
+
     const data = form.watch()
-    const totalWithDiscount = data.total
-    const totalWithoutDiscount = totalWithDiscount * (1 / (1 - data.discount))
+    const money = useMemo(() => ({
+        total: data.total,
+        totalWithDiscount: data.total * (1 - data.discount),
+        discountInMoney: data.total * (data.discount / (1 - data.discount))
+    }), [data.total, data.discount])
 
     const fieldInstallments = useFieldArray({ control: form.control, name: 'transaction.installments', keyName: "key" })
 
@@ -259,6 +257,8 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
         <div className="grid auto-rows-min gap-2 grid-cols-1 lg:grid-cols-3">
 
             <div className="flex flex-col justify-center items-center p-6 lg:p-0 rounded-xl bg-muted relative h-full">
+
+                {/* Recalculate total */}
                 <Button
                     className="absolute top-1 right-1"
                     variant="outline"
@@ -267,46 +267,57 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
                 >
                     <RefreshCcw />
                 </Button>
+
+                {/* Submit */}
+                <Button
+                    className="absolute top-1 left-1"
+                    variant={"submit"}
+                    size={"icon"}
+                    onClick={form.handleSubmit(onAutoSave)}
+                    disabled={!form.formState.isValid || form.formState.isSubmitting}
+                >
+                    <Send />
+                </Button>
+
+                {/* Total */}
                 <FormField
                     control={form.control}
                     name={`total`}
                     render={({ field }) => (
                         <FormItem >
-                            {form.watch('discount') !== 0 && <NumberField
-                                className={"absolute bottom-2 -left-10"}
-                                value={totalWithDiscount}
+                            <NumberField
+                                value={field.value}
                                 formatOptions={{
                                     currency: "BRL",
                                     style: "currency"
                                 }}
                             >
                                 <InputAria
-                                    className={cn("text-xl text-center outline-none text-yellow-600 font-extrabold")}
+                                    className={cn("text-3xl text-center outline-none text-yellow-600 font-bold", form.watch('discount') !== 0 && "line-through")}
                                 />
-                            </NumberField>}
+                            </NumberField>
                             <FormControl>
-                                <NumberField
-                                    {...field}
-                                    value={form.watch('discount') === 0 ? field.value : totalWithoutDiscount}
-                                    onChange={(value) => {
-                                        field.onChange(value)
-                                        // recalculateTotalWithTotalFn(form, { total: value })
-                                        form.handleSubmit(onAutoSave)()
-                                    }}
-                                    formatOptions={{
-                                        currency: "BRL",
-                                        style: "currency"
-                                    }}
-                                >
-                                    <InputAria
-                                        className={cn("text-3xl text-center outline-none text-yellow-600 font-bold", form.watch('discount') !== 0 && "line-through")}
-                                    />
-                                </NumberField>
                             </FormControl>
                             <FormMessage />
                         </FormItem>
                     )}
                 />
+
+                {form.watch('discount') !== 0 && (
+                    <NumberField
+                        value={money.totalWithDiscount}
+                        isReadOnly
+                        formatOptions={{
+                            currency: "BRL",
+                            style: "currency"
+                        }}
+                    >
+                        <InputAria
+                            className={cn("text-xl text-center outline-none text-yellow-600 font-extrabold")}
+                        />
+                    </NumberField>
+                )}
+
                 <FormField
                     name="discount"
                     control={form.control}
@@ -317,7 +328,7 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
                                     {...field}
                                     onChange={(value) => {
                                         field.onChange(value)
-                                        // recalculateTotalWithTotalFn(form, { total: form.getValues('total') })
+                                        recalculateTotalFn(form)
                                         form.handleSubmit(onAutoSave)()
                                     }}
                                     formatOptions={{
@@ -412,8 +423,8 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
                     <Label>Gerar demonstrativo</Label>
                     <Button onClick={() => sendOrderOfEmail({
                         id: form.getValues('id') as number,
-                        subject:"Ordem de serviço",
-                        to:  'jader.jader55@gmail.com'
+                        subject: "Ordem de serviço",
+                        to: 'jader.jader55@gmail.com'
                     })}
                     >
                         Gerar relatório

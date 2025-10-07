@@ -78,7 +78,12 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
 
         return {
             itens: itens_,
-            otherValues: otherValues_
+            otherValues: otherValues_,
+            money: {
+                discountPercent: discount * 100,
+                totalWithDiscount: total * (1 - discount),
+                total: total,
+            }
         }
     }, [observer, companies])
 
@@ -106,7 +111,7 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
                     </SheetTitle>
                     <SheetDescription></SheetDescription>
                 </SheetHeader>
-                <div className="grid flex-1 auto-rows-min gap-6 px-4 overflow-y-auto">
+                <div className="grid flex-1 auto-rows-min gap-1 px-4 overflow-y-auto">
                     <FormUpsertInvoice form={formInvoice} />
                 </div>
 
@@ -119,7 +124,7 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
                                 emitter={{ cnpj: dataInvoice.company.cnpj, name: dataInvoice.company.name }}
                                 itens={dataInvoice.itens}
                                 otherValues={dataInvoice.otherValues}
-                                discount={{ percent: 0, value: 0 }}
+                                discount={{ percent: invoice.money.discountPercent, value: invoice.money.totalWithDiscount }}
                                 type={dataInvoice.type}
                                 obs={dataInvoice.obs}
                             />
@@ -189,7 +194,7 @@ const FormUpsertInvoice = ({ form }: { form: UseFormReturn<UpsertInvoiceSchema> 
                 name="company"
                 control={form.control}
                 render={({ field }) => (
-                    <FormItem className="my-2">
+                    <FormItem>
                         <Select
                             value={String(field.value.id)}
                             onValueChange={(value) => {
@@ -220,7 +225,7 @@ const FormUpsertInvoice = ({ form }: { form: UseFormReturn<UpsertInvoiceSchema> 
                 render={({ field }) => (
                     <FormItem>
                         <Table>
-                            <TableCaption>Lista dos itens</TableCaption>
+                            <TableCaption>Trabalhos e vendas</TableCaption>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>#</TableHead>

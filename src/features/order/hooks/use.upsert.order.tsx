@@ -9,7 +9,8 @@ export const useUpsertOrder = () => {
     return useMutation({
         mutationFn: upsertOrder,
         onSuccess: (resp) => {
-            queryClient.invalidateQueries({ queryKey: [KEYS.order.getAll(), KEYS.order.getById(resp.order.id)] })
+            queryClient.invalidateQueries({ queryKey: [KEYS.order.getAll()] })
+            queryClient.invalidateQueries({ queryKey: [KEYS.order.getById(resp.order.id)] })
             queryClient.setQueryData(KEYS.order.getById(resp.order.id), { ...resp.order })
         }
     })

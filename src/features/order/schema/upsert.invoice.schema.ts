@@ -8,7 +8,7 @@ export const upsertInvoiceSchema = z.object({
         name: z.string(),
         cnpj: z.string()
     }),
-    type: z.enum(["Orçamento", "Manutenção", "Venda", "Manutenção/Venda"]),
+    type: z.enum(["Orçamento", "Manutenção", "Venda", "Manutenção/Venda"]).default('Orçamento'),
     client: z.object({
         id: z.coerce.number().optional(),
         property: z.string(),

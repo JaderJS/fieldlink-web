@@ -43,8 +43,15 @@ export const recalculateTotalFn = (form: UseFormReturn<UpsertOrderSchema>, { wor
     const total = totalInWorks + totalOtherValues + totalInSales
     form.setValue(`total`, total)
 
+    const discount = form.getValues('discount') || 0
+    const totalWithDiscount = total * (1 - discount)
+
     const transaction = form.getValues('transaction')
-    const newInstallments = transaction.installments.map((i, index) => ({ ...i, installmentsNumber: index, value: total / (transaction.installments.length ?? 1) }))
+    const newInstallments = transaction.installments.map((i, index) => ({
+        ...i,
+        installmentsNumber: index,
+        value: totalWithDiscount / (transaction.installments.length ?? 1)
+    }))
     form.setValue(`transaction.installments`, newInstallments)
 
     return totalInWorks
