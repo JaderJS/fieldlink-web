@@ -27,7 +27,7 @@ export const ViewClients = () => {
                     {([group, clients]) => (
                         <div key={group}>
                             <GroupHeaderCards groupKey={group}>{group}</GroupHeaderCards>
-                            <div className="grid grid-cols-2">
+                            <div className="grid grid-cols-1 lg:grid-cols-2">
                                 {clients.map((client) => (
                                     <GroupBodyCards key={client.id} groupKey={group} className="p-2">
                                         <Card>
@@ -61,8 +61,9 @@ export const ViewClients = () => {
                                                 <div className="col-span-full">
                                                     <ViewProperties filters={{ clientId: client.id }} />
                                                 </div>
+
                                                 <Button asChild variant={"outline"} className="w-full col-span-3">
-                                                    <Link href={`/`}>Ver mais</Link>
+                                                    <Link href={`clients/${client.id}`}>Ver mais</Link>
                                                 </Button>
                                             </CardContent>
 

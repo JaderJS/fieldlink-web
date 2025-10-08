@@ -1,7 +1,7 @@
 'use client'
 
 import { Input } from "@/components/ui/input";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useDoc } from "../hooks/useDoc";
 import { EditorProvider } from "@/features/newEditor/providers/editor.provider";
@@ -13,12 +13,16 @@ import { debounce, throttle } from "lodash"
 import { EditorTableColumnAfter, EditorTableColumnBefore, EditorTableColumnDelete, EditorTableColumnMenu, EditorTableDelete, EditorTableFix, EditorTableGlobalMenu, EditorTableHeaderColumnToggle, EditorTableHeaderRowToggle, EditorTableMenu, EditorTableMergeCells, EditorTableRowAfter, EditorTableRowBefore, EditorTableRowDelete, EditorTableRowMenu, EditorTableSplitCell } from "@/features/newEditor/components/table/table";
 import { useUpsertDoc } from "../hooks/useUpsertDoc";
 
-export const UpsertDoc = ({ doc }: { doc: Pick<Doc, "cuid"> }) => {
+interface UpsertDocProps {
+    doc: Pick<Doc, "cuid">
+}
+
+export const UpsertDoc = ({ doc }: UpsertDocProps) => {
 
     const { data } = useDoc({ cuid: doc.cuid })
     const { mutate } = useUpsertDoc()
 
-    const handleSave = ({ editor }: { editor: Editor }) => {
+    const handleSave = useCallback(({ editor }: { editor: Editor }) => {
         mutate({
             ...doc,
             ...data,
@@ -26,15 +30,20 @@ export const UpsertDoc = ({ doc }: { doc: Pick<Doc, "cuid"> }) => {
             content: editor.getJSON()
         })
         toast.success("Salvando documento...")
-    }
+    }, [mutate, doc, data])
+
+
+    const handleSaveWithDebounce = useRef(debounce(handleSave, 5000))
 
     const handleContent = ({ editor }: { editor: Editor }) => {
-        handleSaveWithDebounce({ editor })
-        handleSaveWithThrottle({ editor })
+        handleSaveWithDebounce.current({ editor })
     }
 
-    const handleSaveWithDebounce = useMemo(() => debounce(handleSave, 10000), [data, doc])
-    const handleSaveWithThrottle = useMemo(() => throttle(handleSave, 60000), [data, doc])
+    useEffect(() => {
+        return () => {
+            handleSaveWithDebounce.current.flush()
+        }
+    }, [])
 
     return (
         <div className="flex flex-col gap-y-2">

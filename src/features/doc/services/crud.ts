@@ -11,10 +11,11 @@ const getDocByCuid = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.doc
     const resp = await api.get<{ doc: Doc }>(`/doc/${cuid}`)
     return resp.data
 }
-const upsertDoc = async (data: Partial<Pick<Doc, "cuid">> & Omit<Doc, "cuid" | "createdAt"> & { isDeleted?: boolean }) => {
+const upsertDoc = async (data: Partial<Pick<Doc, "cuid">> & Omit<Doc, "cuid" | "createdAt"> & { isDeleted?: boolean } & { connect?: { clientId?: number } }) => {
     const resp = await api.post<{ doc: Doc }>(`/doc`, data)
     return resp.data.doc
 }
+
 const safeDeleteDoc = async (id: number) => { }
 const deleteDoc = async (id: number) => { }
 

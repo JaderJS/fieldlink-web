@@ -21,7 +21,7 @@ export const ViewProperties = ({ filters }: ViewPropertiesProps) => {
     const { data: properties } = useProperties({ filters })
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2">
             {properties?.map((property) => {
                 const stationsCount = property.stations.length
                 const activeCount = property.stations.filter((s) => s.isActive).length

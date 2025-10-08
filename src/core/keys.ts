@@ -77,9 +77,9 @@ const KEYS = {
         getAll: () => [`get-product-categories`],
     },
     client: {
-        getAll: () => [`get-clients`],
-        getById: (id: number) => [`get-clients`, id],
-    },
+        getAll: () => [`get-clients`] as const,
+        getById: (id: number) => [...KEYS.client.getAll(), id] as const,
+    } as const,
 
     station: {
         getAll: (params: {

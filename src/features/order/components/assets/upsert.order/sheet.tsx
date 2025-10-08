@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
-import { useClient } from "@/features/client/hooks/useClients"
+import { useClient } from "@/features/client/hooks/use.client"
 import { useCompanies } from "@/features/company/hooks/use.companies"
 import { Nf, PDFDownloadLink } from "@/features/nf"
 import { upsertInvoiceSchema, UpsertInvoiceSchema } from "@/features/order/schema/upsert.invoice.schema"
@@ -22,7 +22,7 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
     const observer = useWatch({ control: form.control })
     const formInvoice = useForm<UpsertInvoiceSchema>({ resolver: zodResolver(upsertInvoiceSchema) })
 
-    const { data: client } = useClient(form.watch('clientId'))
+    const { data: client } = useClient({ client: { id: form.watch('clientId') } })
 
     const { data: companies } = useCompanies()
 

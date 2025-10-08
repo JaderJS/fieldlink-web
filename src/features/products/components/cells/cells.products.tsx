@@ -10,14 +10,12 @@ import { ChangeEvent, useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { KEYS } from "@/core/keys"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { formatToBRL, getBgColorByWord, getColorBgByFirstLetter } from "@/components/utils"
 import { Badge } from "@/components/ui/badge"
 import { CheckedState } from "@radix-ui/react-checkbox"
-import { NumberField, Input as InputAria } from "react-aria-components"
+import { NumberField, Input as InputAria, Group, Button as ButtonAria } from "react-aria-components"
 import { Input } from "@/components/ui/input"
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useProductsComponent } from "../../hooks/use.products.component"
 
 
@@ -50,9 +48,9 @@ const CellIndex = <T,>({ getValue, row, column, table }: DefaultCellProps<Produc
 
     return (
         <div className="group flex items-center">
-            {!isSelect && <span className="group-hover:invisible">{row.index}</span>}
+            {/* {!isSelect && <span className="group-hover:invisible">{row.index}</span>} */}
             <Checkbox
-                className={cn("invisible group-hover:visible", isSelect && 'visible')}
+                className={cn("", isSelect && 'visible')}
                 checked={row.getIsSelected()}
                 onCheckedChange={handleSelect}
                 aria-label="Select row"
@@ -121,7 +119,7 @@ const CellOrder = <T,>({ table, column, row, getValue }: DefaultCellProps<Produc
     const product = row.original
     const stock = product.stock
 
-    const [order, setOrder] = useState<number>(product.order && product.order?.quantity > 0 ? product.order?.quantity : product.stock)
+    const [order, setOrder] = useState<number>(product.order && product.order?.quantity > 0 ? product.order?.quantity : 1)
 
     const isSelected = row.getIsSelected()
 
@@ -150,25 +148,24 @@ const CellOrder = <T,>({ table, column, row, getValue }: DefaultCellProps<Produc
     }
 
     return (
-        <>
-            <div className="flex flex-nowrap items-center">
-                {isSelected && <Button size="icon" variant="ghost" onClick={handleUp}>
-                    <Plus />
-                </Button>}
-                {isSelected && (
-                    <Input
-                        value={order}
-                        onChange={(e) => handleOrder(Number(e.target.value))}
-                        className={cn("w-8 p-0 border-0 ring-0 text-center shadow-none", order > stock && 'text-red-500')}
-                    />
-                )}
-                {!isSelected && <span>{stock}</span>}
-                {isSelected && <Button disabled={order <= 0} size="icon" variant="ghost" onClick={handleDown}>
-                    <Minus />
-                </Button>}
-            </div>
-
-        </>
+        <div className="flex items-center overflow-hidden w-fit">
+            {isSelected && <Button size="icon" variant="ghost" onClick={handleUp}>
+                <Plus />
+            </Button>}
+            {isSelected && (
+                <Input
+                    value={order}
+                    min={0}
+                    step={1}
+                    onChange={(e) => handleOrder(Number(e.target.value))}
+                    className={cn("w-6 m-0 p-0 ring-0 outline-none focus-visible:ring-0  border-none shadow-none ", order > stock && 'text-red-500')}
+                />
+            )}
+            {!isSelected && <span>{stock}</span>}
+            {isSelected && <Button disabled={order <= 0} size="icon" variant="ghost" onClick={handleDown} className="">
+                <Minus />
+            </Button>}
+        </div>
     )
 }
 
@@ -179,13 +176,6 @@ const CellActions = <T,>({ row }: DefaultCellProps<ProductWithOptionalOrder>) =>
     const [showModal, setShowModal] = useState(false)
 
     const product = row.original
-
-    // const { mutateAsync: deleteProductFn } = useMutation({
-    //     mutationFn: deleteProduct,
-    //     onSuccess: () => {
-    //         queryClient.invalidateQueries({ queryKey: KEYS.product.getAll() })
-    //     }
-    // })
 
     return (
         <>

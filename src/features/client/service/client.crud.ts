@@ -1,17 +1,21 @@
 import { api } from "@/core/api"
 import { Client } from "../type"
+import { QueryFunctionContext } from "@tanstack/react-query"
+import { KEYS } from "@/core/keys"
 
 const getClients = async () => {
     const resp = await api.get<{ clients: Client[] }>('/client')
     return resp.data
 }
 
-const getClient = async (id: number) => {
-    const resp = await api.get<{ client: Client }>(`/client/${id}`)
+const getClient = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.client.getById>>) => {
+    const resp = await api.get<{ client: Client }>(`/client/${ctx.queryKey[1]}`)
     return resp.data
 }
 
-const upsertClients = async (body: any) => {
+type IUpsertClient = Partial<Client> & { id?: number } & any
+
+const upsertClient = async (body: IUpsertClient) => {
     const resp = await api.post<{ client: Client }>('/client', body)
     return resp.data
 }
@@ -19,5 +23,5 @@ const upsertClients = async (body: any) => {
 export {
     getClients,
     getClient,
-    upsertClients
+    upsertClient
 }

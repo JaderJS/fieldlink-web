@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { upsertDoc } from "../services/crud"
 import { KEYS } from "@/core/keys"
 
+
 export const useUpsertDoc = () => {
     const queryClient = useQueryClient()
 

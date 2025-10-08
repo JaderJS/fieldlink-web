@@ -5,8 +5,22 @@ export interface Client {
     id: number
     name: string
     property: string
-    properties: Property
+    properties: Property[]
     orders: Order[]
+    moreInfos?: {
+        id: number
+        city: string
+        state: string
+        email?: string
+        phone?: string
+        address?: string
+        zipCode?: string
+        updatedAt: string
+        createdAt: string
+    }
+    doc?: {
+        cuid: string
+    }
     summary: {
         openOrders: Order[]
         lastOrder?: Order

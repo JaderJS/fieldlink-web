@@ -36,11 +36,3 @@ export const useClients = ({ filters, search }: { filters?: Partial<Client>, sea
         }
     })
 }
-
-export const useClient = (id: number) => {
-    return useQuery({
-        queryKey: KEYS.client.getById(id),
-        queryFn: () => getClient(id),
-        select: data => data.client
-    })
-}
