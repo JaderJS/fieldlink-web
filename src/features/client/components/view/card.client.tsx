@@ -25,7 +25,7 @@ export const ClientCard = ({ client, onView, }: { client: Client & ClientSummary
                 <div className="flex justify-between items-start gap-2">
                     <div>
                         <CardTitle className="flex items-center gap-1">
-                            {client.property ?? client.properties?.title ?? "—"}
+                            {client.property ?? "—"}
                         </CardTitle>
                         <CardDescription className="mt-1 text-xs text-muted-foreground">
                             {client.name}

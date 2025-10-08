@@ -69,7 +69,7 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
                 cnpj: "000.000.000-00",
                 property: client?.property,
                 state: "MT",
-                town: client?.properties?.city || "Desconhecido"
+                town: client?.property || "Desconhecido"
             },
             title: fileName,
             itens: itens_,
