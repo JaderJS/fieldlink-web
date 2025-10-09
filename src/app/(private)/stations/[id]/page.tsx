@@ -4,7 +4,7 @@ import { getBanks } from "@/features/adm/services/bank.crud";
 import { getPeriods } from "@/features/adm/services/period.crud";
 import { getClients } from "@/features/client/service/client.crud";
 import { UpsertOrder } from "@/features/order/components/upsert.order";
-import { getOrderById } from "@/features/order/services/crud";
+import { getOrderById } from "@/features/order/services/crud.order";
 import { getCategories } from "@/features/product/services/category.crud";
 import { getProducts } from "@/features/product/services/crud";
 import { UpsertStation } from "@/features/station/components/upsert.station";

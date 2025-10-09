@@ -124,6 +124,11 @@ const KEYS = {
         getById: (id: number, props: { headers?: any } = {}) => [...KEYS.order.getAll(), id, props] as const,
     } as const,
 
+    orderStatus: {
+        getAll: () => [`get-orders-status`] as const,
+        getById: (id: number, props: { headers?: any } = {}) => [...KEYS.order.getAll(), id, props] as const,
+    } as const,
+
     docs: {
         getAll: () => [`get-docs`] as const,
         getByCuid: (params: { cuid: string }) => [...KEYS.docs.getAll(), params] as const,

@@ -1,7 +1,7 @@
 import { KEYS } from "@/core/keys"
 import { getQueryClient } from "@/core/ssr"
 import { ViewOrders } from "@/features/order/components/view.order"
-import { getOrders } from "@/features/order/services/crud"
+import { getOrders } from "@/features/order/services/crud.order"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 
 export default async function ViewOrder() {

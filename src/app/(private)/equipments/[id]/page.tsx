@@ -6,7 +6,7 @@ import { getClients } from "@/features/client/service/client.crud";
 import { UpsertEquipment } from "@/features/equipment/components/upsert.equipment";
 import { getEquipment } from "@/features/equipment/services/crud.equipment";
 import { UpsertOrder } from "@/features/order/components/upsert.order";
-import { getOrderById } from "@/features/order/services/crud";
+import { getOrderById } from "@/features/order/services/crud.order";
 import { getCategories } from "@/features/product/services/category.crud";
 import { getProducts } from "@/features/product/services/crud";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";

@@ -1,26 +1,20 @@
 'use client'
+
 import { cn } from "@/lib/utils"
 import { format, formatDistanceToNow } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { Column, Row, Table } from "@tanstack/react-table"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { CalendarIcon, ChevronDown, ChevronsUpDown, ChevronUp, MoreHorizontal, Package, ShoppingBag, ShoppingBasket, Trash, Wrench } from "lucide-react"
+import { BookOpenCheck, CalendarIcon, ChevronDown, ChevronsUpDown, ChevronUp, MoreHorizontal, MoreVertical, Package, ShoppingBag, ShoppingBasket, Trash, Wrench } from "lucide-react"
 import { ChangeEvent, useCallback, useState } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
-import { KEYS } from "@/core/keys"
-import { getBgColorByWord, getBgColorByWord_, getColorBgByFirstLetter } from "@/components/utils"
 import { toast } from "sonner"
 import { useAuth } from "@/providers/auth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { InputCalendar } from "@/components/global/calendar"
 import { Editor } from "@/features/editor"
-import { upsertTransaction } from "@/features/adm/services/transaction.crud"
-import { getBanks } from "@/features/adm/services/bank.crud"
-import { getPeriods } from "@/features/adm/services/period.crud"
 import { Transaction } from "@/features/transaction/types"
 import { NumberField, Input as InputAria } from "react-aria-components"
 import { useUpsertTransaction } from "../hooks/use.upsert.transaction"
@@ -28,8 +22,6 @@ import { RiMoneyCnyBoxLine, RiOrderPlayFill, RiShakeHandsLine } from "@remixicon
 import { QuestionMarkIcon } from "@radix-ui/react-icons"
 import { Badge } from "@/components/ui/badge"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Calendar } from "@/components/ui/calendar"
 import { useBanks } from "@/features/bank/hooks/useBanks"
 
 interface DefaultCellProps<T> {
@@ -209,8 +201,15 @@ const CellActions = <T,>({ row }: DefaultCellProps<Transaction>) => {
                 >
                     <Trash /> Deletar?
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled className="text-xs">editado há {formatDistanceToNow(transaction.updatedAt, { locale: ptBR })}</DropdownMenuItem>
-                <DropdownMenuItem disabled className="text-xs">criado há {formatDistanceToNow(transaction.createdAt, { locale: ptBR })}</DropdownMenuItem>
+                <DropdownMenuItem
+                    asChild
+                    >
+                    <Link href={`/adm/transaction/${transaction.id}`}>
+                        <BookOpenCheck /> Ver mais
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled className="text-xs my-0 py-0">editado há {formatDistanceToNow(transaction.updatedAt, { locale: ptBR })}</DropdownMenuItem>
+                <DropdownMenuItem disabled className="text-xs my-0 py-0">criado há {formatDistanceToNow(transaction.createdAt, { locale: ptBR })}</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     )
@@ -262,13 +261,13 @@ const CellViewMore = <T,>({ row }: { row: Row<Transaction> }) => {
         <div className="flex flex-row gap-y-2 gap-x-1 items-center">
             {!order && !cart && <QuestionMarkIcon />}
             {!!order && <>
-                <Link href={`/order/${order.id}`}>
+                <Link href={`/order/${order.id}`} prefetch>
                     <RiShakeHandsLine />
                     {!isMobile && <Badge className="text-xs w-20 line-clamp-1">{String(client).slice(0, 12)}</Badge>}
                 </Link>
             </>}
             {!!cart && <>
-                <Link href={`/order/${cart.id}`}>
+                <Link href={`/cart/${cart.id}`} prefetch>
                     <Package />
                     {!isMobile && <Badge className="text-xs">{String(supplier).slice(0, 12)}</Badge>}
                 </Link>

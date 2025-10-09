@@ -4,7 +4,7 @@ import {
     ComboboxTrigger
 } from "@/components/ui/kibo-ui/combobox"
 import { KEYS } from "@/core/keys"
-import { getOrders } from "@/features/order/services/crud"
+import { getOrders } from "@/features/order/services/crud.order"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useMemo, useState } from "react"
 

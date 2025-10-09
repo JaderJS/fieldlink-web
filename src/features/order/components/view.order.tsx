@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { Order } from "../types"
 import { useOrders } from "../hooks/use.orders"
+import { getBgColorByWord, getBgColorByWord_ } from "@/components/utils"
 
 export const ViewOrders = () => {
 
@@ -29,7 +30,7 @@ export const ViewOrders = () => {
                     <KanbanBoard id={column.id} key={column.id}>
                         <KanbanHeader>
                             <div className="flex items-center gap-2">
-                                <div className="h-2 w-2 rounded-full bg-muted" />
+                                <div className="h-2 w-2 rounded-full bg-muted animate-pulse" style={{ background: column.items.map(i => (i as any).status.color).at(-1) }} />
                                 <span className="font-medium">{column.name}</span>
                                 <span className="text-xs text-muted-foreground">
                                     {column.items.length} ordem(s)

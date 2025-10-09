@@ -1,7 +1,7 @@
 'use client'
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { upsertOrder } from "../services/crud"
+import { upsertOrder } from "../services/crud.order"
 import { KEYS } from "@/core/keys"
 
 export const useUpsertOrder = () => {

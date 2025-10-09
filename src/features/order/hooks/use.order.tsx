@@ -2,7 +2,7 @@
 
 import { KEYS } from "@/core/keys"
 import { useQuery } from "@tanstack/react-query"
-import { getOrderById } from "../services/crud"
+import { getOrderById } from "../services/crud.order"
 import { Order } from "../types"
 
 export const useOrder = ({ order, initialData }: { order: Pick<Order, "id">, initialData?: Order }) => {

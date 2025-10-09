@@ -5,7 +5,7 @@ export interface Order {
     id: number
     title: string
     clientId: number
-    status: "INIT" | "PROCESS" | "FINISHED"
+    // status: "INIT" | "PROCESS" | "FINISHED"
     total: number
     discount: number,
     updatedByCuid: string
@@ -13,6 +13,7 @@ export interface Order {
     createdAt: Date
     transaction: Transaction
     flag: string
+    status?: OrderStatus
     client: Client
     works: Work[],
     otherValues: {
@@ -27,6 +28,12 @@ export interface Order {
         finish: Date
         hours: number
     }
+}
+
+export interface OrderStatus {
+    id: number
+    name: string
+    color: string
 }
 
 interface Work {

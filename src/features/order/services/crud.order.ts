@@ -6,8 +6,8 @@ import { AxiosHeaders } from 'axios'
 // import { headers } from 'next/headers'
 
 const getOrders = async () => {
-    const resp = await api.get<{ orders: Order[] }>('/order')
-    return resp.data
+    const { data } = await api.get<{ orders: Order[] }>('/order')
+    return data
 }
 
 const getOrderById = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.order.getById>>, headers?: AxiosHeaders) => {

@@ -52,6 +52,7 @@ export const upsertOrderSchema = z.object({
     discount: z.coerce.number(),
     total: z.coerce.number(),
     flag: z.string(),
+    statusId: z.coerce.number(),
     date: dateSchema.optional(),
     works: z.array(z.object({
         id: z.number().optional(),

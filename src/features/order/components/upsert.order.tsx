@@ -1,7 +1,7 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { deleteOrder, getOrderById, sendOrderOfEmail, upsertOrder } from "../services/crud"
+import { deleteOrder, getOrderById, sendOrderOfEmail, upsertOrder } from "../services/crud.order"
 import { Controller, FieldValues, useFieldArray, useForm, UseFormReturn } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { DEFAULT_NEW_TRANSACTION_IN_ORDER, upsertOrderSchema, UpsertOrderSchema } from "../schema/upsert.schema"
@@ -42,6 +42,8 @@ import { toast } from "sonner"
 import { defaultNewSale, defaultNewWork } from "../constants/new.order"
 import { recalculateTotalFn } from "../helpers/calc"
 import { FormSeals } from "./form/form.sales"
+import { FormStatus } from "./form/form.status"
+import { Order } from "../types"
 
 export const UpsertOrder = ({ id }: { id: number }) => {
 
@@ -58,6 +60,7 @@ export const UpsertOrder = ({ id }: { id: number }) => {
             clientId: data?.clientId,
             title: data?.title,
             total: data?.total,
+            statusId: data?.status?.id,
             discount: data?.discount,
             flag: data?.flag,
             date: data?.date ?? undefined,
@@ -99,11 +102,17 @@ export const UpsertOrder = ({ id }: { id: number }) => {
 
     const submit = (data: UpsertOrderSchema) => {
         const promise = upsertOrderFn(data)
-        toast.promise(promise, { loading: "Salvando ordem de serviço...", success: "Ordem de serviço salva com sucesso!", error: "Erro ao salvar a ordem de serviço" })
+        toast.promise(promise, { loading: "Salvando ordem de serviço...", success: "Ordem de serviço salva com sucesso!" })
     }
     const handleSubmit = useRef(debounce(submit, 5000))
 
     useEffect(() => { console.log(form.formState.errors) }, [form.formState])
+
+    // useEffect(() => {
+    //     return () => {
+    //         handleSubmit.current.flush()
+    //     }
+    // })
 
     return (
         <div className="flex-1 flex flex-col">
@@ -111,6 +120,7 @@ export const UpsertOrder = ({ id }: { id: number }) => {
                 <FormUpsertOrder
                     form={form}
                     onAutoSave={handleSubmit.current}
+                    order={data}
                 />
             </Form>
         </div>
@@ -123,7 +133,7 @@ interface FormProps<T extends FieldValues> {
     className?: string
 }
 
-const FormUpsertOrder = ({ form, onAutoSave }: FormProps<UpsertOrderSchema>) => {
+const FormUpsertOrder = ({ form, order, onAutoSave }: FormProps<UpsertOrderSchema> & { order?: Order }) => {
     const searchParams = useSearchParams()
     const router = useRouter()
 
@@ -142,7 +152,7 @@ const FormUpsertOrder = ({ form, onAutoSave }: FormProps<UpsertOrderSchema>) => 
     return (
         <>
             <div className="p-2 flex flex-col h-full">
-                <PanelOrder form={form} onAutoSave={onAutoSave} />
+                <PanelOrder form={form} onAutoSave={onAutoSave} order={order} />
 
                 <section className="flex flex-col w-full gap-6 pt-2 h-full">
                     <Tabs defaultValue={tabs} onValueChange={handleTabChange}>
@@ -234,10 +244,10 @@ const FormUpsertOrder = ({ form, onAutoSave }: FormProps<UpsertOrderSchema>) => 
     )
 }
 
-const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchema>, onAutoSave: (data: UpsertOrderSchema) => void }) => {
+const PanelOrder = ({ form, order, onAutoSave }: { form: UseFormReturn<UpsertOrderSchema>, onAutoSave: (data: UpsertOrderSchema) => void } & { order?: Order }) => {
 
 
-    const { mutate: sendOrderOfEmailFn } = useMutation({
+    const { isPending, mutate: sendOrderOfEmailFn } = useMutation({
         mutationFn: sendOrderOfEmail
     })
 
@@ -346,33 +356,21 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
                 />
 
             </div>
+
             <div className="lg:col-span-2 flex flex-col p-2 justify-center items-center rounded-xl bg-muted">
                 <FormInstallments form={form} formArray={fieldInstallments} arrayName="transaction.installments" onSave={onAutoSave} />
             </div>
 
             <div className="grid grid-cols-1 lg:col-span-3 lg:grid-cols-4 gap-2">
-                <div className="flex justify-center items-center rounded-xl bg-muted p-3">
-                    <FormField
-                        name="flag"
-                        control={form.control}
-                        render={({ field }) => (
-                            <FormItem className="flex flex-col">
-                                <FormLabel>Status</FormLabel>
-                                <FormControl>
-                                    <FlagUpsertOrder
-                                        value={field.value}
-                                        onSelect={(value) => {
-                                            field.onChange(value)
-                                            form.handleSubmit(onAutoSave)()
-                                        }} />
-                                </FormControl>
-                                <FormDescription>Informe o status da ordem atual</FormDescription>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                <div
+                    className="flex justify-center items-center rounded-xl bg-muted p-3"
+                // style={{ background: order?.status?.color === "#808080" ? undefined : order?.status?.color }}
+                >
+                    <FormStatus form={form} onAutoSave={onAutoSave} />
                 </div>
-                <div className="flex justify-center items-center rounded-xl bg-muted p-3">
+                <div
+                    className="flex justify-center items-center rounded-xl bg-muted p-3"
+                >
                     <FormField
                         control={form.control}
                         name={`clientId`}
@@ -416,16 +414,22 @@ const PanelOrder = ({ form, onAutoSave }: { form: UseFormReturn<UpsertOrderSchem
                         )}
                     />
                 </div>
+
                 <div className="flex justify-center items-center rounded-xl bg-muted">
                     <FormUpsertDate form={form} onAutoSave={onAutoSave} />
                 </div>
+
                 <div className="flex flex-col gap-1 justify-center items-center rounded-xl bg-muted">
                     <Label>Gerar demonstrativo</Label>
-                    <Button onClick={() => sendOrderOfEmail({
-                        id: form.getValues('id') as number,
-                        subject: "Ordem de serviço",
-                        to: 'jader.jader55@gmail.com'
-                    })}
+                    <Button
+                        disabled={isPending}
+                        onClick={() => {
+                            sendOrderOfEmail({
+                                id: form.getValues('id') as number,
+                                subject: "Ordem de serviço",
+                                to: 'jader.jader55@gmail.com'
+                            })
+                        }}
                     >
                         Gerar relatório
                     </Button>
