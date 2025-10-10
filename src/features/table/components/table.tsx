@@ -9,6 +9,8 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { Skeleton } from "@/components/ui/skeleton"
 import { TableHeaderComponent } from "./header"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { renderCard } from "./table/render.card"
 
 interface RenderTableProps<T> {
     columns: ColumnDef<T>[]
@@ -20,6 +22,7 @@ interface RenderTableProps<T> {
 
 const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTableProps<T>) => {
 
+    const isMobile = useIsMobile()
     const [search, setSearch] = useState<string>("")
 
     const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
@@ -66,87 +69,101 @@ const RenderTable = <T,>({ table, columns, subComponent, className }: RenderTabl
 
             </div>
             <div className="rounded-md border">
-                <Table className="text-xs lg:text-sm">
-                    <TableHeader>
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id}>
-                                {headerGroup.headers.map((header, index) => (
-                                    <TableHeaderComponent key={header.id} header={header} index={index} />
-                                ))}
-                            </TableRow>
-                        ))}
-                    </TableHeader>
-                    <TableBody>
-                        {table.getTopRows().map((row) => (
-                            <PinnedRow key={row.id} row={row} table={table} />
-                        ))}
-                        {table.getRowModel().rows?.length ? (
-                            // table.getCenterRows().rows.map((row, index) => (
-                            (table.getCenterRows().map((row, index) => (
-                                <Fragment key={row.id}>
-                                    <TableRow
-                                        data-state={row.getIsSelected() && "selected"}
-                                    >
-                                        {row.getVisibleCells().map((cell) => (
-                                            <TableCell
-                                                key={cell.id}
-                                                className={
-                                                    cn(
-                                                        cell.getIsGrouped() && 'bg-muted',
-                                                        cell.getIsAggregated() && 'bg-muted-foreground/10',
-                                                        cell.getIsPlaceholder() && 'bg-muted/10'
-                                                    )
-                                                }
-                                            >
-                                                {/* {console.log(cell.column.columnDef.meta?.enableDuplicateInGrouping)} */}
-                                                {cell.getIsGrouped() ? (
-                                                    <Button
-                                                        variant="ghost"
-                                                        onClick={row.getToggleExpandedHandler()}
-                                                    >
-                                                        <ChevronsUpDown />
-                                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}{' '}
-                                                        {/* ({row.subRows.length}) */}
-                                                    </Button>
-                                                ) : cell.getIsAggregated() ? (
-                                                    flexRender(
-                                                        cell.column.columnDef.aggregatedCell ??
-                                                        cell.column.columnDef.cell,
-                                                        cell.getContext()
-                                                    )
-                                                ) : (cell.getIsPlaceholder() && !(cell.column.columnDef.meta?.enableDuplicateInGrouping as any)) ? null : (
-                                                    flexRender(
-                                                        cell.column.columnDef.cell,
-                                                        cell.getContext()
-                                                    )
-                                                )}
-                                            </TableCell>
-                                        ))}
-                                    </TableRow>
-                                    {row.getIsExpanded() && !row.getIsGrouped() && (
-                                        <TableRow>
-                                            <TableCell colSpan={row.getVisibleCells().length}>
-                                                {subComponent?.({ row })}
-                                            </TableCell>
+                {false ? (
+                    <>
+                        <div className="flex flex-col gap-2 p-2">
+                            {table.getRowModel().rows.length ? (
+                                table.getRowModel().rows.map(row => renderCard(row))
+                            ) : (
+                                <div className="p-6 text-center">Sem resultados.</div>
+                            )}
+                            <div className="p-2">
+                                <Button variant="link" size="sm" className="h-auto" onClick={handleNewRow}>+ new</Button>
+                            </div>
+                        </div>
+                    </>
+                ) : (
+                    <Table className="text-xs lg:text-sm">
+                        <TableHeader>
+                            {table.getHeaderGroups().map((headerGroup) => (
+                                <TableRow key={headerGroup.id}>
+                                    {headerGroup.headers.map((header, index) => (
+                                        <TableHeaderComponent key={header.id} header={header} index={index} />
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableHeader>
+                        <TableBody>
+                            {table.getTopRows().map((row) => (
+                                <PinnedRow key={row.id} row={row} table={table} />
+                            ))}
+                            {table.getRowModel().rows?.length ? (
+                                // table.getCenterRows().rows.map((row, index) => (
+                                (table.getCenterRows().map((row, index) => (
+                                    <Fragment key={row.id}>
+                                        <TableRow
+                                            data-state={row.getIsSelected() && "selected"}
+                                        >
+                                            {row.getVisibleCells().map((cell) => (
+                                                <TableCell
+                                                    key={cell.id}
+                                                    className={
+                                                        cn(
+                                                            cell.getIsGrouped() && 'bg-muted',
+                                                            cell.getIsAggregated() && 'bg-muted-foreground/10',
+                                                            cell.getIsPlaceholder() && 'bg-muted/10'
+                                                        )
+                                                    }
+                                                >
+                                                    {/* {console.log(cell.column.columnDef.meta?.enableDuplicateInGrouping)} */}
+                                                    {cell.getIsGrouped() ? (
+                                                        <Button
+                                                            variant="ghost"
+                                                            onClick={row.getToggleExpandedHandler()}
+                                                        >
+                                                            <ChevronsUpDown />
+                                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}{' '}
+                                                            {/* ({row.subRows.length}) */}
+                                                        </Button>
+                                                    ) : cell.getIsAggregated() ? (
+                                                        flexRender(
+                                                            cell.column.columnDef.aggregatedCell ??
+                                                            cell.column.columnDef.cell,
+                                                            cell.getContext()
+                                                        )
+                                                    ) : (cell.getIsPlaceholder() && !(cell.column.columnDef.meta?.enableDuplicateInGrouping as any)) ? null : (
+                                                        flexRender(
+                                                            cell.column.columnDef.cell,
+                                                            cell.getContext()
+                                                        )
+                                                    )}
+                                                </TableCell>
+                                            ))}
                                         </TableRow>
-                                    )}
-                                </Fragment>
+                                        {row.getIsExpanded() && !row.getIsGrouped() && (
+                                            <TableRow>
+                                                <TableCell colSpan={row.getVisibleCells().length}>
+                                                    {subComponent?.({ row })}
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </Fragment>
 
-                            )))
-                        ) : (
+                                )))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={columns.length} className="h-24 text-center">
+                                        Sem resultados.
+                                    </TableCell>
+                                </TableRow>
+                            )}
                             <TableRow>
-                                <TableCell colSpan={columns.length} className="h-24 text-center">
-                                    Sem resultados.
+                                <TableCell colSpan={table.getAllColumns().length}>
+                                    <Button variant="link" size="sm" className="h-auto" onClick={handleNewRow}>+ new</Button>
                                 </TableCell>
                             </TableRow>
-                        )}
-                        <TableRow>
-                            <TableCell colSpan={table.getAllColumns().length}>
-                                <Button variant="link" size="sm" className="h-auto" onClick={handleNewRow}>+ new</Button>
-                            </TableCell>
-                        </TableRow>
-                    </TableBody>
-                </Table>
+                        </TableBody>
+                    </Table>)}
             </div>
             <FooterTable table={table} />
         </div>

@@ -12,18 +12,17 @@ import { getFilteredRowModel } from "@tanstack/react-table"
 import { useUpsertTransaction } from "@/features/transaction/hooks/use.upsert.transaction"
 import { DEFAULT_NEW_TRANSACTION } from "../constants/new.transaction"
 import { useLocalStorage } from "usehooks-ts"
-import { useQuery } from "@tanstack/react-query"
-import { KEYS } from "@/core/keys"
-import { getBanks } from "@/features/adm/services/bank.crud"
-import { getPeriods } from "@/features/adm/services/period.crud"
 import { useTransactions } from "../hooks/use.transactions"
+import { usePeriods } from "@/features/period/hooks/usePeriods"
+import { useBanks } from "@/features/bank/hooks/useBanks"
 
 export const ViewTransactions = () => {
 
     const { data: transactions } = useTransactions({ initialData: [] })
     const { mutateAsync: upsertTransactionFn } = useUpsertTransaction()
-    const { data: banks } = useQuery({ queryKey: KEYS.bank.getAll(), queryFn: getBanks, select: data => data.banks })
-    const { data: periods } = useQuery({ queryKey: KEYS.period.getAll(), queryFn: getPeriods, select: data => data.periods })
+
+    const { data: banks } = useBanks()
+    const { data: periods } = usePeriods()
 
     const [value, setValue, removeValue] = useLocalStorage<{ grouping?: GroupingState, expanded?: ExpandedState, pagination?: PaginationState }>('view.transactions_', {})
 
@@ -34,7 +33,7 @@ export const ViewTransactions = () => {
 
     const handleNewTransaction = () => {
         if (!Array.isArray(periods)) return
-        
+
         upsertTransactionFn({
             ...DEFAULT_NEW_TRANSACTION,
             installments: DEFAULT_NEW_TRANSACTION.installments.map(({ id, transactionId, ...installment }, index) => ({
@@ -43,7 +42,6 @@ export const ViewTransactions = () => {
             })),
             bankId: banks?.[0]?.id ?? -1
         })
-        // router.push('/adm/transactions/new')
     }
 
     const table = useReactTable<Transaction>({

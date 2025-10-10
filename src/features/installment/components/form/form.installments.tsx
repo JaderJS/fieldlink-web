@@ -27,14 +27,15 @@ interface FormInstallmentsProps<T extends FieldValues, K extends ArrayPath<T>> {
     arrayName: K
     onSave: (data: T) => void
     onChange?: (data: T) => void
+    isRoot?: boolean
 }
 
 export const FormInstallments = <
     T extends FieldValues,
     K extends ArrayPath<T>
->({ form, formArray, arrayName, onSave, onChange }: FormInstallmentsProps<T, K>) => {
+>({ form, formArray, arrayName, onSave, onChange, isRoot = false }: FormInstallmentsProps<T, K>) => {
 
-    const transactionId = form.getValues(`transaction.id` as Path<T>)
+    const transactionId = form.getValues(`transaction.id` as Path<T>) || form.getValues(`id` as Path<T>)
     const { data: periods } = usePeriods()
     const { data: banks } = useBanks()
     const { data: archives } = useArchives({ filters: { transaction: { id: transactionId } } })
@@ -88,7 +89,7 @@ export const FormInstallments = <
                 </Sheet>
                 <FormField
                     control={form.control}
-                    name={`transaction.title` as any}
+                    name={isRoot ? `title` : `transaction.title` as any}
                     render={({ field }) => (
                         <FormItem className="flex-1 min-w-fit">
                             <FormControl>
@@ -105,7 +106,7 @@ export const FormInstallments = <
                 />
                 <FormField
                     control={form.control}
-                    name={`transaction.bankId` as any}
+                    name={isRoot ? `bankId` : `transaction.bankId` as any}
                     render={({ field }) => (
                         <FormItem>
                             <Select
@@ -132,7 +133,7 @@ export const FormInstallments = <
                 />
                 <FormField
                     control={form.control}
-                    name={`transaction.type` as any}
+                    name={isRoot ? `type` : `transaction.type` as any}
                     render={({ field }) => (
                         <FormItem>
                             <Select

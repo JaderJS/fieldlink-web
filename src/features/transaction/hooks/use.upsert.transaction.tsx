@@ -16,8 +16,8 @@ export const useUpsertTransaction = () => {
             toast.info(`Salvando alterações`)
         },
         onSuccess: () => {
-
             queryClient.invalidateQueries({ queryKey: KEYS.transaction.getAll() })
+            queryClient.invalidateQueries({ queryKey: KEYS.notification.getAll() })
         }
     })
 }

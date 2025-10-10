@@ -12,6 +12,7 @@ export const useUpsertInstallment = () => {
         mutationFn: upsertInstallment,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: KEYS.installment.getAll(), exact: false })
+            queryClient.invalidateQueries({ queryKey: KEYS.notification.getAll() })
             toast.success('Alterações salvas!')
         },
     })

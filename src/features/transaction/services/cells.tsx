@@ -23,6 +23,7 @@ import { QuestionMarkIcon } from "@radix-ui/react-icons"
 import { Badge } from "@/components/ui/badge"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useBanks } from "@/features/bank/hooks/useBanks"
+import { getBgColorByWord, getBgColorByWord_, getColorBgByFirstLetter } from "@/components/utils"
 
 interface DefaultCellProps<T> {
     getValue: Function
@@ -49,14 +50,7 @@ const CellIndex = <T,>({ getValue, row }: DefaultCellProps<Transaction>) => {
 
     return (
         <div className="flex group items-center transition-all m-0 p-0">
-            <span className="group-hover:hidden">{index}</span>
-            <Button
-                variant="link"
-                className={
-                    cn("invisible group-hover:visible m-0 p-1 h-auto text-xs rounded-sm")
-                } asChild>
-                <Link target="_blank" rel="noopener noreferrer" href={`/adm/transaction/${id}`}>Abrir</Link>
-            </Button>
+            <span className="">{index}</span>
         </div>
     )
 }
@@ -64,13 +58,11 @@ const CellIndex = <T,>({ getValue, row }: DefaultCellProps<Transaction>) => {
 const CellTitle = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) => {
 
     const [value, setValue] = useState(getValue())
-    const [isEditing, setIsEditing] = useState(false)
 
     const { mutate: upsertTransactionFn } = useUpsertTransaction()
 
     const handleBlur = (e: ChangeEvent<HTMLInputElement>) => {
         upsertTransactionFn({ ...row.original, title: value })
-        setIsEditing(false)
     }
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -82,7 +74,7 @@ const CellTitle = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>) 
             value={value}
             onBlur={handleBlur}
             onChange={handleChange}
-            className="border-0 shadow-none focus:ring-0 outline-none"
+            className="border-0 shadow-none focus:ring-0 outline-none w-fit text-xs"
         />
     )
 }
@@ -122,7 +114,7 @@ const CellSelect = <T,>({ getValue, row, table }: DefaultCellProps<Transaction>)
                 onValueChange={onChange}
             >
                 <SelectTrigger
-                    className={cn('dark:text-black', value === 'INPUT' && "bg-emerald-300", value === 'OUTPUT' && "bg-red-300")}
+                    className={cn('text-xs lg:text-sm', 'dark:text-black', value === 'INPUT' && "bg-emerald-300", value === 'OUTPUT' && "bg-red-300")}
                 >
                     <SelectValue placeholder="Tipo?" />
                 </SelectTrigger>
@@ -158,7 +150,7 @@ const CellBank = <T,>({ getValue, column, row, table }: DefaultCellProps<Transac
                 value={`${bank.id}`}
                 onValueChange={handleChange}
             >
-                <SelectTrigger>
+                <SelectTrigger className="text-xs lg:text-sm">
                     <SelectValue placeholder="Selecione o período" />
                 </SelectTrigger>
                 <SelectContent>
@@ -203,7 +195,7 @@ const CellActions = <T,>({ row }: DefaultCellProps<Transaction>) => {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     asChild
-                    >
+                >
                     <Link href={`/adm/transaction/${transaction.id}`}>
                         <BookOpenCheck /> Ver mais
                     </Link>
@@ -251,7 +243,7 @@ const SubComponent = <T,>({ row }: { row: Row<Transaction> }) => {
 
 const CellViewMore = <T,>({ row }: { row: Row<Transaction> }) => {
 
-    const isMobile = useIsMobile
+    const isMobile = useIsMobile()
     const order = row.original.order
     const cart = row.original.cart
     const client = row.original.order?.client.name
@@ -261,15 +253,15 @@ const CellViewMore = <T,>({ row }: { row: Row<Transaction> }) => {
         <div className="flex flex-row gap-y-2 gap-x-1 items-center">
             {!order && !cart && <QuestionMarkIcon />}
             {!!order && <>
-                <Link href={`/order/${order.id}`} prefetch>
+                <Link href={`/order/${order.id}`} prefetch className="flex flex-col items-center justify-center">
                     <RiShakeHandsLine />
-                    {!isMobile && <Badge className="text-xs w-20 line-clamp-1">{String(client).slice(0, 12)}</Badge>}
+                    {!isMobile && <Badge className={cn("text-[0.6rem] w-20 line-clamp-1", getBgColorByWord(client))}>{String(client)}</Badge>}
                 </Link>
             </>}
             {!!cart && <>
-                <Link href={`/cart/${cart.id}`} prefetch>
+                <Link href={`/cart/${cart.id}`} prefetch className="flex flex-col items-center justify-center">
                     <Package />
-                    {!isMobile && <Badge className="text-xs">{String(supplier).slice(0, 12)}</Badge>}
+                    {!isMobile && <Badge className={cn("text-[0.6rem] w-20 line-clamp-1", getBgColorByWord(supplier))}>{String(supplier)}</Badge>}
                 </Link>
             </>}
         </div>

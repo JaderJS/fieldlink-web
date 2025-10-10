@@ -31,6 +31,9 @@ import { Editor } from "@tiptap/core"
 import { ViewArchives } from "@/features/archive/components/view.archives"
 import { useArchives } from "@/features/archive/hooks/useArchives"
 import { Transaction } from "../types"
+import { useBanks } from "@/features/bank/hooks/useBanks"
+import { useCompanies } from "@/features/company/hooks/use.companies"
+import { usePeriods } from "@/features/period/hooks/usePeriods"
 
 export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transaction, "id"> }) => {
 
@@ -38,7 +41,7 @@ export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transact
 
     const { data } = useTransaction({ transaction: { id: transaction?.id ?? -1 } })
     const { mutate: upsertTransactionFn } = useUpsertTransaction()
-
+    console.log(data)
     const form = useForm<UpsertTransactionSchema>({
         resolver: zodResolver(upsertTransactionSchema),
         defaultValues: !!transaction?.id && !!data ? {
@@ -76,7 +79,6 @@ export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transact
         console.log(form.formState.errors)
     }, [form.formState.errors])
 
-    // const handleSubmitWithDebounce = useMemo(() => debounce(submit, 1000), [])
     const handleSubmit = useRef(debounce(submit, 3000))
 
     return (
@@ -91,9 +93,9 @@ export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transact
 
 const UpsertFormTransactions = ({ form, onSave }: { form: UseFormReturn<UpsertTransactionSchema>, onSave: (data: any) => void }) => {
 
-    const { data: banks } = useQuery({ queryKey: KEYS.bank.getAll(), queryFn: getBanks })
-    const { data: companies } = useQuery({ queryKey: KEYS.company.getAll(), queryFn: getCompanies, select: data => data.companies })
-    const { data: periods } = useQuery({ queryKey: KEYS.period.getAll(), queryFn: getPeriods, select: data => data.periods, initialData: { periods: [] } })
+    const { data: banks } = useBanks()
+    const { data: companies } = useCompanies()
+    const { data: periods } = usePeriods()
     const { data: archives } = useArchives({ filters: { transaction: { id: form.getValues('id') ?? -1 } } })
     const formArray = useFieldArray({ control: form.control, name: 'installments', keyName: 'key' })
 
@@ -170,10 +172,10 @@ const UpsertFormTransactions = ({ form, onSave }: { form: UseFormReturn<UpsertTr
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            {banks?.banks.map((bank) => (
+                                            {banks?.map((bank) => (
                                                 <SelectItem key={bank.id} value={`${bank.id}`}>{bank.name}</SelectItem>
                                             ))}
-                                            {banks?.banks.length === 0 && <p className="text-sm p-2">Nenhum banco encontrado</p>}
+                                            {banks?.length === 0 && <p className="text-sm p-2">Nenhum banco encontrado</p>}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
@@ -294,7 +296,7 @@ const UpsertFormTransactions = ({ form, onSave }: { form: UseFormReturn<UpsertTr
 
                 </div>
                 <div className="flex flex-col items-start overflow-x-auto">
-                    <FormInstallments form={form} onSave={onSave} formArray={formArray} arrayName="installments" />
+                    <FormInstallments form={form} onSave={onSave} formArray={formArray} arrayName="installments" isRoot />
                     <ViewArchives archives={archives ?? []} transaction={{ id: form.getValues("id") || -1 }} />
                 </div>
 
