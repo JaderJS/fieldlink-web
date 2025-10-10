@@ -4,6 +4,7 @@ import { DEFAULT_NEW_INSTALLMENT } from "@/features/installment/constants/new.in
 
 export const defaultNewOrder = ({ bankId = -1, clientId = -1, companyId = -1 }: { bankId: number, clientId: number, companyId: number }): UpsertOrderSchema => {
     return ({
+        statusId: -1,
         title: "Nova ordem",
         flag: "Desconhecido",
         discount: 0,
@@ -27,8 +28,8 @@ export const defaultNewOrder = ({ bankId = -1, clientId = -1, companyId = -1 }: 
 
 export const defaultNewWork = (): NonNullable<UpsertOrderSchema['works']>[number] => {
     return ({
-        title:"Novo trabalho",
-        total:0,
+        title: "Novo trabalho",
+        total: 0,
     })
 }
 
