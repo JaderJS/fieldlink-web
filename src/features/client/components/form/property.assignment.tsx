@@ -33,7 +33,8 @@ export const PropertyAssignment = ({ properties, value = [], onChange }: Propert
             >
                 <p className="text-xl">Propriedades</p>
                 <div className="grid grid-cols-2 gap-4">
-                    <ScrollArea className="h-60 border">
+                    
+                    <ScrollArea className="h-60 border rounded-md">
                         <DroppableColumn id={"available"} label={`Disponíveis (${available.length})`}>
                             {available.map(property => (
                                 <Draggable key={property.id} id={String(property.id)}>
@@ -48,20 +49,20 @@ export const PropertyAssignment = ({ properties, value = [], onChange }: Propert
                         </DroppableColumn>
                     </ScrollArea>
 
-
-                    <DroppableColumn id="assigned" label={`Atribuídas (${assigned.length})`}>
-
-                        {assigned.map((p) => (
-                            <Draggable key={p.id} id={String(p.id)}>
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <div className="text-sm font-medium">{p.title}</div>
+                    <ScrollArea className="h-60 border rounded-md">
+                        <DroppableColumn id="assigned" label={`Atribuídas (${assigned.length})`}>
+                            {assigned.map((p) => (
+                                <Draggable key={p.id} id={String(p.id)}>
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <div className="text-sm font-medium">{p.title}</div>
+                                        </div>
+                                        <div className="opacity-60 text-xs">arraste</div>
                                     </div>
-                                    <div className="opacity-60 text-xs">arraste</div>
-                                </div>
-                            </Draggable>
-                        ))}
-                    </DroppableColumn>
+                                </Draggable>
+                            ))}
+                        </DroppableColumn>
+                    </ScrollArea>
 
                 </div>
 
@@ -73,7 +74,7 @@ export const PropertyAssignment = ({ properties, value = [], onChange }: Propert
 const DroppableColumn = ({ id, label, children }: { id: string, label: string, children: React.ReactNode }) => {
     const { isOver, setNodeRef } = useDroppable({ id })
     return (
-        <div ref={setNodeRef} className={`min-h-[160px] p-3 rounded-md border ${isOver ? "border-blue-400 bg-blue-50" : "bg-gray-50"}`}>
+        <div ref={setNodeRef} className={`min-h-[200px] p-3 ${isOver ? "border-amber-100 bg-sidebar-accent" : "bg-background"}`}>
             <div className="font-medium mb-2">{label}</div>
             <div className="flex flex-col gap-2">{children}</div>
         </div>
@@ -89,7 +90,7 @@ const Draggable = ({ id, children }: { id: string, children: React.ReactNode }) 
 
 
     return (
-        <div ref={setNodeRef} style={style} {...listeners} {...attributes} className="p-2 rounded-md shadow-sm bg-white border">
+        <div ref={setNodeRef} style={style} {...listeners} {...attributes} className="p-2 rounded-md shadow-sm bg-accent">
             {children}
         </div>
     )

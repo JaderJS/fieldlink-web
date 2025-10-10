@@ -53,7 +53,7 @@ export const UpsertStation = ({ station, className }: UpsertStationProps) => {
 
     const submit = async (data: UpsertStationSchema) => {
         const promise = upsertStationFn(data)
-        toast.promise(promise, { loading: "Atualizando estação...", success: "Estacão atualizada", error: (error) => `Erro ao atualizar estacão ${error}` })
+        toast.promise(promise, { loading: "Atualizando estação...", success: "Estacão atualizada" })
     }
 
     useEffect(() => { console.log(form.formState.errors) }, [form.formState.errors])

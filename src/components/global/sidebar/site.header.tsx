@@ -19,7 +19,10 @@ export const breadcrumbConfig = {
   equipment: { label: "Equipamento", redirect: true },
   daily: { label: "Paginas", redirect: true },
   station: { label: "Estação", redirect: true },
-  order: { label: "Ordem  ", redirect: true }
+  order: { label: "Ordem  ", redirect: true },
+  clients: { label: "Clientes", redirect: true },
+  properties: { label: "Propriedades", redirect: true },
+  stations: { label: "Sites", redirect: true }
 }
 
 export function SiteHeader() {

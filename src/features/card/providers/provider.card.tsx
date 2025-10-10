@@ -42,12 +42,12 @@ export const CardsProvider = <T extends Record<string, any>,>({
     children: ReactNode,
     initialCards: T[],
 }) => {
-    const router = useRouter()
-    const pathname = usePathname()
     const searchParams = useSearchParams()
+    const search_ = searchParams.get('search')
+
 
     const [cards, setCards] = useState<T[]>(initialCards.map(c => ({ ...c, id: String((c as any).id) } as unknown as T)))
-    const [search, setSearch] = useState<string>("")
+    const [search, setSearch] = useState<string>(search_ || "")
     const [activeGroupField, setActiveGroupFieldState] = useState<GroupKey<T> | undefined>(undefined)
     const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({})
 
@@ -100,9 +100,9 @@ export const CardsProvider = <T extends Record<string, any>,>({
         expandAllGroups
     }), [initialCards, cards, search, activeGroupField, collapsedGroups])
 
-    useEffect(()=>{
+    useEffect(() => {
         setCards(initialCards.map(c => ({ ...c, id: String((c as any).id) } as unknown as T)))
-    },[initialCards])
+    }, [initialCards])
 
     return (
         <CardsContext.Provider value={value}>

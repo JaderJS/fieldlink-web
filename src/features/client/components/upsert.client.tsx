@@ -19,8 +19,17 @@ import { Button } from "@/components/ui/button"
 import { DEFAULT_NEW_DOC } from "@/features/doc/constants/new.doc"
 import { useUpsertClient } from "../hooks/use.upsert.client"
 import { toast } from "sonner"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ViewChannelsSchemas } from "@/features/channel.schema/components/view.channel.schemas"
+import { ViewGroups } from "@/features/group/components/view.groups"
+import { FormUpsertStation } from "@/features/station/components/upsert.station"
+import { HouseIcon, PanelsTopLeftIcon, BoxIcon, Wrench, Trash } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
+import { useDeleteClient } from "../hooks/use.delete.client"
+import { useRouter } from "next/navigation"
 
 export const UpsertClient = ({ client }: { client: Pick<Client, "id"> }) => {
 
@@ -40,6 +49,7 @@ export const UpsertClient = ({ client }: { client: Pick<Client, "id"> }) => {
                 address: data?.moreInfos?.address || "",
                 phone: data?.moreInfos?.phone || "",
                 zipCode: data?.moreInfos?.zipCode || "",
+                email: data?.moreInfos?.email || "unknown@gmail.com"
             }
         }
     })
@@ -61,9 +71,43 @@ export const UpsertClient = ({ client }: { client: Pick<Client, "id"> }) => {
     return (
         <Form {...form} >
             <div className="p-2">
-                <FormUpsertClient form={form} client={data} onAutoSave={handleSubmitWithDebounce.current} />
+                <FormUpsertPanel form={form} client={data} onAutoSave={handleSubmitWithDebounce.current} />
             </div>
         </Form>
+    )
+}
+
+const FormUpsertPanel = ({ form, client, onAutoSave }: { form: UseFormReturn<UpsertClientSchema>, client?: Client, onAutoSave: (data: UpsertClientSchema) => void }) => {
+    return (
+        <Tabs defaultValue="general">
+            <ScrollArea>
+                <TabsList className="mb-3">
+                    <TabsTrigger value="general">
+                        <HouseIcon
+                            className="-ms-0.5 me-1.5 opacity-60"
+                            size={16}
+                            aria-hidden="true"
+                        />
+                        Geral
+                    </TabsTrigger>
+                    <TabsTrigger value="config" className="group">
+                        <Wrench
+                            className="-ms-0.5 me-1.5 opacity-60"
+                            size={16}
+                            aria-hidden="true"
+                        />
+                        Configurações
+                    </TabsTrigger>
+                </TabsList>
+                <ScrollBar orientation="horizontal" />
+            </ScrollArea>
+            <TabsContent value="general">
+                <FormUpsertClient form={form} client={client} onAutoSave={onAutoSave} />
+            </TabsContent>
+            <TabsContent value="config">
+                <FormUpsertConfig form={form} client={client} onAutoSave={onAutoSave} />
+            </TabsContent>
+        </Tabs>
     )
 }
 
@@ -130,6 +174,61 @@ const FormUpsertClient = ({ form, client, onAutoSave }: { form: UseFormReturn<Up
                 )}
             />
             <FormField
+                name="moreInfos.email"
+                control={form.control}
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                            <Input
+                                {...field}
+                                onBlur={() => {
+                                    form.handleSubmit(onAutoSave)()
+                                }}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                name="moreInfos.address"
+                control={form.control}
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Endereço</FormLabel>
+                        <FormControl>
+                            <Input
+                                {...field}
+                                onBlur={() => {
+                                    form.handleSubmit(onAutoSave)()
+                                }}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
+                name="moreInfos.phone"
+                control={form.control}
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Telefone</FormLabel>
+                        <FormControl>
+                            <Input
+                                {...field}
+                                onBlur={() => {
+                                    form.handleSubmit(onAutoSave)()
+                                }}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+
+            <FormField
                 name="propertyIds"
                 control={form.control}
                 render={({ field }) => (
@@ -150,6 +249,9 @@ const FormUpsertClient = ({ form, client, onAutoSave }: { form: UseFormReturn<Up
                     </FormItem>
                 )}
             />
+
+            <Separator className="mt-2" />
+
             {!client?.doc && <Empty>
                 <EmptyHeader>
                     <EmptyMedia variant={"icon"}>
@@ -168,8 +270,41 @@ const FormUpsertClient = ({ form, client, onAutoSave }: { form: UseFormReturn<Up
                     </Button>
                 </EmptyContent>
             </Empty>}
-            <Separator className="mt-2" />
             {client?.doc && <UpsertDoc doc={client.doc} />}
         </>
+    )
+}
+
+const FormUpsertConfig = ({ form, client, onAutoSave }: { form: UseFormReturn<UpsertClientSchema>, client?: Client, onAutoSave: (data: UpsertClientSchema) => void }) => {
+
+    const { push } = useRouter()
+
+    const { isPending, mutateAsync: deleteClientFn } = useDeleteClient()
+
+    const handleDeleteClient = (id?: number) => {
+        if (!id) return
+        const promise = deleteClientFn(id).then(() => {
+            push(`/clients`)
+        })
+        toast.promise(promise, { loading: "Removendo cliente", success: "Cliente removido!" })
+    }
+
+    return (
+        <Item variant={"outline"} className="bg-destructive/50">
+            <ItemContent>
+                <ItemTitle>Excluir cliente?</ItemTitle>
+                <ItemDescription>Exclua o cliente apenas se tiver realmente certeza disso, essa ação é irreversível</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Button
+                    disabled={isPending}
+                    variant={"destructive"}
+                    size={"icon"}
+                    onClick={() => handleDeleteClient(client?.id)}
+                >
+                    <Trash />
+                </Button>
+            </ItemActions>
+        </Item>
     )
 }

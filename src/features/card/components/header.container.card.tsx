@@ -2,10 +2,12 @@
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useCards } from "@/features/card/hooks/hook.cards"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { ChevronsDown, ChevronsUp, Search } from "lucide-react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useMemo, HTMLAttributes } from "react"
 
 export interface HeaderContainerProps extends HTMLAttributes<HTMLDivElement> {
@@ -18,6 +20,10 @@ export const HeaderContainer = <T,>({ availableGroups, children, ...props }: Hea
     const isMobile = useIsMobile()
     const { cards, setActiveGroupField, sample, search, setSearch, collapseAllGroups, expandAllGroups } = useCards()
 
+    const router = useRouter()
+    const searchParams = useSearchParams()
+
+
     const groups = useMemo(() => {
         const src = cards.length ? cards[0] : undefined
         if (!src) return [] as string[]
@@ -28,7 +34,13 @@ export const HeaderContainer = <T,>({ availableGroups, children, ...props }: Hea
     }, [sample, cards])
 
     const options = availableGroups ?? groups
-    // const options
+
+    const handleSearch = (str: string) => {
+        setSearch(str)
+        const params = new URLSearchParams(searchParams)
+        params.set('search', str)
+        router.push(`?${params.toString()}`, { scroll: false })
+    }
 
     return (
         <div
@@ -36,11 +48,16 @@ export const HeaderContainer = <T,>({ availableGroups, children, ...props }: Hea
             className="flex flex-col gap-1 p-1 rounded-xl"
         >
             <div className="flex">
-                <Input
-                    placeholder="Buscar..."
-                    value={search}
-                    onChange={(e) => { setSearch(() => e.target.value) }}
-                />
+                <InputGroup>
+                    <InputGroupInput
+                        value={search}
+                        onChange={(e) => { handleSearch(e.target.value) }}
+                        placeholder="Buscar..."
+                    />
+                    <InputGroupAddon>
+                        <Search />
+                    </InputGroupAddon>
+                </InputGroup>
             </div>
 
             <div className="flex flex-wrap gap-2 justify-end">

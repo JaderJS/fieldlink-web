@@ -6,16 +6,28 @@ import { useClients } from "../hooks/useClients"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ViewProperties } from "@/features/properties/components/view.properties"
+import { useUpsertClient } from "../hooks/use.upsert.client"
+import { defaultNewClient } from "../constants/new.default.client"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 export const ViewClients = () => {
 
+    const { push } = useRouter()
+
     const { data: clients } = useClients()
+    const { mutateAsync: upsertClientFn } = useUpsertClient()
 
     if (!clients) return null
 
     type ICardClient = NonNullable<typeof clients>[number]
 
-    const stations = clients.flatMap(c => c.properties).flatMap(p => p.stations)
+    const handleNewClient = () => {
+        const promise = upsertClientFn(defaultNewClient()).then(({ client }) => {
+            push(`/clients/${client.id}`)
+        })
+        toast.promise(promise, { loading: "Configurando novo cliente...", success: "Cliente criado com sucesso" })
+    }
 
     return (
         <>
@@ -27,6 +39,7 @@ export const ViewClients = () => {
                     {([group, clients]) => (
                         <div key={group}>
                             <GroupHeaderCards groupKey={group}>{group}</GroupHeaderCards>
+                            <Button variant={"outline"} className="w-full p-2" onClick={handleNewClient}>Novo cliente</Button>
                             <div className="grid grid-cols-1 lg:grid-cols-2">
                                 {clients.map((client) => (
                                     <GroupBodyCards key={client.id} groupKey={group} className="p-2">

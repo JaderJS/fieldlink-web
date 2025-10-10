@@ -20,8 +20,14 @@ const upsertClient = async (body: IUpsertClient) => {
     return resp.data
 }
 
+const deleteClient = async (id: number) => {
+    const { data } = await api.delete<{ client: Client }>(`/client/${id}`)
+    return data
+}
+
 export {
     getClients,
     getClient,
-    upsertClient
+    upsertClient,
+    deleteClient
 }
