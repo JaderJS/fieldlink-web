@@ -4,8 +4,6 @@ import { useForm, UseFormReturn } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { KEYS } from "@/core/keys"
 import { PreviewAndImageUploader } from "@/components/global/preview.uploader.image"
 import MultipleSelector from "@/components/ui/multiselect"
@@ -17,7 +15,6 @@ import { useProduct } from "../hooks/use.product"
 import { defaultNewProduct } from "../constants/default.product"
 import { upsertProductSchema, UpsertProductSchema } from "../schema/schema.product"
 import { useProductCategories } from "@/features/product.category/hooks/use.product.categories"
-import { useEffect } from "react"
 import { Product } from "../types"
 
 interface UpsertProductProps {
@@ -26,7 +23,7 @@ interface UpsertProductProps {
 
 export const UpsertProduct = ({ product }: UpsertProductProps) => {
 
-    const { data } = useProduct({ product: { id: product?.id ?? -1 }, initialData: product as Product })
+    const { data } = useProduct({ product: { id: product?.id ?? -1 }, initialData: product as unknown as Product })
 
     const { mutateAsync: upsertProductFn } = useUpsertProduct()
 
