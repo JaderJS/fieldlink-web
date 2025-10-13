@@ -16,6 +16,7 @@ import { DEFAULT_NEW_PRODUCT } from "../constants/new.product"
 import { NumberField, Input as InputAria } from "react-aria-components"
 import debounce from "lodash.debounce"
 import { toast } from "sonner"
+import { useRef } from "react"
 
 interface UpsertProductProps {
     product?: Product
@@ -49,17 +50,16 @@ export const UpsertProduct = ({ product }: UpsertProductProps) => {
 
     const submit = (data: UpsertProductSchema) => {
         const promise = upsertProductFn(data)
-        toast.promise(promise, { loading: "Salvando..." })
+        toast.promise(promise, { loading: "Salvando...", success: "Produto atualizado!" })
     }
-
-    const submitWithDebounce = debounce(submit, 1000)
+    const handleSubmitWithDebounce = useRef(debounce(submit, 3000))
 
     return (
         <>
             <Form {...form}>
                 <FormUpsertProduct
                     form={form}
-                    onAutoSave={submitWithDebounce}
+                    onAutoSave={handleSubmitWithDebounce.current}
                 />
             </Form>
         </>

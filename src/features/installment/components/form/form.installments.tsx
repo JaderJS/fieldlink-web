@@ -308,7 +308,7 @@ export const FormInstallments = <
                                                             {field.value ? (
                                                                 format(field.value, "P", { locale: ptBR })
                                                             ) : (
-                                                                <span>Selecione a data</span>
+                                                                <span>Data</span>
                                                             )}
                                                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                                         </Button>
@@ -316,16 +316,18 @@ export const FormInstallments = <
                                                 </PopoverTrigger>
                                                 <PopoverContent className="w-auto p-0" align="start">
                                                     <Calendar
+                                                        locale={ptBR}
                                                         mode="single"
                                                         selected={field.value}
                                                         onSelect={(value) => {
                                                             field.onChange(value)
                                                             form.handleSubmit(onSave)()
                                                         }}
+                                                        defaultMonth={field.value ?? new Date()}
                                                         disabled={(date) =>
                                                             date < new Date("1900-01-01")
                                                         }
-                                                        captionLayout="dropdown"
+                                                        endMonth={new Date(new Date().getFullYear() + 3, 11, 31)}
                                                     />
                                                 </PopoverContent>
                                             </Popover>

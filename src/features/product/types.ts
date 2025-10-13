@@ -18,6 +18,20 @@ interface Product {
         price: number
         product: Product
     }[]
+
+    summary: {
+        maxPrice: number,
+        minPrice: number,
+        avgPrice: number,
+        variation: number,
+        total: {
+            out: number,
+            in: number
+        },
+        _count: {
+            sales: number
+        },
+    }
 }
 
 interface HistoryProduct {
