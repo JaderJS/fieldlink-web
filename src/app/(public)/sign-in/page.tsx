@@ -26,7 +26,7 @@ export default function PageSignIn() {
     }
 
     const handleSignInWithEmail = async ({ email, password }: SignIpSchema) => {
-        await auth.signIn.email({ email, password })
+        await auth.signIn.email({ email, password, callbackURL: "http://server:3000/" })
     }
 
     return (

@@ -168,8 +168,10 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
           </View>
         ))}
 
-        {groupedOtherValues?.map((item, index) => (
-          <Text key={index} style={{ ...styles.totalLine, marginTop: index === 0 ? 6 : 0, }}>{formatTotalLine(item.name, item.value.toFixed(2))}</Text>
+        {otherValues?.map((item, index) => (
+          <Text key={index} style={{ ...styles.totalLine, marginTop: index === 0 ? 6 : 0, }}>
+            {item.qtd > 1 ? item.qtd : ""} {formatTotalLine(item.name, (item.value * item.qtd).toFixed(2), item.qtd > 1 ? 65 - String(item.qtd).length : 65)}
+          </Text>
         ))}
 
         {!!discount && discount.percent !== 0 && <Text style={{ ...styles.totalLine, color: "#009300", marginTop: 2 }}>

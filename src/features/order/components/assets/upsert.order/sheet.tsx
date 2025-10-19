@@ -9,10 +9,12 @@ import { Textarea } from "@/components/ui/textarea"
 import { useClient } from "@/features/client/hooks/use.client"
 import { useCompanies } from "@/features/company/hooks/use.companies"
 import { Nf, PDFDownloadLink } from "@/features/nf"
+import { aggregateItens } from "@/features/order/helpers/itens"
 import { upsertInvoiceSchema, UpsertInvoiceSchema } from "@/features/order/schema/upsert.invoice.schema"
 import { UpsertOrderSchema } from "@/features/order/schema/upsert.schema"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useMemo } from "react"
+import { title } from "node:process"
+import { useEffect, useMemo, useRef } from "react"
 import { useFieldArray, useForm, UseFormReturn, useWatch } from "react-hook-form"
 
 
@@ -20,7 +22,18 @@ import { useFieldArray, useForm, UseFormReturn, useWatch } from "react-hook-form
 export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSchema> }) => {
 
     const observer = useWatch({ control: form.control })
-    const formInvoice = useForm<UpsertInvoiceSchema>({ resolver: zodResolver(upsertInvoiceSchema) })
+    const formInvoice = useForm<UpsertInvoiceSchema>({
+        resolver: zodResolver(upsertInvoiceSchema),
+        defaultValues: {
+            company: { id: -1, cnpj: "000.000.000-00", name: "" },
+            client: { name: "", cnpj: "000.000.000-00", property: "", state: "", town: "" },
+            title: "",
+            itens: [],
+            otherValues: [],
+            type: "Orçamento",
+            obs: "",
+        }
+    })
 
     const { data: client } = useClient({ client: { id: form.watch('clientId') } })
 
@@ -34,7 +47,6 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
             qtd: productOnSale?.quantity,
             value: productOnSale?.price
         })) ?? []
-
 
         const productsInWork = (works || []).flatMap(work => (work.sales || [])).flatMap(sale => (sale.productsOnSale || [])).map((productOnSale) => ({
             name: productOnSale.product.name,
@@ -58,27 +70,13 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
         const discount_ = { value: (1 - discount) * total, percent: discount * 100 }
         const fileName = client ? `${title || "Ordem de serviço"} [${client.name}] at.pdf` : "Ordem de Serviço at.pdf"
 
-        formInvoice.reset({
-            company: {
-                id: companies?.[0].id || 0,
-                cnpj: companies?.[0].cnpj || "000.000.000-00",
-                name: companies?.[0].name || "Desconhecido"
-            },
-            client: {
-                name: client?.name,
-                cnpj: "000.000.000-00",
-                property: client?.property,
-                state: "MT",
-                town: client?.property || "Desconhecido"
-            },
-            title: fileName,
-            itens: itens_,
-            otherValues: otherValues_,
-        })
+        const combinedItens = aggregateItens(itens_)
+        const combinedOtherValues = aggregateItens(otherValues_)
 
         return {
-            itens: itens_,
-            otherValues: otherValues_,
+            title,
+            itens: combinedItens,
+            otherValues: combinedOtherValues,
             money: {
                 discountPercent: discount * 100,
                 totalWithDiscount: total * (1 - discount),
@@ -88,6 +86,53 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
     }, [observer, companies])
 
     const dataInvoice = formInvoice.watch()
+
+    const pdfDocument = useMemo(() => {
+        return (
+            <Nf
+                client={{ id: client?.id, cnpj: "000.000.000-00", name: client?.name ?? "", property: client?.property ?? "", state: "MT", town: dataInvoice.client.town }}
+                emitter={{ cnpj: dataInvoice.company.cnpj, name: dataInvoice.company.name }}
+                itens={dataInvoice.itens}
+                otherValues={dataInvoice.otherValues}
+                discount={{ percent: invoice.money.discountPercent, value: invoice.money.totalWithDiscount }}
+                type={dataInvoice.type}
+                obs={dataInvoice.obs}
+            />
+        )
+    }, [client, dataInvoice, invoice])
+
+    const lastResetSig = useRef<string | null>(null)
+
+    useEffect(() => {
+        const sig = JSON.stringify({
+            title: invoice.title,
+            itens: invoice.itens,
+            otherValues: invoice.otherValues,
+            firstCompanyId: companies?.[0].id ?? null,
+            clientId: client?.id ?? null
+        })
+        if (lastResetSig.current === sig) return
+
+        const fileName = client ? `${invoice.title || "Ordem de serviço"} [${client.name}] at.pdf` : "Ordem de Serviço at.pdf"
+
+        formInvoice.reset({
+            company: {
+                id: companies?.[0]?.id || 0,
+                cnpj: companies?.[0]?.cnpj || "000.000.000-00",
+                name: companies?.[0]?.name || "Desconhecido"
+            },
+            client: {
+                name: client?.name || "",
+                cnpj: "000.000.000-00",
+                property: client?.property || "",
+                state: "MT",
+                town: client?.property || "Desconhecido"
+            },
+            title: fileName,
+            itens: invoice.itens,
+            otherValues: invoice.otherValues,
+        })
+    }, [invoice, companies, client])
 
     return (
         <Sheet>
@@ -118,19 +163,9 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
                 <SheetFooter>
                     {client && <PDFDownloadLink
                         fileName={dataInvoice.title}
-                        document={
-                            <Nf
-                                client={{ id: client.id, cnpj: "000.000.000-00", name: client.name, property: client.property, state: "MT", town: dataInvoice.client.town }}
-                                emitter={{ cnpj: dataInvoice.company.cnpj, name: dataInvoice.company.name }}
-                                itens={dataInvoice.itens}
-                                otherValues={dataInvoice.otherValues}
-                                discount={{ percent: invoice.money.discountPercent, value: invoice.money.totalWithDiscount }}
-                                type={dataInvoice.type}
-                                obs={dataInvoice.obs}
-                            />
-                        }>
+                        document={pdfDocument}>
                         {({ loading }) => (
-                            <Button className="w-full" disabled={loading}> Gerar PDF</Button>
+                            <Button className="w-full" disabled={loading}>Gerar PDF</Button>
                         )}
                     </PDFDownloadLink>}
                     <SheetClose asChild>
@@ -273,6 +308,7 @@ const FormUpsertInvoice = ({ form }: { form: UseFormReturn<UpsertInvoiceSchema> 
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>#</TableHead>
+                                    <TableHead>Qtd</TableHead>
                                     <TableHead>name</TableHead>
                                     <TableHead>value</TableHead>
                                 </TableRow>
@@ -281,6 +317,7 @@ const FormUpsertInvoice = ({ form }: { form: UseFormReturn<UpsertInvoiceSchema> 
                                 {otherValuesArray.fields.map((otherValues, index) => (
                                     <TableRow key={otherValues.id}>
                                         <TableCell>{index + 1}</TableCell>
+                                        <TableCell>{otherValues.qtd}</TableCell>
                                         <TableCell>
                                             <FormField
                                                 name={`otherValues.${index}.name`}
