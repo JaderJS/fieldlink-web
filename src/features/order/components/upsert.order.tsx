@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import debounce from "lodash.debounce"
 import { memo, useCallback, useEffect, useMemo, useRef } from "react"
-import { CalendarIcon, Check, Cog, DollarSign, Loader, MoreVertical, Newspaper, PanelsTopLeftIcon, RefreshCcw, Send, Trash, Wrench } from "lucide-react"
+import { BadgeQuestionMark, CalendarIcon, Check, Cog, DollarSign, Loader, MoreVertical, Newspaper, PanelsTopLeftIcon, Pickaxe, RefreshCcw, Send, Trash, Wrench } from "lucide-react"
 import { useAuth } from "@/providers/auth"
 import {
     Combobox,
@@ -44,6 +44,7 @@ import { recalculateTotalFn } from "../helpers/calc"
 import { FormSeals } from "./form/form.sales"
 import { FormStatus } from "./form/form.status"
 import { Order } from "../types"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 
 export const UpsertOrder = ({ id }: { id: number }) => {
 
@@ -450,10 +451,22 @@ const FormWorks = ({ form, onAutoSave, className }: FormProps<UpsertOrderSchema>
 
     if (works.fields.length === 0) {
         return (
-            <div className="flex flex-col justify-center items-center h-full gap-y-2">
-                <Label>Deseja adicionar um novo trabalho a essa ordem?</Label>
-                <Button onClick={() => works.append(defaultNewWork())}>Novo trabalho</Button>
-            </div>
+            <Empty>
+                <EmptyHeader>
+                    <EmptyMedia variant={"icon"}>
+                        <Pickaxe />
+                    </EmptyMedia>
+                    <EmptyTitle>Nenhum trabalho atribuído</EmptyTitle>
+                    <EmptyDescription>
+                        Deseja adicionar um trabalho a ordem?
+                    </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                    <div className="flex gap-2">
+                        <Button onClick={() => works.append(defaultNewWork())}>Criar trabalho</Button>
+                    </div>
+                </EmptyContent>
+            </Empty>
         )
     }
 
@@ -478,6 +491,32 @@ const FormOtherValuesInOrder = ({ form, onAutoSave }: FormProps<UpsertOrderSchem
         acc += price
         return acc
     }, 0) ?? 0
+
+    const handleNewOtherValues = () => {
+        otherValues.append({ name: '', price: 0 })
+        form.handleSubmit(onAutoSave)()
+    }
+
+    if (otherValues.fields.length === 0) {
+        return (
+            <Empty>
+                <EmptyHeader>
+                    <EmptyMedia variant={"icon"}>
+                        <BadgeQuestionMark />
+                    </EmptyMedia>
+                    <EmptyTitle>Nenhum outro valor atribuído</EmptyTitle>
+                    <EmptyDescription>
+                        Deseja adiciona algum outro valor a ordem de serviço?
+                    </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                    <div className="flex gap-2">
+                        <Button onClick={handleNewOtherValues}>Adicionar outro valor</Button>
+                    </div>
+                </EmptyContent>
+            </Empty>
+        )
+    }
 
     return (
         <>

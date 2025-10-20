@@ -6,7 +6,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ChevronDown, ChevronUp, Trash } from "lucide-react"
-import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { NumberField, Input as InputAria } from "react-aria-components"
 import { FormSalesInWork } from "./form.sales.in.work"
 import { recalculateTotalFn } from "../../helpers/calc"
@@ -14,6 +14,7 @@ import { FormOtherValues } from "./form.other.values"
 import { Input } from "@/components/ui/input"
 import { FormViewImagesInOrder } from "./form.view.images"
 import { Editor, EditorBubbleMenu, EditorClearFormatting, EditorFloatingMenu, EditorFormatBold, EditorFormatCode, EditorFormatItalic, EditorFormatStrike, EditorFormatSubscript, EditorFormatSuperscript, EditorFormatUnderline, EditorLinkSelector, EditorNodeBulletList, EditorNodeCode, EditorNodeHeading1, EditorNodeHeading2, EditorNodeHeading3, EditorNodeOrderedList, EditorNodeQuote, EditorNodeTable, EditorNodeTaskList, EditorNodeText, EditorProvider, EditorSelector, JSONContent } from "@/components/ui/kibo-ui/editor"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 interface FormProps<T extends FieldValues> {
     form: UseFormReturn<T>
@@ -26,6 +27,7 @@ interface FormProps<T extends FieldValues> {
 
 export const FormWork = ({ form, fields, formArray, index, onAutoSave, className }: FormProps<UpsertOrderSchema>) => {
 
+    const isMobile = useIsMobile()
     const [show, setShow] = useState(true)
     const [content, setContent] = useState<JSONContent>(form.getValues(`works.${index}.content`) as Object ?? undefined)
 
@@ -136,13 +138,14 @@ export const FormWork = ({ form, fields, formArray, index, onAutoSave, className
                     )}
                 />
             </CardContent>}
-            <CardFooter className="flex justify-between">
-                <span className="text-sm text-muted-foreground">#{form.watch(`works.${index}.id`)}</span>
+            <CardFooter className="flex justify-between items-center">
+                {!isMobile && <span className="text-sm text-muted-foreground">#{form.watch(`works.${index}.id`)}</span>}
                 <FormField
                     name={`works.${index}.total`}
                     control={form.control}
                     render={({ field }) => (
                         <FormItem className="flex items-center gap-2">
+                            {!false && <FormLabel className="text-sm font-medium">Total parcial do trabalho</FormLabel>}
                             <FormControl>
                                 <NumberField
                                     {...field}
@@ -157,7 +160,7 @@ export const FormWork = ({ form, fields, formArray, index, onAutoSave, className
                                         style: "currency"
                                     }}
                                 >
-                                    <span className="text-sm font-medium">Total parcial do trabalho</span> <InputAria className={"text-yellow-600 outline-none"} />
+                                    <InputAria className={"text-yellow-600 outline-none"} />
                                 </NumberField>
                             </FormControl>
                             <FormMessage />

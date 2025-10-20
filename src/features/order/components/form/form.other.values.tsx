@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button"
 import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { CircleQuestionMark, ShoppingBag, Trash } from "lucide-react"
+import { BadgeQuestionMark, ChevronRightIcon, CircleQuestionMark, ShoppingBag, Trash } from "lucide-react"
 import { NumberField, Input as InputAria } from "react-aria-components"
 import { FieldArrayWithId, FieldValues, Path, UseFormReturn, ArrayPath, UseFieldArrayReturn } from "react-hook-form"
 import { recalculateTotalFn } from "../../helpers/calc"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 
 interface FormProps<T extends FieldValues> {
     form: UseFormReturn<T>
@@ -28,30 +29,20 @@ export const FormOtherValues = <T extends FieldValues,>({ form, formArray, array
 
     if (formArray.fields.length === 0) {
         return (
-            <div className="border-input has-data-[state=checked]:border-primary/50 relative flex w-full items-start gap-2 rounded-md border mt-1 p-2 shadow-xs outline-none">
-                <Switch
-                    id={`salesInWork`}
-                    className="order-1 h-4 w-6 after:absolute after:inset-0 [&_span]:size-3 data-[state=checked]:[&_span]:translate-x-2 data-[state=checked]:[&_span]:rtl:-translate-x-2"
-                    aria-describedby={`salesInWork`}
-                    disabled={formArray.fields.length > 0}
-                    checked={!!formArray.fields.length}
-                    onCheckedChange={(value) => {
-                        if (!value) return
-                        handleNewOtherValue()
-                    }}
-                />
-                <div className="flex grow items-start gap-3">
-                    <CircleQuestionMark />
-                    <div className="grid grow gap-2">
-                        <Label htmlFor={`salesInWork`}>
-                            Outros valores?{" "}
-                        </Label>
-                        <p id={`salesInWork`} className="text-muted-foreground text-xs">
-                            Adicione outros valores
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <Item variant={"outline"} asChild>
+                <Button className="h-full" onClick={handleNewOtherValue} variant={"ghost"} role="tree">
+                    <ItemMedia>
+                        <BadgeQuestionMark />
+                    </ItemMedia>
+                    <ItemContent className="flex justify-start items-start">
+                        <ItemTitle>Outros valores?</ItemTitle>
+                        <ItemDescription>Adicione outros valores a vinculados a esse serviço em especifico</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <ChevronRightIcon className="size-4" />
+                    </ItemActions>
+                </Button>
+            </Item>
         )
     }
 

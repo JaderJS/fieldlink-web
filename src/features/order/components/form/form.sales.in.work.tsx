@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from "@/components/ui/button"
-import { ShoppingBag, Trash } from "lucide-react"
+import { BadgeQuestionMark, ChevronRightIcon, ShoppingBag, Trash } from "lucide-react"
 import { ArrayPath, FieldValues, useFieldArray, UseFieldArrayReturn, UseFormReturn } from "react-hook-form"
 import { SaleSchema, UpsertOrderSchema } from "../../schema/upsert.schema"
 import { useAuth } from "@/providers/auth"
@@ -14,6 +14,8 @@ import { memo, useCallback, useMemo } from "react"
 import { recalculateTotalFn } from "../../helpers/calc"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 
 interface FormProps<T extends FieldValues> {
     form: UseFormReturn<T>
@@ -24,6 +26,7 @@ interface FormProps<T extends FieldValues> {
 
 
 export const FormSalesInWork = ({ form, onAutoSave, index: workIndex }: FormProps<UpsertOrderSchema>) => {
+    const isMobile = useIsMobile()
     const { user, hasPermission } = useAuth()
 
     const sales = useFieldArray({ control: form.control, name: `works.${workIndex}.sales`, keyName: 'key' })
@@ -54,30 +57,24 @@ export const FormSalesInWork = ({ form, onAutoSave, index: workIndex }: FormProp
 
     return (
         <>
-            {sales.fields.length <= 0 && <div className="border-input has-data-[state=checked]:border-primary/50 relative flex w-full items-start gap-2 rounded-md border p-2 shadow-xs outline-none">
-                <Switch
-                    id={`salesInWork`}
-                    className="order-1 h-4 w-6 after:absolute after:inset-0 [&_span]:size-3 data-[state=checked]:[&_span]:translate-x-2 data-[state=checked]:[&_span]:rtl:-translate-x-2"
-                    aria-describedby={`salesInWork`}
-                    disabled={sales.fields.length > 0}
-                    checked={!!sales.fields.length}
-                    onCheckedChange={(value) => {
-                        if (!value) return
-                        sales.append(defaultNewSale())
-                    }}
-                />
-                <div className="flex grow items-start gap-3">
-                    <ShoppingBag />
-                    <div className="grid grow gap-2">
-                        <Label htmlFor={`salesInWork`}>
-                            Produtos{" "}
-                        </Label>
-                        <p id={`salesInWork`} className="text-muted-foreground text-xs">
-                            Se desejar pode adicionar produtos referentes a esse trabalho
-                        </p>
-                    </div>
-                </div>
-            </div>}
+            {sales.fields.length <= 0 && (
+                <>
+                    <Item variant={"outline"} asChild>
+                        <Button className="h-full" onClick={() => sales.append(defaultNewSale())} variant={"ghost"} role="tree">
+                            <ItemMedia>
+                                <ShoppingBag />
+                            </ItemMedia>
+                            <ItemContent className="flex justify-start items-start">
+                                <ItemTitle>Produtos?</ItemTitle>
+                                <ItemDescription>Adicione produtos utilizados ao trabalho que serão vinculados a esse serviço em especifico</ItemDescription>
+                            </ItemContent>
+                            <ItemActions>
+                                <ChevronRightIcon className="size-4" />
+                            </ItemActions>
+                        </Button>
+                    </Item>
+                </>
+            )}
 
             {sales.fields.map((sale, index_) => (
                 <Card key={sale.key}>
@@ -104,7 +101,7 @@ export const FormSalesInWork = ({ form, onAutoSave, index: workIndex }: FormProp
                     </CardContent>
 
                     <CardFooter className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">#{sale.id}</span>
+                        {!isMobile && <span className="text-sm text-muted-foreground">#{sale.id}</span>}
                         <FormField
                             control={form.control}
                             name={`works.${workIndex}.sales.${index_}.total`}

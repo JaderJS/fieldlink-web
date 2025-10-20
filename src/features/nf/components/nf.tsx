@@ -168,9 +168,21 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
           </View>
         ))}
 
-        {otherValues?.map((item, index) => (
+        {/* Quantidades maiores que 1 */}
+        {(otherValues || []).filter(i => i.qtd > 1).map((i, index) => (
+          <View key={index} style={styles.tableRow}>
+            <Text style={{ flex: 1 }}>{i.qtd} {i.und === 'und' ? "" : i.und}</Text>
+            <Text style={{ flex: 3 }}>
+              {i.name.length > 25 ? i.name.slice(0, 28) + '…' : i.name}
+            </Text>
+            <Text style={{ flex: 1 }}>{formatToBRL(i.value.toFixed(2))}</Text>
+            <Text style={{ flex: 1 }}>{formatToBRL((i.qtd * i.value).toFixed(2))}</Text>
+          </View>
+        ))}
+
+        {otherValues?.filter(i => !i.qtd || i.qtd <= 1)?.map((item, index) => (
           <Text key={index} style={{ ...styles.totalLine, marginTop: index === 0 ? 6 : 0, }}>
-            {item.qtd > 1 ? item.qtd : ""} {formatTotalLine(item.name, (item.value * item.qtd).toFixed(2), item.qtd > 1 ? 65 - String(item.qtd).length : 65)}
+           {formatTotalLine(item.name, (item.value * item.qtd).toFixed(2))}
           </Text>
         ))}
 
