@@ -80,6 +80,7 @@ export const FormViewImagesInOrder = ({ form, workIndex, onAutoSave }: FormViewA
                                         alt={archive.title ?? "arquivo"}
                                         fill
                                         className="object-cover rounded-xl"
+                                        unoptimized
                                     />
                                 </div>
                             ) : (
