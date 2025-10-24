@@ -91,7 +91,7 @@ export const UpsertOrder = ({ id }: { id: number }) => {
             works: data?.works.map(w => ({
                 ...w,
                 sales: w.sales.map(s => ({ ...s, content: {} })),
-                content: w.content,
+                content: w.content === null ? undefined : w.content,
                 archives: w.archives,
                 date: w.date ?? undefined
             })),
@@ -107,7 +107,7 @@ export const UpsertOrder = ({ id }: { id: number }) => {
     }
     const handleSubmit = useRef(debounce(submit, 5000))
 
-    useEffect(() => { console.log(form.formState.errors) }, [form.formState])
+    // useEffect(() => { console.log(form.formState.errors) }, [form.formState])
 
     // useEffect(() => {
     //     return () => {

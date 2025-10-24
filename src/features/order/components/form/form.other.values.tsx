@@ -32,7 +32,7 @@ export const FormOtherValues = <T extends FieldValues,>({ form, formArray, array
             <Item variant={"outline"} asChild>
                 <Button className="h-full" onClick={handleNewOtherValue} variant={"ghost"} role="tree">
                     <ItemMedia>
-                        <BadgeQuestionMark />
+                        <BadgeQuestionMark className="size-5"/>
                     </ItemMedia>
                     <ItemContent className="flex justify-start items-start">
                         <ItemTitle>Outros valores?</ItemTitle>

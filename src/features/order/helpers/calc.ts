@@ -12,7 +12,7 @@ export const recalculateTotalFn = (form: UseFormReturn<UpsertOrderSchema>, { wor
             }, 0)
             return acc_
         }, 0)
-        const otherValues = (work.otherValues ?? []).reduce((acc_, item) => item.price, 0)
+        const otherValues = (work.otherValues ?? []).reduce((acc_, item) => acc_ + item.price, 0)
 
         if (workIndex === workIndex_) {
             form.setValue(`works.${workIndex}.total`, sales + otherValues)

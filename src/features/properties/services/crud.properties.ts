@@ -8,19 +8,25 @@ const getProperties = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.pr
     return data
 }
 
+const getPropertyById = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.property.getById>>) => {
+    const { data } = await api.get<{ property: Property }>(`/property/${ctx.queryKey[1]}`)
+    return data
+}
+
 const getProperty = async (ctx: QueryFunctionContext<ReturnType<typeof KEYS.property.getById>>) => {
     const { data } = await api.post<{ property: Property }>(`/properties/${ctx.queryKey[2]}`)
     return data
 }
 
-const upsertProperty = async () => {
-    const { data } = await api.post<{ property: Property }>(`/properties`)
+const upsertProperty = async (body: any) => {
+    const { data } = await api.post<{ property: Property }>(`/properties`, body)
     return data
 }
 
 
 export {
     getProperties,
+    getPropertyById,
     getProperty,
     upsertProperty
 }

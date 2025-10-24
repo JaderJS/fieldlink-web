@@ -62,7 +62,7 @@ export const FormSalesInWork = ({ form, onAutoSave, index: workIndex }: FormProp
                     <Item variant={"outline"} asChild>
                         <Button className="h-full" onClick={() => sales.append(defaultNewSale())} variant={"ghost"} role="tree">
                             <ItemMedia>
-                                <ShoppingBag />
+                                <ShoppingBag className="size-5"/>
                             </ItemMedia>
                             <ItemContent className="flex justify-start items-start">
                                 <ItemTitle>Produtos?</ItemTitle>

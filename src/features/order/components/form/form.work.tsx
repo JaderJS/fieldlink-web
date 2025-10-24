@@ -61,7 +61,7 @@ export const FormWork = ({ form, fields, formArray, index, onAutoSave, className
                                         onBlur={() => {
                                             form.handleSubmit(onAutoSave)()
                                         }}
-                                        className="border-none shadow-none text-xl"
+                                        className="border-none shadow-none text-4xl"
                                     />
                                 </FormControl>
                                 <FormMessage />
@@ -70,7 +70,7 @@ export const FormWork = ({ form, fields, formArray, index, onAutoSave, className
                     />
                 </CardTitle>
             </CardHeader>
-            {show && <CardContent className="flex flex-col gap-0">
+            {show && <CardContent className="flex flex-col gap-0 w-full">
                 <FormSalesInWork
                     form={form}
                     index={index}
@@ -98,7 +98,7 @@ export const FormWork = ({ form, fields, formArray, index, onAutoSave, className
                                     className="h-full w-full overflow-y-auto rounded-lg border bg-background p-4"
                                     content={content}
                                     onUpdate={handleContent}
-                                    placeholder="Start typing..."
+                                    placeholder="Digite aqui..."
                                 >
                                     <EditorFloatingMenu>
                                         <EditorNodeHeading1 hideName />

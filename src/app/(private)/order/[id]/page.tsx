@@ -13,7 +13,6 @@ import { headers } from "next/headers";
 export default async function UpsertOrderPage({ params }: { params: Promise<{ id: string }> }) {
     const id = (await params).id
 
-
     const queryClient = getQueryClient()
     await Promise.all([
         queryClient.fetchQuery({
