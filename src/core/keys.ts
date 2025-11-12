@@ -122,6 +122,7 @@ const KEYS = {
     order: {
         getAll: () => [`get-orders`] as const,
         getById: (id: number, props: { headers?: any } = {}) => [...KEYS.order.getAll(), id, props] as const,
+        getAnalyticsById: (id: number) => [...KEYS.order.getAll(), id] as const,
     } as const,
 
     orderStatus: {

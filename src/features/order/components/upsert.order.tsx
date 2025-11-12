@@ -45,6 +45,8 @@ import { FormSeals } from "./form/form.sales"
 import { FormStatus } from "./form/form.status"
 import { Order } from "../types"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { ButtonGroup } from "@/components/ui/button-group"
+import { Analytics } from "./assets/upsert.order/analytics"
 
 export const UpsertOrder = ({ id }: { id: number }) => {
 
@@ -96,7 +98,7 @@ export const UpsertOrder = ({ id }: { id: number }) => {
                 date: w.date ?? undefined
             })),
             sales: data?.sales.map(s => ({
-                ...s
+                ...s,
             }))
         }
     })
@@ -269,26 +271,31 @@ const PanelOrder = ({ form, order, onAutoSave }: { form: UseFormReturn<UpsertOrd
 
             <div className="flex flex-col justify-center items-center p-6 lg:p-0 rounded-xl bg-muted relative h-full">
 
+                <ButtonGroup className="absolute top-2 left-2">
+                    {order?.id && <Analytics order={{ id: order?.id }} />}
+                    <Button
+                        // className="absolute top-1 right-1"
+                        variant="outline"
+                        onClick={() => recalculateTotalFn(form)}
+                        size="icon"
+                    >
+                        <RefreshCcw />
+                    </Button>
+                    <Button
+                        variant={"submit"}
+                        size={"icon"}
+                        onClick={form.handleSubmit(onAutoSave)}
+                        disabled={!form.formState.isValid || form.formState.isSubmitting}
+                    >
+                        <Send />
+                    </Button>
+                </ButtonGroup>
+
                 {/* Recalculate total */}
-                <Button
-                    className="absolute top-1 right-1"
-                    variant="outline"
-                    onClick={() => recalculateTotalFn(form)}
-                    size="icon"
-                >
-                    <RefreshCcw />
-                </Button>
+
 
                 {/* Submit */}
-                <Button
-                    className="absolute top-1 left-1"
-                    variant={"submit"}
-                    size={"icon"}
-                    onClick={form.handleSubmit(onAutoSave)}
-                    disabled={!form.formState.isValid || form.formState.isSubmitting}
-                >
-                    <Send />
-                </Button>
+
 
                 {/* Total */}
                 <FormField
@@ -365,7 +372,6 @@ const PanelOrder = ({ form, order, onAutoSave }: { form: UseFormReturn<UpsertOrd
             <div className="grid grid-cols-1 lg:col-span-3 lg:grid-cols-4 gap-2">
                 <div
                     className="flex justify-center items-center rounded-xl bg-muted p-3"
-                // style={{ background: order?.status?.color === "#808080" ? undefined : order?.status?.color }}
                 >
                     <FormStatus form={form} onAutoSave={onAutoSave} />
                 </div>

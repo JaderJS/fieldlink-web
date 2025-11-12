@@ -9,6 +9,8 @@ import Image from "next/image"
 import { auth } from "@/core/better.auth"
 import { z } from "zod"
 import { useForm } from "react-hook-form"
+import { toast } from "sonner"
+import { useState } from "react"
 
 const signInSchema = z.object({
     email: z.string().email(),
@@ -19,6 +21,8 @@ type SignIpSchema = z.infer<typeof signInSchema>
 
 export default function PageSignIn() {
 
+    const [loading, setLoading] = useState(false)
+
     const form = useForm<SignIpSchema>({ defaultValues: { email: "", password: "" } })
 
     const handleSignInWithGoogle = async () => {
@@ -26,7 +30,12 @@ export default function PageSignIn() {
     }
 
     const handleSignInWithEmail = async ({ email, password }: SignIpSchema) => {
-        await auth.signIn.email({ email, password, callbackURL: "http://server:3000/" })
+        setLoading(true)
+        const { data, error } = await auth.signIn.email({ email, password, callbackURL: "http://server:3000/" })
+        if (error) {
+            toast.error(error.message)
+        }
+        setLoading(false)
     }
 
     return (
@@ -108,6 +117,7 @@ export default function PageSignIn() {
                         <Button
                             className="w-full"
                             onClick={form.handleSubmit(handleSignInWithEmail)}
+                            disabled={loading}
                         >
                             Continue
                         </Button>

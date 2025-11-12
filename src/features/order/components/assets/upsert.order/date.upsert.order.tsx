@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Switch } from "@/components/ui/switch"
@@ -73,7 +72,7 @@ export const FormUpsertDate = ({ form, onAutoSave, className }: FormProps<Upsert
                                             {field.value ? (
                                                 format(field.value, "P", { locale: ptBR })
                                             ) : (
-                                                <span>Pick a date</span>
+                                                <span>Selecione uma data</span>
                                             )}
                                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                         </Button>
@@ -88,6 +87,7 @@ export const FormUpsertDate = ({ form, onAutoSave, className }: FormProps<Upsert
                                             recalculateHoursFn(form)
                                             form.handleSubmit(onAutoSave)()
                                         }}
+                                        locale={ptBR}
                                         disabled={(date) =>
                                             date < new Date("1900-01-01")
                                         }
@@ -118,7 +118,7 @@ export const FormUpsertDate = ({ form, onAutoSave, className }: FormProps<Upsert
                                             {field.value ? (
                                                 format(field.value, "P", { locale: ptBR })
                                             ) : (
-                                                <span>Pick a date</span>
+                                                <span>Selecione uma data</span>
                                             )}
                                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                         </Button>
@@ -133,6 +133,7 @@ export const FormUpsertDate = ({ form, onAutoSave, className }: FormProps<Upsert
                                             recalculateHoursFn(form)
                                             form.handleSubmit(onAutoSave)()
                                         }}
+                                        locale={ptBR}
                                         disabled={(date) =>
                                             date < new Date("1900-01-01")
                                         }
