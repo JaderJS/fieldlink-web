@@ -8,7 +8,6 @@ import { Sheet, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useOrderAnalytics } from "@/features/order/hooks/use.order"
 import { Order } from "@/features/order/types"
-import { cn } from "@/lib/utils"
 import { AlertTriangle, Brain, CheckCircle2, TrendingUp } from "lucide-react"
 
 interface AnalyticsProps {
@@ -79,17 +78,17 @@ export const Analytics = ({ order }: AnalyticsProps) => {
                         <Table className="w-full text-sm">
                             <TableHeader className="bg-muted/40">
                                 <TableRow>
-                                    <TableHead className="text-left p-2">Produto</TableHead>
-                                    <TableHead className="text-right p-2">Qtd</TableHead>
-                                    <TableHead className="text-right p-2">Custo</TableHead>
-                                    <TableHead className="text-right p-2">Venda</TableHead>
-                                    <TableHead className="text-right p-2">Margem</TableHead>
+                                    <TableHead>Produto</TableHead>
+                                    <TableHead>Qtd</TableHead>
+                                    <TableHead>Custo</TableHead>
+                                    <TableHead>Venda</TableHead>
+                                    <TableHead>Margem</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {data?.products.map((p) => (
                                     <TableRow key={p.id}>
-                                        <TableCell className="line-clamp-1">{p.name}</TableCell>
+                                        <TableCell>{p.name}</TableCell>
                                         <TableCell className="">{p.quantity}</TableCell>
                                         <TableCell className="">R$ {p.totalCost.toFixed(2)}</TableCell>
                                         <TableCell className="">R$ {p.totalSale.toFixed(2)}</TableCell>

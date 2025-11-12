@@ -34,6 +34,8 @@ import { Transaction } from "../types"
 import { useBanks } from "@/features/bank/hooks/useBanks"
 import { useCompanies } from "@/features/company/hooks/use.companies"
 import { usePeriods } from "@/features/period/hooks/usePeriods"
+import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item"
+import { ChevronRightIcon, Pickaxe, ShoppingBag } from "lucide-react"
 
 export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transaction, "id"> }) => {
 
@@ -41,7 +43,7 @@ export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transact
 
     const { data } = useTransaction({ transaction: { id: transaction?.id ?? -1 } })
     const { mutate: upsertTransactionFn } = useUpsertTransaction()
-    console.log(data)
+
     const form = useForm<UpsertTransactionSchema>({
         resolver: zodResolver(upsertTransactionSchema),
         defaultValues: !!transaction?.id && !!data ? {
@@ -56,6 +58,7 @@ export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transact
             installments: data.installments.map((installment) => ({
                 id: installment.id,
                 value: installment.value,
+                billed: installment.billed,
                 dueAt: new Date(installment.dueAt),
                 installmentsNumber: installment.installmentsNumber,
                 paymentMethod: installment.paymentMethod,
@@ -71,7 +74,6 @@ export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transact
         if (!!user && !hasPermission(user, 'transactions', 'create')) {
             toast.error("Você não tem permissão para isso")
         }
-
         const promise = upsertTransactionFn(data)
     }
 
@@ -84,19 +86,17 @@ export const UpsertTransaction = ({ transaction }: { transaction?: Pick<Transact
     return (
         <div className="grid grid-cols-1 gap-3 ">
             <Form {...form}>
-                <UpsertFormTransactions form={form} onSave={handleSubmit.current} />
+                <UpsertFormTransactions form={form} onSave={handleSubmit.current} transaction={data} />
             </Form>
         </div>
 
     )
 }
 
-const UpsertFormTransactions = ({ form, onSave }: { form: UseFormReturn<UpsertTransactionSchema>, onSave: (data: any) => void }) => {
+const UpsertFormTransactions = ({ form, onSave, transaction }: { form: UseFormReturn<UpsertTransactionSchema>, onSave: (data: any) => void, transaction?: Transaction }) => {
 
     const { data: banks } = useBanks()
     const { data: companies } = useCompanies()
-    const { data: periods } = usePeriods()
-    const { data: archives } = useArchives({ filters: { transaction: { id: form.getValues('id') ?? -1 } } })
     const formArray = useFieldArray({ control: form.control, name: 'installments', keyName: 'key' })
 
     const handleContent = ({ editor }: { editor: Editor }) => {
@@ -104,6 +104,7 @@ const UpsertFormTransactions = ({ form, onSave }: { form: UseFormReturn<UpsertTr
         form.handleSubmit(onSave)()
     }
 
+    console.log(transaction)
     return (
         <>
             <div className="flex flex-wrap">
@@ -294,10 +295,37 @@ const UpsertFormTransactions = ({ form, onSave }: { form: UseFormReturn<UpsertTr
                         )}
                     />
 
+                    {!!transaction?.order && <Item variant="outline" size="sm" asChild>
+                        <a href={`/order/${transaction.order.id}`}>
+                            <ItemMedia>
+                                <Pickaxe className="size-5" />
+                            </ItemMedia>
+                            <ItemContent>
+                                <ItemTitle>{transaction.order.title}</ItemTitle>
+                            </ItemContent>
+                            <ItemActions>
+                                <ChevronRightIcon className="size-4" />
+                            </ItemActions>
+                        </a>
+                    </Item>}
+
+                    {!!transaction?.cart && <Item variant="outline" size="sm" asChild>
+                        <a href={`/cart/${transaction.cart.id}`}>
+                            <ItemMedia>
+                                <ShoppingBag className="size-5" />
+                            </ItemMedia>
+                            <ItemContent>
+                                <ItemTitle>{transaction.cart.title}</ItemTitle>
+                            </ItemContent>
+                            <ItemActions>
+                                <ChevronRightIcon className="size-4" />
+                            </ItemActions>
+                        </a>
+                    </Item>}
+
                 </div>
-                <div className="flex flex-col items-start overflow-x-auto">
+                <div className="flex flex-col items-start overflow-x-auto p-2">
                     <FormInstallments form={form} onSave={onSave} formArray={formArray} arrayName="installments" isRoot />
-                    <ViewArchives archives={archives ?? []} transaction={{ id: form.getValues("id") || -1 }} />
                 </div>
 
                 <div className="flex w-full h-32 p-2">

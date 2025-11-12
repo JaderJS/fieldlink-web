@@ -274,7 +274,6 @@ const PanelOrder = ({ form, order, onAutoSave }: { form: UseFormReturn<UpsertOrd
                 <ButtonGroup className="absolute top-2 left-2">
                     {order?.id && <Analytics order={{ id: order?.id }} />}
                     <Button
-                        // className="absolute top-1 right-1"
                         variant="outline"
                         onClick={() => recalculateTotalFn(form)}
                         size="icon"
