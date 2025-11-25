@@ -290,12 +290,6 @@ const PanelOrder = ({ form, order, onAutoSave }: { form: UseFormReturn<UpsertOrd
                     </Button>
                 </ButtonGroup>
 
-                {/* Recalculate total */}
-
-
-                {/* Submit */}
-
-
                 {/* Total */}
                 <FormField
                     control={form.control}

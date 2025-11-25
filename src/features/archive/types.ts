@@ -4,7 +4,7 @@ export interface Archive {
     cuid: string
     title: string
     size: string
-    type: String
+    type: string
     path: string
     pathUrl: string
     createdCuid: string

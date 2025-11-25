@@ -6,6 +6,18 @@ import { ptBR } from 'date-fns/locale'
 import { formatToBRL } from '@/components/utils'
 
 const styles = StyleSheet.create({
+  dottedLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    fontFamily: "Courier",
+    fontSize: 12,
+    marginVertical: 2,
+  },
+  dots: {
+    flex: 1,
+    overflow: "hidden",
+  },
+
   page: {
     padding: 64,
     fontSize: 12,
@@ -181,8 +193,8 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
         ))}
 
         {otherValues?.filter(i => !i.qtd || i.qtd <= 1)?.map((item, index) => (
-          <Text key={index} style={{ ...styles.totalLine, marginTop: index === 0 ? 6 : 0, }}>
-           {formatTotalLine(item.name, (item.value * item.qtd).toFixed(2))}
+          <Text key={index} style={{ ...styles.totalLine, marginTop: index === 0 ? 6 : 0, fontSize: 11 }}>
+            {formatTotalLine(item.name, (item.value * item.qtd).toFixed(2))}
           </Text>
         ))}
 
@@ -191,7 +203,7 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
         </Text>}
 
         <Text style={{ ...styles.totalLine, fontWeight: "bold", marginTop: 8 }}>
-          {formatTotalLine('Valor total', `${discount?.percent === 0 ? valorTotal : valorTotal * (1 - (discount?.percent ?? 0) / 100)}`)}
+          {formatTotalLine('Valor total', `${discount?.percent === 0 ? valorTotal : valorTotal * (1 - (discount?.percent ?? 0) / 100)}`, 65)}
         </Text>
 
         {obs && <Text style={{ marginTop: 6 }}>{obs}</Text>}
@@ -211,10 +223,32 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
 }
 
 const formatTotalLine = (label: string, value: string, totalChars = 66) => {
-  const line = `${label} ${formatToBRL(value)}`
-  const dotsNeeded = totalChars - line.length
-  const dots = '.'.repeat(Math.max(0, dotsNeeded))
-  return `${label}${dots}${formatToBRL(value)}`
+  const formattedValue = formatToBRL(value)
+
+  const words = label.split(" ")
+  const lines: string[] = []
+  let current = ""
+
+  words.forEach(w => {
+    const test = current.length === 0 ? w : current + " " + w
+    if (test.length > totalChars - formattedValue.length - 1) {
+      lines.push(current)
+      current = w
+    } else {
+      current = test
+    }
+  })
+
+  if (current) lines.push(current)
+
+  const last = lines[lines.length - 1]
+
+  const line = `${last}${formattedValue}`
+  const dotsNeeded = totalChars - (last.length + formattedValue.length)
+
+  const dottedLastLine = last + ".".repeat(Math.max(0, dotsNeeded)) + formattedValue
+
+  return [...lines.slice(0, -1), dottedLastLine].join("\n")
 }
 
 const groupItems = (items: Item[]) => {

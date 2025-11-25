@@ -1,3 +1,4 @@
+import { Archive } from "../archive/types"
 import { Client } from "../client/type"
 import { Transaction } from "../transaction/types"
 
@@ -38,6 +39,7 @@ export interface OrderStatus {
 
 interface Work {
     id: number
+    title: string
     total: number
     orderId: number
     sales: Sale[]
@@ -46,19 +48,15 @@ interface Work {
         name: string
         price: number
     }[]
-    archives: {
-        title: string
-        path: string,
-        pathUrl: string,
-        type: string,
-        description?: string
-    }[]
+    archives: Archive[]
     date?: {
         id: number
         start: Date
         finish: Date
         hours: number
     }
+    createdAt: string
+    updatedAt: string
     docCuid?: string
     content?: Object
 }

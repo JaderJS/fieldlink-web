@@ -9,13 +9,17 @@ import { Textarea } from "@/components/ui/textarea"
 import { useClient } from "@/features/client/hooks/use.client"
 import { useCompanies } from "@/features/company/hooks/use.companies"
 import { Nf, PDFDownloadLink } from "@/features/nf"
+import ViewReportPDF from "@/features/nf/components/report/view.report"
 import { aggregateItens } from "@/features/order/helpers/itens"
+import { useOrder } from "@/features/order/hooks/use.order"
 import { upsertInvoiceSchema, UpsertInvoiceSchema } from "@/features/order/schema/upsert.invoice.schema"
 import { UpsertOrderSchema } from "@/features/order/schema/upsert.schema"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { title } from "node:process"
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useFieldArray, useForm, UseFormReturn, useWatch } from "react-hook-form"
+import { ViewReportSummary } from "./summary/report"
+import Link from "next/link"
 
 
 
@@ -36,6 +40,8 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
     })
 
     const { data: client } = useClient({ client: { id: form.watch('clientId') } })
+
+    const { data: order } = useOrder({ order: { id: form.watch("id") ?? 0 } })
 
     const { data: companies } = useCompanies()
 
@@ -161,6 +167,11 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
                 </div>
 
                 <SheetFooter>
+
+                    <Button asChild>
+                        <Link target="_blank" href={`/order/${order?.id}/report`}>Gerar relatório</Link>
+                    </Button>
+
                     {client && <PDFDownloadLink
                         fileName={dataInvoice.title}
                         document={pdfDocument}>
