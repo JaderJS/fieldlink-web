@@ -1,6 +1,6 @@
 import { createId } from '@paralleldrive/cuid2'
 import logo from '@/../public/logo.png'
-import { Page, Text, View, Document, StyleSheet, Image } from '@react-pdf/renderer'
+import { Page, Text, View, Document, StyleSheet, Image, Link } from '@react-pdf/renderer'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { formatToBRL } from '@/components/utils'
@@ -213,7 +213,12 @@ export const Nf = ({ emitter, client, itens, otherValues = [], discount, type = 
         <View fixed style={styles.footer}>
           <Image style={styles.logo} src={"http://localhost:3000/logo.png"} />
           <View style={{ flex: 1, textAlign: "right", alignItems: 'flex-end' }}>
-            <Text style={{ fontWeight: "bold" }}>{emitter.name}</Text>
+            <Link href='https://fieldlink.net.br' style={{ textDecoration: "none", color: "#000" }}>
+              <Text style={{ fontWeight: "bold" }}>
+                {/* {emitter.name} */}
+                https://fieldlink.net.br
+              </Text>
+            </Link>
             <Text style={{ color: "grey" }}>{createId()}</Text>
           </View>
         </View>
