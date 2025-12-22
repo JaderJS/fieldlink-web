@@ -3,7 +3,7 @@ import { toast } from "sonner"
 
 const BASE_URL = typeof window !== 'undefined'
     ? process.env.NEXT_PUBLIC_URL_BACK_END // browser
-    : process.env.NODE_ENV === 'production' ? 'http://back:3333' : 'http://server:3333'
+    : process.env.NODE_ENV === 'production' ? 'http://back:3333' : process.env.NEXT_PUBLIC_URL_BACK_END
 
 export const api = axios.create({ baseURL: process.env.NODE_ENV === "development" ? "http://localhost:3333" : BASE_URL, withCredentials: true })
 
