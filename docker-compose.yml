@@ -1,12 +1,13 @@
 services:
- 
-  development:
+  front:
+    container_name: front
     build:
       context: .
       dockerfile: Dockerfile.bun
     ports:
       - "3000:3000"
     environment:
-      PORT: 3000
-      NEXT_PUBLIC_URL_BACK_END: http://server:3333
-   
+      NEXT_PUBLIC_URL_BACK_END: http://localhost:3333
+      NEXT_PUBLIC_URL_BACK_END_BRIDGE: http://localhost:3333
+      NODE_ENV: development
+        
