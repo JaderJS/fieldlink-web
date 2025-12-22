@@ -57,6 +57,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # Environment variables must be redefined at run time
 ARG NEXT_PUBLIC_URL_BACK_END
 ENV NEXT_PUBLIC_URL_BACK_END=${NEXT_PUBLIC_URL_BACK_END}
+ENV NODE_ENV="production"
 ENV HOSTNAME="0.0.0.0"
 ENV PORT=3000
 
