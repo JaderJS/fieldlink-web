@@ -1,12 +1,6 @@
 import axios, { AxiosError } from "axios"
 import { toast } from "sonner"
 
-// const BASE_URL = typeof window !== 'undefined' ?
-// process.env.NEXT_PUBLIC_URL_BACK_END :
-// process.env.NEXT_PUBLIC_URL_BACK_END_BRIDGE
-
-// export const api = axios.create({ baseURL: BASE_URL, withCredentials: true })
-
 const baseURL =
   typeof window === "undefined"
     ? process.env.NEXT_INTERNAL_BACKEND_URL || "http://localhost:3000"

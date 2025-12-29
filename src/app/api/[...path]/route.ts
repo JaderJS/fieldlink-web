@@ -9,8 +9,11 @@ export async function GET(
     const url = `${process.env.BACKEND_URL}/${path.join("/")}`
 
     const res = await fetch(url, {
-        headers: req.headers,
-        credentials: "include",
+        method: req.method,
+        headers: {
+            cookie: req.headers.get("cookie") ?? "",
+            authorization: req.headers.get("authorization") ?? "",
+        },
     })
 
     return new NextResponse(res.body, {
