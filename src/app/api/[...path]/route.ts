@@ -22,6 +22,11 @@ async function proxy(
         status: backendRes.status,
     })
 
+    const contentType = backendRes.headers.get("content-type")
+    if (contentType) {
+        res.headers.set("content-type", contentType)
+    }
+
     const setCookie = backendRes.headers.get("set-cookie")
     if (setCookie) {
         res.headers.append("set-cookie", setCookie)
@@ -30,7 +35,6 @@ async function proxy(
     return res
 }
 
-// 👇 exports válidos
 export async function GET(
     req: NextRequest,
     ctx: { params: Promise<{ path: string[] }> }
@@ -39,20 +43,6 @@ export async function GET(
 }
 
 export async function POST(
-    req: NextRequest,
-    ctx: { params: Promise<{ path: string[] }> }
-) {
-    return proxy(req, ctx.params)
-}
-
-export async function PUT(
-    req: NextRequest,
-    ctx: { params: Promise<{ path: string[] }> }
-) {
-    return proxy(req, ctx.params)
-}
-
-export async function DELETE(
     req: NextRequest,
     ctx: { params: Promise<{ path: string[] }> }
 ) {
