@@ -1,24 +1,33 @@
-// app/api/[...path]/route.ts
 import { NextRequest, NextResponse } from "next/server"
 
-export async function GET(
+export async function handler(
     req: NextRequest,
-    context: { params: Promise<{ path: string[] }> }
+    { params }: { params: Promise<{ path: string[] }> }
 ) {
-    const { path } = await context.params
+    const { path } = await params
     const url = `${process.env.BACKEND_URL}/${path.join("/")}`
 
-    const res = await fetch(url, {
+    const backendRes = await fetch(url, {
         method: req.method,
         headers: {
             cookie: req.headers.get("cookie") ?? "",
             authorization: req.headers.get("authorization") ?? "",
+            "content-type": req.headers.get("content-type") ?? "",
         },
-        credentials: "include"
+        body: req.method !== "GET" ? await req.text() : undefined,
     })
 
-    return new NextResponse(res.body, {
-        status: res.status,
-        headers: res.headers,
+    const res = new NextResponse(backendRes.body, {
+        status: backendRes.status,
     })
+
+    const setCookie = backendRes.headers.get("set-cookie")
+    if (setCookie) res.headers.append("set-cookie", setCookie)
+
+    return res
 }
+
+export const GET = handler
+export const POST = handler
+export const PUT = handler
+export const DELETE = handler
