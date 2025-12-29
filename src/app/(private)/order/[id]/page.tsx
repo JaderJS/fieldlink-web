@@ -8,7 +8,6 @@ import { getOrderById } from "@/features/order/services/crud.order";
 import { getCategories } from "@/features/product/services/category.crud";
 import { getProducts } from "@/features/product/services/crud";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { headers } from "next/headers";
 
 export default async function UpsertOrderPage({ params }: { params: Promise<{ id: string }> }) {
     const id = (await params).id

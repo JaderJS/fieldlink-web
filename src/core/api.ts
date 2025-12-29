@@ -5,7 +5,7 @@ const baseURL =
   typeof window === "undefined"
     ? process.env.NEXT_INTERNAL_BACKEND_URL || "http://localhost:3000"
     : "/api"
-
+console.log(baseURL)
 export const api = axios.create({
     baseURL: baseURL,
     withCredentials: true
