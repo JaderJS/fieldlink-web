@@ -1,8 +1,9 @@
+// src/app/api/[...path]/route.ts
 import { NextRequest, NextResponse } from "next/server"
 
-export async function handler(
+async function proxy(
     req: NextRequest,
-    { params }: { params: Promise<{ path: string[] }> }
+    params: Promise<{ path: string[] }>
 ) {
     const { path } = await params
     const url = `${process.env.BACKEND_URL}/${path.join("/")}`
@@ -22,12 +23,38 @@ export async function handler(
     })
 
     const setCookie = backendRes.headers.get("set-cookie")
-    if (setCookie) res.headers.append("set-cookie", setCookie)
+    if (setCookie) {
+        res.headers.append("set-cookie", setCookie)
+    }
 
     return res
 }
 
-export const GET = handler
-export const POST = handler
-export const PUT = handler
-export const DELETE = handler
+// 👇 exports válidos
+export async function GET(
+    req: NextRequest,
+    ctx: { params: Promise<{ path: string[] }> }
+) {
+    return proxy(req, ctx.params)
+}
+
+export async function POST(
+    req: NextRequest,
+    ctx: { params: Promise<{ path: string[] }> }
+) {
+    return proxy(req, ctx.params)
+}
+
+export async function PUT(
+    req: NextRequest,
+    ctx: { params: Promise<{ path: string[] }> }
+) {
+    return proxy(req, ctx.params)
+}
+
+export async function DELETE(
+    req: NextRequest,
+    ctx: { params: Promise<{ path: string[] }> }
+) {
+    return proxy(req, ctx.params)
+}

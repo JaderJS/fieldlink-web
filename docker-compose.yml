@@ -8,6 +8,6 @@ services:
       - "3000:3000"
     environment:
       NODE_ENV: development
-      BACKEND_URL: http://server:3333
-      NEXT_INTERNAL_BACKEND_URL: http://server:3333
+      BACKEND_URL: https://api/fieldlink.net.br
+      NEXT_INTERNAL_BACKEND_URL: https://api/fieldlink.net.br
         
