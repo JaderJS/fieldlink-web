@@ -61,9 +61,9 @@ COPY --from=builder --chown=bun:bun /app/.next/static ./.next/static
 
 RUN mkdir -p .next/cache
 
-# COPY entrypoint.sh /usr/bin/
-# RUN chmod=bun:bun /usr/bin/entrypoint.sh
-# ENTRYPOINT ["entrypoint.sh"]
+COPY --chown=bun:bun entrypoint.sh /usr/bin/entrypoint.sh
+RUN chmod +x /usr/bin/entrypoint.sh
+ENTRYPOINT ["entrypoint.sh"]
 
 ENV NODE_ENV="production"
 ENV HOSTNAME="0.0.0.0"
