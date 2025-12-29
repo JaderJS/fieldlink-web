@@ -14,6 +14,7 @@ export async function GET(
             cookie: req.headers.get("cookie") ?? "",
             authorization: req.headers.get("authorization") ?? "",
         },
+        credentials: "include"
     })
 
     return new NextResponse(res.body, {
