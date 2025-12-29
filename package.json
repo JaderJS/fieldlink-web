@@ -42,6 +42,7 @@
     "@react-input/mask": "^1.2.15",
     "@react-pdf/renderer": "^4.3.0",
     "@remixicon/react": "^4.6.0",
+    "@t3-oss/env-nuxt": "^0.13.10",
     "@tabler/icons-react": "^3.34.1",
     "@tanstack/react-query": "^5.56.2",
     "@tanstack/react-table": "^8.21.3",

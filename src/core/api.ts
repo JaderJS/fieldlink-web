@@ -1,19 +1,21 @@
 import axios, { AxiosError } from "axios"
 import { toast } from "sonner"
 
-// const BASE_URL = typeof window !== 'undefined'
-//     ? process.env.NEXT_PUBLIC_URL_BACK_END // browser
-//     : process.env.NODE_ENV === 'production' ? 'http://back:3333' : process.env.NEXT_PUBLIC_URL_BACK_END
+// const BASE_URL = typeof window !== 'undefined' ?
+// process.env.NEXT_PUBLIC_URL_BACK_END :
+// process.env.NEXT_PUBLIC_URL_BACK_END_BRIDGE
 
-// const URL = process.env.NODE_ENV === "development" ? "http://localhost:3333" : BASE_URL
+// export const api = axios.create({ baseURL: BASE_URL, withCredentials: true })
 
-const BASE_URL = typeof window !== 'undefined' ?
-    process.env.NODE_ENV === 'development' ? "http://localhost:3333" : process.env.NEXT_PUBLIC_URL_BACK_END :
-    process.env.NEXT_PUBLIC_URL_BACK_END_BRIDGE
+const baseURL =
+  typeof window === "undefined"
+    ? process.env.NEXT_INTERNAL_BACKEND_URL || "http://localhost:3000"
+    : "/api"
 
-console.log("[FRONT] Using api URL:", BASE_URL, "ENV:", process.env.NODE_ENV, "NEXT_PUBLIC_URL_BACK_END:", process.env.NEXT_PUBLIC_URL_BACK_END, "NEXT_PUBLIC_URL_BACK_END_BRIDGE:", process.env.NEXT_PUBLIC_URL_BACK_END_BRIDGE)
-
-export const api = axios.create({ baseURL: BASE_URL, withCredentials: true })
+export const api = axios.create({
+    baseURL: baseURL,
+    withCredentials: true
+})
 
 api.interceptors.request.use(async (config) => {
     if (typeof window === "undefined") {

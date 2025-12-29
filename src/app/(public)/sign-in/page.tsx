@@ -26,12 +26,12 @@ export default function PageSignIn() {
     const form = useForm<SignIpSchema>({ defaultValues: { email: "", password: "" } })
 
     const handleSignInWithGoogle = async () => {
-        await auth.signIn.social({ provider: "google", callbackURL: "http://server:3000/" })
+        await auth.signIn.social({ provider: "google", callbackURL: process.env.NEXT_PUBLIC_SIGNIN_REDIRECT ?? "http://localhost:3000/" })
     }
 
     const handleSignInWithEmail = async ({ email, password }: SignIpSchema) => {
         setLoading(true)
-        const { data, error } = await auth.signIn.email({ email, password, callbackURL: "http://server:3000/" })
+        const { data, error } = await auth.signIn.email({ email, password, callbackURL: process.env.NEXT_PUBLIC_SIGNIN_REDIRECT ?? "http://localhost:3000/" })
         if (error) {
             toast.error(error.message)
         }

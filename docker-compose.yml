@@ -7,7 +7,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      NEXT_PUBLIC_URL_BACK_END: http://localhost:3333
-      NEXT_PUBLIC_URL_BACK_END_BRIDGE: http://localhost:3333
       NODE_ENV: development
+      BACKEND_URL: http://server:3333
+      NEXT_INTERNAL_BACKEND_URL: http://server:3333
         
