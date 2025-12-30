@@ -6,7 +6,10 @@ async function proxy(
     params: Promise<{ path: string[] }>
 ) {
     const { path } = await params
-    const url = `${process.env.BACKEND_URL}/${path.join("/")}`
+
+    const base = (process.env.BACKEND_URL ?? "").replace(/\/$/, "")
+    const query = req.nextUrl.search || ""
+    const url = `${base}/${path.join("/")}${query}`
 
     const backendRes = await fetch(url, {
         method: req.method,
