@@ -19,6 +19,8 @@ const signInSchema = z.object({
 
 type SignIpSchema = z.infer<typeof signInSchema>
 
+const REDIRECT_URL = 'https://app.fieldlink.net.br'
+
 export default function PageSignIn() {
 
     const [loading, setLoading] = useState(false)
@@ -26,12 +28,12 @@ export default function PageSignIn() {
     const form = useForm<SignIpSchema>({ defaultValues: { email: "", password: "" } })
 
     const handleSignInWithGoogle = async () => {
-        await auth.signIn.social({ provider: "google", callbackURL: process.env.NEXT_PUBLIC_SIGNIN_REDIRECT ?? "http://localhost:3000/" })
+        await auth.signIn.social({ provider: "google", callbackURL: REDIRECT_URL })
     }
 
     const handleSignInWithEmail = async ({ email, password }: SignIpSchema) => {
         setLoading(true)
-        const { data, error } = await auth.signIn.email({ email, password, callbackURL: process.env.NEXT_PUBLIC_SIGNIN_REDIRECT ?? "http://localhost:3000/" })
+        const { data, error } = await auth.signIn.email({ email, password, callbackURL: REDIRECT_URL })
         if (error) {
             toast.error(error.message)
         }

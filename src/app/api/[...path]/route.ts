@@ -1,77 +1,43 @@
-// src/app/api/[...path]/route.ts
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server";
 
-async function proxy(
-    req: NextRequest,
-    params: Promise<{ path: string[] }>
-) {
+async function proxy(req: NextRequest, params: Promise<{ path: string[] }>) {
     const { path } = await params
 
-    const base = (process.env.BACKEND_URL ?? "").replace(/\/$/, "")
+    const baseUrl = (process.env.BACKEND_URL ?? "")?.replace(/\/$/, "")
     const query = req.nextUrl.search || ""
-    const url = `${base}/${path.join("/")}${query}`
+    const url = `${baseUrl}/${path.join("/")}${query}`
 
-    const backendRes = await fetch(url, {
+    const hasBody = !["GET", "HEAD"].includes(req.method)
+
+    const headers = new Headers()
+
+    req.headers.forEach((value, key) => {
+        if (!['host', 'content-length'].includes(key)) {
+            headers.set(key, value)
+        }
+    })
+
+    const body = hasBody ? { body: req.body, duplex: "half" } : {}
+
+    const fetchBack = await fetch(url, {
         method: req.method,
-        headers: {
-            cookie: req.headers.get("cookie") ?? "",
-            authorization: req.headers.get("authorization") ?? "",
-            "content-type": req.headers.get("content-type") ?? "",
-        },
-        body: req.method !== "GET" ? await req.text() : undefined,
+        headers,
+        ...{ ...body }
     })
 
-    const res = new NextResponse(backendRes.body, {
-        status: backendRes.status,
+    const response = new NextResponse(fetchBack.body, {
+        status: fetchBack.status
     })
 
-    const contentType = backendRes.headers.get("content-type")
-    if (contentType) {
-        res.headers.set("content-type", contentType)
-    }
+    fetchBack.headers.forEach((value, key) => {
+        if (key.toLocaleLowerCase() === 'set-cookie') {
+            response.headers.append("set-cookie", value)
+        } else {
+            response.headers.set(key, value)
+        }
+    })
 
-    const setCookie = backendRes.headers.get("set-cookie")
-    if (setCookie) {
-        res.headers.append("set-cookie", setCookie)
-    }
-
-    return res
-
-    //     const hasBody = !["GET", "HEAD"].includes(req.method)
-
-    //     const headers = new Headers()
-
-    //     req.headers.forEach((value, key) => {
-    //         // não repassa headers que quebram o fetch
-    //         if (!["host", "content-length"].includes(key)) {
-    //             headers.set(key, value)
-    //         }
-    //     })
-
-    //    const backendRes = await fetch(url, {
-    //     method: req.method,
-    //     headers,
-    //     ...(hasBody
-    //       ? {
-    //           body: req.body,
-    //           duplex: "half",
-    //         }
-    //       : {}),
-    //   })
-
-    //     const res = new NextResponse(backendRes.body, {
-    //         status: backendRes.status,
-    //     })
-
-    //     backendRes.headers.forEach((value, key) => {
-    //         if (key.toLowerCase() === "set-cookie") {
-    //             res.headers.append("set-cookie", value)
-    //         } else {
-    //             res.headers.set(key, value)
-    //         }
-    //     })
-
-    //     return res
+    return response
 }
 
 export async function GET(
