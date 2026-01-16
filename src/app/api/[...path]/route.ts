@@ -1,7 +1,9 @@
-// src/app/api/[...path]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 
-const HOP_BY_HOP = new Set([
+/**
+ * Headers que NÃO podem ser repassados (RFC 2616 / fetch)
+ */
+const HOP_BY_HOP_HEADERS = new Set([
     "connection",
     "keep-alive",
     "proxy-authenticate",
@@ -14,80 +16,124 @@ const HOP_BY_HOP = new Set([
     "content-length",
 ]);
 
-async function proxy(req: NextRequest, params: Promise<{ path: string[] }>) {
+async function proxy(
+    req: NextRequest,
+    params: Promise<{ path: string[] }>
+) {
     const { path } = await params;
-    const base = (process.env.BACKEND_URL ?? "").replace(/\/$/, "");
-    if (!base) {
-        return new NextResponse("BACKEND_URL not configured", { status: 500 });
+
+    const baseUrl = (process.env.BACKEND_URL ?? "").replace(/\/$/, "");
+    if (!baseUrl) {
+        return new NextResponse("BACKEND_URL not set", { status: 500 });
     }
 
     const query = req.nextUrl.search || "";
-    const url = `${base}/${path.join("/")}${query}`;
+    const url = `${baseUrl}/${path.join("/")}${query}`;
 
-    // build headers: copy all request headers EXCETO hop-by-hop ones
+    /**
+     * Copia headers válidos
+     */
     const headers = new Headers();
     for (const [key, value] of req.headers) {
-        const lk = key.toLowerCase();
-        if (!HOP_BY_HOP.has(lk) && value != null) {
+        const lower = key.toLowerCase();
+        if (!HOP_BY_HOP_HEADERS.has(lower)) {
             headers.set(key, value);
         }
     }
 
-    // prefer explicit cookie/authorization forwarding if present (keeps behavior predictable)
+    // garante auth/cookie
     const cookie = req.headers.get("cookie");
     if (cookie) headers.set("cookie", cookie);
-    const auth = req.headers.get("authorization");
-    if (auth) headers.set("authorization", auth);
 
-    // read body in a runtime-compatible way (works for text and binary)
+    const authorization = req.headers.get("authorization");
+    if (authorization) headers.set("authorization", authorization);
+
+    /**
+     * Body seguro (texto ou binário)
+     */
     let body: ArrayBuffer | undefined = undefined;
     if (!["GET", "HEAD"].includes(req.method)) {
-        // arrayBuffer works for binary (file uploads) and text
         body = await req.arrayBuffer();
     }
 
+    let backendRes: Response;
+
     try {
-        const backendRes = await fetch(url, {
+        backendRes = await fetch(url, {
             method: req.method,
             headers,
-            // If body is undefined, fetch won't send a body
-            body: body ? body : undefined,
+            body,
         });
-
-        const res = new NextResponse(backendRes.body, {
-            status: backendRes.status,
-        });
-
-        // copy response headers, skip hop-by-hop
-        for (const [key, value] of backendRes.headers) {
-            const lk = key.toLowerCase();
-            if (lk === "set-cookie") {
-                // may be multiple; append preserves multiple cookies
-                res.headers.append("set-cookie", value);
-            } else if (!HOP_BY_HOP.has(lk)) {
-                res.headers.set(key, value);
-            }
-        }
-
-        return res;
     } catch (err) {
-        // fetch failure -> return 502 with short message (não vazar stack em prod)
-        return new NextResponse("Bad gateway (proxy fetch failed)", { status: 502 });
+        return new NextResponse("Bad gateway (fetch failed)", { status: 502 });
     }
+
+    /**
+     * Nunca devolve stream cru pra JSON/text
+     */
+    const contentType = backendRes.headers.get("content-type") ?? "";
+    let responseBody: BodyInit | null = null;
+
+    if (
+        contentType.includes("application/json") ||
+        contentType.startsWith("text/")
+    ) {
+        responseBody = await backendRes.text();
+    } else {
+        // binário, download, upload
+        responseBody = backendRes.body;
+    }
+
+    const res = new NextResponse(responseBody, {
+        status: backendRes.status,
+    });
+
+    /**
+     * Copia headers da resposta
+     */
+    backendRes.headers.forEach((value, key) => {
+        const lower = key.toLowerCase();
+        if (lower === "set-cookie") {
+            res.headers.append("set-cookie", value);
+        } else if (!HOP_BY_HOP_HEADERS.has(lower)) {
+            res.headers.set(key, value);
+        }
+    });
+
+    return res;
 }
 
+/**
+ * Métodos suportados
+ */
 export async function GET(
     req: NextRequest,
     ctx: { params: Promise<{ path: string[] }> }
 ) {
     return proxy(req, ctx.params);
 }
+
 export async function POST(
     req: NextRequest,
     ctx: { params: Promise<{ path: string[] }> }
 ) {
     return proxy(req, ctx.params);
 }
+
+export async function PUT(
+    req: NextRequest,
+    ctx: { params: Promise<{ path: string[] }> }
+) {
+    return proxy(req, ctx.params);
+}
+
+export async function PATCH(
+    req: NextRequest,
+    ctx: { params: Promise<{ path: string[] }> }
+) {
+    return proxy(req, ctx.params);
+}
+
 export async function DELETE(
     req: NextRequest,
     ctx: { params: Promise<{ path: string[] }> }
