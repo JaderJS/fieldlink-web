@@ -15,6 +15,8 @@ import { Input } from "@/components/ui/input"
 import { FormViewImagesInOrder } from "./form.view.images"
 import { Editor, EditorBubbleMenu, EditorClearFormatting, EditorFloatingMenu, EditorFormatBold, EditorFormatCode, EditorFormatItalic, EditorFormatStrike, EditorFormatSubscript, EditorFormatSuperscript, EditorFormatUnderline, EditorLinkSelector, EditorNodeBulletList, EditorNodeCode, EditorNodeHeading1, EditorNodeHeading2, EditorNodeHeading3, EditorNodeOrderedList, EditorNodeQuote, EditorNodeTable, EditorNodeTaskList, EditorNodeText, EditorProvider, EditorSelector, JSONContent } from "@/components/ui/kibo-ui/editor"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { Switch } from "@/components/ui/switch"
+import { cn } from "@/lib/utils"
 
 interface FormProps<T extends FieldValues> {
     form: UseFormReturn<T>
@@ -28,7 +30,7 @@ interface FormProps<T extends FieldValues> {
 export const FormWork = ({ form, fields, formArray, index, onAutoSave, className }: FormProps<UpsertOrderSchema>) => {
 
     const isMobile = useIsMobile()
-    const [show, setShow] = useState(true)
+    const [show, setShow] = useState(form.watch(`works.${index}.open`))
     const [content, setContent] = useState<JSONContent>(form.getValues(`works.${index}.content`) as Object ?? undefined)
 
     const otherValues = useFieldArray({ control: form.control, name: `works.${index}.otherValues`, keyName: 'key' })
@@ -39,29 +41,58 @@ export const FormWork = ({ form, fields, formArray, index, onAutoSave, className
         form.handleSubmit(onAutoSave)()
     }
 
+    const isDisabled = form.watch(`works.${index}.disabled`)
+    const order = form.watch(`works.${index}.orderN`)
+
     return (
-        <Card className="w-full">
+        <Card
+            className={cn("w-full", isDisabled && "bg-accent")}
+        >
             <CardHeader className="p-2 flex flex-row gap-1">
                 <Button
                     size="icon"
                     variant="ghost"
-                    onClick={() => setShow((prev) => !prev)}
+                    onClick={() => {
+                        setShow((prev) => !prev)
+                        form.setValue(`works.${index}.open`, !show)
+                        form.handleSubmit(onAutoSave)()
+                    }}
                 >
                     {!show ? <ChevronDown /> : <ChevronUp />}
                 </Button>
-                <CardTitle className="flex-1">
+                <CardTitle className="flex-1 flex items-center justify-between">
                     <FormField
                         name={`works.${index}.title`}
                         control={form.control}
                         render={({ field }) => (
-                            <FormItem>
+                            <FormItem >
                                 <FormControl>
                                     <Input
                                         {...field}
+                                        disabled={isDisabled}
                                         onBlur={() => {
                                             form.handleSubmit(onAutoSave)()
                                         }}
-                                        className="border-none shadow-none text-4xl"
+                                        className="border-none shadow-none text-xl"
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        name={`works.${index}.disabled`}
+                        render={({ field }) => (
+                            <FormItem className="pr-4">
+                                <FormControl>
+                                    <Switch
+                                        {...field}
+                                        checked={field.value}
+                                        onCheckedChange={(checked) => {
+                                            field.onChange(checked)
+                                            recalculateTotalFn(form, { workIndex: index })
+                                            form.handleSubmit(onAutoSave)()
+                                        }}
                                     />
                                 </FormControl>
                                 <FormMessage />
@@ -139,6 +170,24 @@ export const FormWork = ({ form, fields, formArray, index, onAutoSave, className
                 />
             </CardContent>}
             <CardFooter className="flex justify-between items-center">
+                <FormField
+                    name={`works.${index}.orderN`}
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormControl>
+                                <Input
+                                    className="outline-none"
+                                    {...field}
+                                    disabled={isDisabled}
+                                    onChange={(event) => {
+                                        field.onChange(event.target.value)
+                                        form.handleSubmit(onAutoSave)()
+                                    }}
+                                />
+                            </FormControl>
+                        </FormItem>
+                    )}
+                />
                 {!isMobile && <span className="text-sm text-muted-foreground">#{form.watch(`works.${index}.id`)}</span>}
                 <FormField
                     name={`works.${index}.total`}

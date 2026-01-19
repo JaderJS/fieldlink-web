@@ -43,6 +43,8 @@ interface Work {
     total: number
     orderId: number
     sales: Sale[]
+    open: boolean
+    disabled: boolean
     otherValues: {
         id: number
         name: string

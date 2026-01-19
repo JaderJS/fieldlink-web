@@ -62,6 +62,9 @@ export const upsertOrderSchema = z.object({
         date: dateSchema.optional(),
         sales: z.array(saleSchema).optional(),
         otherValues: z.array(otherValueSchema).optional(),
+        open: z.coerce.boolean().default(true),
+        disabled: z.coerce.boolean().default(false),
+        orderN: z.coerce.number().default(0),
         archives: z.array(z.object({
             title: z.string(),
             path: z.string(),

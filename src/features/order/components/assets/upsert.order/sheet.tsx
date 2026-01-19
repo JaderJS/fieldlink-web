@@ -53,14 +53,13 @@ export const UpsertInvoiceSheet = ({ form }: { form: UseFormReturn<UpsertOrderSc
             qtd: productOnSale?.quantity,
             value: productOnSale?.price
         })) ?? []
-
-        const productsInWork = (works || []).flatMap(work => (work.sales || [])).flatMap(sale => (sale.productsOnSale || [])).map((productOnSale) => ({
+        const productsInWork = (works || []).filter(work => !work.disabled).flatMap(work => (work.sales || [])).flatMap(sale => (sale.productsOnSale || [])).map((productOnSale) => ({
             name: productOnSale.product.name,
             qtd: productOnSale.quantity,
             value: productOnSale.price,
         })) ?? []
 
-        const otherValuesInWork = (works || []).flatMap(work => (work.otherValues || [])).map(otherValue => ({
+        const otherValuesInWork = (works || []).filter(work => !work.disabled).flatMap(work => (work.otherValues || [])).map(otherValue => ({
             name: otherValue.name,
             value: otherValue.price,
             qtd: 1,

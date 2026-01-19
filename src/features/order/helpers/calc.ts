@@ -5,6 +5,10 @@ export const recalculateTotalFn = (form: UseFormReturn<UpsertOrderSchema>, { wor
 
     const works = form.getValues("works") ?? []
     const totalInWorks = works.reduce((acc, work, workIndex_) => {
+        if (work.disabled) {
+            return acc
+        }
+
         const sales = (work.sales ?? []).reduce((acc_, sale) => {
             acc_ += sale.productsOnSale.reduce((acc__, productOnSale) => {
                 acc__ += productOnSale.price * productOnSale.quantity
