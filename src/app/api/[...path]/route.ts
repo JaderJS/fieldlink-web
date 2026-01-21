@@ -30,14 +30,25 @@ async function proxy(
     }
   }
 
+  const headers: Record<string, string> = {
+    cookie: req.headers.get("cookie") ?? "",
+    authorization: req.headers.get("authorization") ?? "",
+  }
+
+  const reqContentType = req.headers.get("content-type");
+  if (body !== undefined && reqContentType) {
+    headers["content-type"] = reqContentType;
+  }
+
   const backendRes = await fetch(url, {
     method: req.method,
-    headers: {
-      cookie: req.headers.get("cookie") ?? "",
-      authorization: req.headers.get("authorization") ?? "",
-      // IMPORTANTE: repassa o content-type original
-      "content-type": req.headers.get("content-type") ?? "",
-    },
+    headers: headers,
+    // headers: {
+    //   cookie: req.headers.get("cookie") ?? "",
+    //   authorization: req.headers.get("authorization") ?? "",
+    //   // IMPORTANTE: repassa o content-type original
+    //   "content-type": req.headers.get("content-type") ?? "",
+    // },
     body,
   });
 
