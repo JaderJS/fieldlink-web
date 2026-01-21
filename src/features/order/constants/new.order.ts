@@ -29,6 +29,9 @@ export const defaultNewOrder = ({ bankId = -1, clientId = -1, companyId = -1 }: 
 export const defaultNewWork = (): NonNullable<UpsertOrderSchema['works']>[number] => {
     return ({
         title: "Novo trabalho",
+        disabled: false,
+        open: true,
+        orderN: 0,
         total: 0,
     })
 }
