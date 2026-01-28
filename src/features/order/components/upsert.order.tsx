@@ -28,7 +28,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { useRouter, useSearchParams } from "next/navigation"
 import { FlagUpsertOrder } from "./assets/upsert.order/flag.upsert.order"
 import { UpsertInvoiceSheet } from "./assets/upsert.order/sheet"
@@ -109,7 +109,7 @@ export const UpsertOrder = ({ id }: { id: number }) => {
     }
     const handleSubmit = useRef(debounce(submit, 5000))
 
-    // useEffect(() => { console.log(form.formState.errors) }, [form.formState])
+    useEffect(() => { console.log(form.formState.errors) }, [form.formState])
 
     // useEffect(() => {
     //     return () => {
@@ -226,6 +226,7 @@ const FormUpsertOrder = ({ form, order, onAutoSave }: FormProps<UpsertOrderSchem
                                     Configurações
                                 </TabsTrigger>
                             </TabsList>
+                            <ScrollBar orientation="horizontal" />
                         </ScrollArea>
                         <TabsContent value="work" className="h-full">
                             <FormWorks form={form} onAutoSave={onAutoSave} className="h-full" />
@@ -359,7 +360,13 @@ const PanelOrder = ({ form, order, onAutoSave }: { form: UseFormReturn<UpsertOrd
             </div>
 
             <div className="lg:col-span-2 flex flex-col p-2 justify-center items-center rounded-xl bg-muted">
-                <FormInstallments form={form} formArray={fieldInstallments} arrayName="transaction.installments" onSave={onAutoSave} />
+                <FormInstallments
+                    form={form}
+                    formArray={fieldInstallments}
+                    arrayName="transaction.installments"
+                    onSave={onAutoSave}
+                    onChangeTitle={(value) => form.setValue("title", value)}
+                />
             </div>
 
             <div className="grid grid-cols-1 lg:col-span-3 lg:grid-cols-4 gap-2">
@@ -421,7 +428,7 @@ const PanelOrder = ({ form, order, onAutoSave }: { form: UseFormReturn<UpsertOrd
 
                 <div className="flex flex-col gap-1 justify-center items-center rounded-xl bg-muted">
                     <Label>Gerar demonstrativo</Label>
-                    <Button
+                    {/* <Button
                         disabled={isPending}
                         onClick={() => {
                             sendOrderOfEmail({
@@ -432,7 +439,7 @@ const PanelOrder = ({ form, order, onAutoSave }: { form: UseFormReturn<UpsertOrd
                         }}
                     >
                         Gerar relatório
-                    </Button>
+                    </Button> */}
                     <UpsertInvoiceSheet form={form} />
                     <span className="text-xs text-muted-foreground">Gere um PDF da nota e emita ao cliente</span>
                 </div>

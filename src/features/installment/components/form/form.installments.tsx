@@ -28,12 +28,13 @@ interface FormInstallmentsProps<T extends FieldValues, K extends ArrayPath<T>> {
     onSave: (data: T) => void
     onChange?: (data: T) => void
     isRoot?: boolean
+    onChangeTitle?: (value: string) => void
 }
 
 export const FormInstallments = <
     T extends FieldValues,
     K extends ArrayPath<T>
->({ form, formArray, arrayName, onSave, onChange, isRoot = false }: FormInstallmentsProps<T, K>) => {
+>({ form, formArray, arrayName, onSave, onChange, onChangeTitle, isRoot = false }: FormInstallmentsProps<T, K>) => {
 
     const transactionId = form.getValues(`transaction.id` as Path<T>) || form.getValues(`id` as Path<T>)
     const { data: periods } = usePeriods()
@@ -95,6 +96,10 @@ export const FormInstallments = <
                             <FormControl>
                                 <Input
                                     {...field}
+                                    onChange={(event) => {
+                                        field.onChange(event.target.value)
+                                        onChangeTitle?.(event.target.value)
+                                    }}
                                     onBlur={() => {
                                         form.handleSubmit(onSave)()
                                     }}

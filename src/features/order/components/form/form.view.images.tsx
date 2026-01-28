@@ -2,19 +2,16 @@
 
 import { FieldValues, useFieldArray, UseFieldArrayReturn, UseFormReturn } from "react-hook-form"
 import { UpsertOrderSchema } from "../../schema/upsert.schema"
-import { useUploadArchive } from "@/features/archive/hooks/use.upload.archive"
+import { useUploadArchive, useUploadArchiveNew } from "@/features/archive/hooks/use.upload.archive"
 import { Button } from "@/components/ui/button"
 import { defaultNewArchive } from "../../constants/new.archive"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { ReactNode, useEffect, useState } from "react"
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from "@/components/ui/kibo-ui/dropzone"
-import { Card } from "@/components/ui/card"
 import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import Image from "next/image"
 import { Archive, ChevronRightIcon, File, Plus, Trash } from "lucide-react"
-import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
 import { useClipboardImages } from "../../hooks/use.clipboard"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemHeader, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { Empty } from "@/components/ui/empty"
@@ -82,7 +79,7 @@ interface ViewInListProps<
 const ViewInList = ({ archives, form, workIndex, onAutoSave }: ViewInListProps) => {
 
     const isImage = (type: string) => {
-        return type.startsWith("image") || /\.(jpe?g|png|gif|webp)$/i.test(type)
+        return type.startsWith("image") 
     }
 
 
@@ -185,17 +182,15 @@ const DropZone = ({ archives, form, onAutoSave, workIndex, children }: DropZoneP
     const pastedImages = useClipboardImages()
     const [files, setFiles] = useState<File[] | undefined>()
 
-    const { mutateAsync: uploadArchiveFn } = useUploadArchive()
+    const { mutateAsync: uploadArchiveFn } = useUploadArchiveNew()
 
     const handleDrop = async (files: File[]) => {
         setFiles(files)
         for (const file of files) {
-            const formData = new FormData()
-            formData.append('file', file)
-            uploadArchiveFn(formData).then((resp) => {
+            uploadArchiveFn(file).then((resp) => {
                 archives.append(defaultNewArchive({
                     path: resp.path,
-                    type: resp.type,
+                    type: resp.mimetype,
                     pathUrl: resp.pathUrl,
                 }))
             })

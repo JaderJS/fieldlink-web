@@ -4,7 +4,7 @@ import { useCallback, useMemo } from "react"
 import { SaleSchema, UpsertOrderSchema } from "../../schema/upsert.schema"
 import { recalculateTotalFn } from "../../helpers/calc"
 import { Button } from "@/components/ui/button"
-import { Trash } from "lucide-react"
+import { BadgeQuestionMark, DollarSign, Trash } from "lucide-react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { NumberField, Input as InputAria } from "react-aria-components"
 import { useAuth } from "@/providers/auth"
@@ -12,6 +12,7 @@ import { FieldValues, useFieldArray, UseFormReturn } from "react-hook-form"
 import { Label } from "@/components/ui/label"
 import { defaultNewSale } from "../../constants/new.order"
 import { cn } from "@/lib/utils"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 
 interface FormProps<T extends FieldValues> {
     form: UseFormReturn<T>
@@ -48,13 +49,24 @@ export const FormSeals = ({ form, onAutoSave, className }: FormProps<UpsertOrder
         form.handleSubmit(onAutoSave)()
     }, [])
 
-
     if (sales.fields.length === 0) {
         return (
-            <div className="flex flex-col justify-center items-center h-full gap-y-2">
-                <Label>Deseja adicionar uma nova venda a essa ordem?</Label>
-                <Button onClick={() => sales.append(defaultNewSale())}>Nova venda</Button>
-            </div>
+            <Empty>
+                <EmptyHeader>
+                    <EmptyMedia variant={"icon"}>
+                        <DollarSign />
+                    </EmptyMedia>
+                    <EmptyTitle>Nenhuma venda direta atribuída</EmptyTitle>
+                    <EmptyDescription>
+                        Deseja adicionar uma nova venda a essa ordem?
+                    </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                    <div className="flex gap-2">
+                        <Button onClick={() => sales.append(defaultNewSale())}>Nova venda</Button>
+                    </div>
+                </EmptyContent>
+            </Empty>
         )
     }
 
