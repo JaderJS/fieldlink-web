@@ -1,7 +1,7 @@
 'use client'
 
 import { Input } from "@/components/ui/input";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useDoc } from "../hooks/useDoc";
 import { EditorProvider } from "@/features/newEditor/providers/editor.provider";
@@ -9,25 +9,27 @@ import { Editor } from "@tiptap/core";
 import { EditorBubbleMenu, EditorNodeText } from "@/features/newEditor/components/bubble.menu";
 import { EditorSelector } from "@/features/newEditor/components/selector";
 import { EditorFloatingMenu, EditorFormatBold, EditorLinkSelector, EditorNodeHeading1, EditorNodeTable } from "@/features/newEditor/components/floating.menu";
-import { debounce, throttle } from "lodash"
+import { debounce } from "lodash"
 import { EditorTableColumnAfter, EditorTableColumnBefore, EditorTableColumnDelete, EditorTableColumnMenu, EditorTableDelete, EditorTableFix, EditorTableGlobalMenu, EditorTableHeaderColumnToggle, EditorTableHeaderRowToggle, EditorTableMenu, EditorTableMergeCells, EditorTableRowAfter, EditorTableRowBefore, EditorTableRowDelete, EditorTableRowMenu, EditorTableSplitCell } from "@/features/newEditor/components/table/table";
 import { useUpsertDoc } from "../hooks/useUpsertDoc";
 import { useForm } from "react-hook-form";
 import { upsertDocSchema, UpsertDocSchema } from "../schemas/upsert.doc.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormField, FormItem } from "@/components/ui/form";
+import { LoaderIcon } from "lucide-react";
 
 interface UpsertDocProps {
     doc: Pick<Doc, "cuid">
+    initialData?: Doc
 }
 
-export const UpsertDoc = ({ doc }: UpsertDocProps) => {
+export const UpsertDoc = ({ doc, initialData }: UpsertDocProps) => {
 
     const { data, isLoading } = useDoc({ cuid: doc.cuid })
 
     const form = useForm<UpsertDocSchema>({
         resolver: zodResolver(upsertDocSchema),
-        defaultValues: {
+        defaultValues: initialData ? initialData : {
             cuid: data?.cuid,
             title: data?.title,
             slug: data?.slug,
@@ -42,16 +44,16 @@ export const UpsertDoc = ({ doc }: UpsertDocProps) => {
         toast.promise(promise, { loading: "Salvando documento..." })
     }
 
-    const handleSaveWithDebounce = useRef(debounce(submit, 4000))
+    const handleSaveWithDebounce = useRef(debounce(submit, 4000)).current
 
     const handleContent = ({ editor }: { editor: Editor }) => {
         form.setValue('content', editor.getJSON(), { shouldValidate: false, shouldDirty: false })
-        form.handleSubmit(handleSaveWithDebounce.current)()
+        form.handleSubmit(handleSaveWithDebounce)()
     }
 
     useEffect(() => {
         return () => {
-            handleSaveWithDebounce.current.flush()
+            handleSaveWithDebounce.flush()
         }
     }, [])
 
@@ -61,7 +63,9 @@ export const UpsertDoc = ({ doc }: UpsertDocProps) => {
 
     if (isLoading) {
         return (
-            <></>
+            <>
+                <LoaderIcon className="animate-spin" />
+            </>
         )
     }
 
@@ -78,7 +82,7 @@ export const UpsertDoc = ({ doc }: UpsertDocProps) => {
                                 className="text-xl border-none focus:outline-hidden focus:ring-0 focus:border-transparent bg-transparent shadow-none focus:shadow-none"
                                 onChange={(value) => {
                                     field.onChange(value)
-                                    form.handleSubmit(handleSaveWithDebounce.current)()
+                                    form.handleSubmit(handleSaveWithDebounce)()
                                 }}
                             />
                         </FormItem>
@@ -130,44 +134,6 @@ export const UpsertDoc = ({ doc }: UpsertDocProps) => {
                         </FormItem>
                     )}
                 />
-                {false && data?.content && <EditorProvider
-                    className="h-full w-full overflow-y-auto rounded-lg border bg-background p-4"
-                    onUpdate={handleContent}
-                // content={data.content}
-                >
-                    <EditorFloatingMenu>
-                        <EditorNodeHeading1 hideName />
-                        <EditorNodeTable hideName />
-                        <EditorFormatBold hideName />
-                    </EditorFloatingMenu>
-                    <EditorBubbleMenu>
-                        <EditorSelector title="text">
-                            <EditorNodeText />
-                            <EditorNodeHeading1 />
-                        </EditorSelector>
-                        <EditorLinkSelector />
-                    </EditorBubbleMenu>
-                    <EditorTableMenu>
-                        <EditorTableColumnMenu>
-                            <EditorTableColumnBefore />
-                            <EditorTableColumnAfter />
-                            <EditorTableColumnDelete />
-                        </EditorTableColumnMenu>
-                        <EditorTableRowMenu>
-                            <EditorTableRowBefore />
-                            <EditorTableRowAfter />
-                            <EditorTableRowDelete />
-                        </EditorTableRowMenu>
-                        <EditorTableGlobalMenu>
-                            <EditorTableHeaderColumnToggle />
-                            <EditorTableHeaderRowToggle />
-                            <EditorTableDelete />
-                            <EditorTableMergeCells />
-                            <EditorTableSplitCell />
-                            <EditorTableFix />
-                        </EditorTableGlobalMenu>
-                    </EditorTableMenu>
-                </EditorProvider>}
             </div>
         </Form>
     )

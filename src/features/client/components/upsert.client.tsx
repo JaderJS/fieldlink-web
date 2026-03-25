@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { useDeleteClient } from "../hooks/use.delete.client"
 import { useRouter } from "next/navigation"
+import { useDoc } from "@/features/doc/hooks/useDoc"
 
 export const UpsertClient = ({ client }: { client: Pick<Client, "id"> }) => {
 
@@ -68,6 +69,8 @@ export const UpsertClient = ({ client }: { client: Pick<Client, "id"> }) => {
 
     const handleSubmitWithDebounce = useRef(debounce(submit, 5000))
 
+    if (!data) return
+
     return (
         <Form {...form} >
             <div className="p-2">
@@ -77,7 +80,7 @@ export const UpsertClient = ({ client }: { client: Pick<Client, "id"> }) => {
     )
 }
 
-const FormUpsertPanel = ({ form, client, onAutoSave }: { form: UseFormReturn<UpsertClientSchema>, client?: Client, onAutoSave: (data: UpsertClientSchema) => void }) => {
+const FormUpsertPanel = ({ form, client, onAutoSave }: { form: UseFormReturn<UpsertClientSchema>, client: Client, onAutoSave: (data: UpsertClientSchema) => void }) => {
     return (
         <Tabs defaultValue="general">
             <ScrollArea>
@@ -111,9 +114,10 @@ const FormUpsertPanel = ({ form, client, onAutoSave }: { form: UseFormReturn<Ups
     )
 }
 
-const FormUpsertClient = ({ form, client, onAutoSave }: { form: UseFormReturn<UpsertClientSchema>, client?: Client, onAutoSave: (data: UpsertClientSchema) => void }) => {
+const FormUpsertClient = ({ form, client, onAutoSave }: { form: UseFormReturn<UpsertClientSchema>, client: Client, onAutoSave: (data: UpsertClientSchema) => void }) => {
 
     const { data: properties } = useProperties()
+    const { data: doc, isLoading } = useDoc({ cuid: client.doc?.cuid ?? "" })
 
     const { mutateAsync: upsertDoc } = useUpsertDoc()
 
@@ -270,7 +274,7 @@ const FormUpsertClient = ({ form, client, onAutoSave }: { form: UseFormReturn<Up
                     </Button>
                 </EmptyContent>
             </Empty>}
-            {client?.doc && <UpsertDoc doc={client.doc} />}
+            {doc && client.doc && <UpsertDoc doc={client.doc} initialData={doc} />}
         </>
     )
 }
